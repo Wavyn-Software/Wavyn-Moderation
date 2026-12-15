@@ -1,0 +1,194 @@
+// src/styles/Components/_ConnectionStatus.scss
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: $text-muted;
+  opacity: 0.6;
+
+  &--small {
+    width: 6px;
+    height: 6px;
+    flex-basis: 6px;
+  }
+
+  &--online {
+    background: $success;
+    opacity: 1;
+    box-shadow: 0 0 8px rgba($success, 0.6);
+  }
+}
+
+// Punto de estado con etiqueta: "● Cuenta Conectada", "● Realtime Activo".
+.connection-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: $text-muted;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &__text {
+    margin-left: auto;
+    color: $text-secondary;
+  }
+
+  &--online .status-dot {
+    background: $success;
+    opacity: 1;
+    box-shadow: 0 0 8px rgba($success, 0.6);
+  }
+
+  &--pending .status-dot {
+    background: $warning;
+    opacity: 1;
+    box-shadow: 0 0 8px rgba($warning, 0.5);
+  }
+
+  &--online &__text {
+    color: $success;
+  }
+
+  &--pending &__text {
+    color: $warning;
+  }
+
+  // En el chip del dashboard: pequeño y con el valor junto a la etiqueta.
+  &--compact {
+    gap: 4px;
+    font-size: 10px;
+
+    .connection-indicator__text {
+      margin-left: 0;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      flex-basis: 6px;
+    }
+  }
+}
+
+// Paneles de chat: una fila simple por plataforma.
+.connection-list {
+  // Las filas comparten columnas (subgrid): los tres estados en columnas del
+  // mismo ancho y alineadas entre filas.
+  display: grid;
+  // icono, usuario, cuenta, realtime, eventos, moderación y botones (actualizar estado y reconectar).
+  grid-template-columns: auto minmax(0, 1fr) repeat(4, minmax(0, max-content)) auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    column-gap: 14px;
+    padding: 9px 2px;
+    font-size: 12px;
+
+    & + li {
+      border-top: 1px solid $border-soft;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    color: var(--platform-color);
+  }
+
+  &__user {
+    overflow: hidden;
+    color: $text;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__icon--app {
+    color: $primary;
+  }
+
+  // Lo que está fallando: debajo de la fila, con todo el ancho.
+  &__problem {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $text-muted;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  // Pantallas estrechas: usuario arriba y los estados seguidos en la línea de abajo.
+  @media (max-width: 560px) {
+    display: flex;
+    flex-direction: column;
+
+    > li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 12px;
+      row-gap: 4px;
+    }
+
+    .connection-list__user {
+      flex: 1 1 calc(100% - 110px);
+    }
+
+    .connection-list__problem {
+      flex: 1 1 100%;
+    }
+
+    // Los huecos que alinean las columnas (p. ej. sin eventos en YouTube) sobran sin columnas.
+    > li > span:empty {
+      display: none;
+    }
+  }
+}
+
+// Dashboard: cada indicador en su propia fila dentro de la tarjeta.
+.connection-group .connection-indicator {
+  padding: 8px 10px;
+  border: 1px solid $border-soft;
+  border-radius: $radius-sm;
+  background: rgba($text, 0.02);
+}
+
+.connection-chip {
+  @include button;
+
+  gap: 8px;
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    border-left: 1px solid $border-soft;
+  }
+
+  > svg:last-child {
+    color: $text-muted;
+  }
+
+  &--connected > svg:last-child {
+    color: $success;
+  }
+}

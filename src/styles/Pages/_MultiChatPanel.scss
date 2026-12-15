@@ -1,0 +1,971 @@
+// src/styles/Pages/_MultiChatPanel.scss
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+// Altura de línea: depende del tamaño de texto elegido en la configuración.
+$line: var(--multi-chat-line, 20px);
+
+// ============================================================
+// Visor de mensajes
+// ============================================================
+
+.multi-chat-panel__chat-wrapper {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.multi-chat-panel__chat {
+  @include thin-scrollbar;
+
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 8px 56px;
+  overflow: hidden auto;
+}
+
+.multi-chat-panel__empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: $text-muted;
+  text-align: center;
+
+  svg {
+    margin-bottom: 4px;
+    color: $border-hover;
+  }
+
+  strong {
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  span {
+    font-size: 11px;
+  }
+}
+
+.multi-chat-panel__message {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  box-sizing: border-box;
+  border-radius: $radius-sm;
+  color: $text;
+  font-family: var(--multi-chat-font-family, inherit);
+  font-size: var(--multi-chat-font-size, 15px);
+  line-height: $line;
+  transition: background 0.12s ease;
+
+  &:hover {
+    background: rgba($text, 0.04);
+  }
+
+  &--automod {
+    margin: 4px 0;
+    padding: 8px 10px;
+    border: 1px solid rgba($warning, 0.35);
+    background: rgba($warning, 0.06);
+
+    &:hover {
+      background: rgba($warning, 0.09);
+    }
+  }
+}
+
+.multi-chat-panel__message-content {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.multi-chat-panel__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.multi-chat-panel__author-name {
+  font-weight: 700;
+}
+
+.multi-chat-panel__badge,
+.multi-chat-panel__fragment--emote {
+  width: auto;
+  height: $line;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.multi-chat-panel__badge {
+  flex-shrink: 0;
+}
+
+.multi-chat-panel__platform-badge {
+  width: $line;
+  height: $line;
+  flex: 0 0 $line;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+
+  // El icono escala con el cuadrado (15 px sobre 20 px con el tamaño por defecto).
+  svg {
+    width: 75%;
+    height: 75%;
+  }
+}
+
+// Canal de origen en un chat compartido de Twitch
+.multi-chat-panel__source {
+  width: $line;
+  height: $line;
+  flex: 0 0 $line;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: $surface-hover;
+  box-shadow: 0 0 0 1px rgba(#9146ff, 0.6);
+  color: $text-secondary;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.multi-chat-panel__separator {
+  width: 1px;
+  height: 14px;
+  flex-shrink: 0;
+  margin: 0 2px;
+  background: $border-hover;
+}
+
+.multi-chat-panel__message-text {
+  display: inline;
+  color: #dadee4;
+}
+
+.multi-chat-panel__fragment {
+  display: inline;
+  vertical-align: middle;
+
+  &--emote {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  &--link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $primary-hover;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Botones de moderación: atenuados hasta pasar el ratón por el mensaje.
+.multi-chat-panel__message-moderation {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  opacity: 0.45;
+  transition: opacity 0.12s ease;
+
+  .multi-chat-panel__message:hover &,
+  &:focus-within {
+    opacity: 1;
+  }
+
+  &-button {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    transition: $transition;
+
+    &:hover {
+      border-color: $glass-border-soft;
+      background: $glass-bg-hover;
+      color: $text;
+    }
+
+    &:active {
+      background: rgba($primary, 0.12);
+      color: $primary;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+// AutoMod
+.multi-chat-panel__automod-label {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba($warning, 0.14);
+  color: $warning;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.multi-chat-panel__automod-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+
+  button {
+    @include button(28px);
+
+    &:first-child {
+      border-color: rgba($success, 0.4);
+      color: $success;
+
+      &:hover:not(:disabled) {
+        background: rgba($success, 0.12);
+        color: $success;
+      }
+    }
+
+    &:last-child {
+      @include button-danger;
+    }
+
+    &:disabled {
+      cursor: wait;
+    }
+  }
+}
+
+// ============================================================
+// Indicador de chat pausado
+// ============================================================
+
+.multi-chat-panel__scroll-paused {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 10;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0 14px;
+  border: 1px solid $border-hover;
+  border-radius: 999px;
+  background: rgba($surface, 0.92);
+  color: $text-secondary;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: $transition;
+
+  &-status,
+  &-hover {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: opacity 0.12s ease;
+  }
+
+  &-hover {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &-status > svg {
+    flex-shrink: 0;
+  }
+
+  &-count {
+    min-width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: $primary;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &:hover {
+    border-color: $primary;
+    color: $text;
+
+    .multi-chat-panel__scroll-paused-status {
+      opacity: 0;
+    }
+
+    .multi-chat-panel__scroll-paused-hover {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Anillo de cuenta atrás de la pausa por cursor.
+.multi-chat-panel__cursor-count {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &-ring {
+    position: absolute;
+    inset: 0;
+    transform: rotate(90deg) scaleX(-1);
+  }
+
+  &-ring-bg,
+  &-ring-progress {
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  &-ring-bg {
+    stroke: $border;
+  }
+
+  &-ring-progress {
+    stroke: $primary-hover;
+    stroke-linecap: round;
+    stroke-dasharray: 50.27;
+    animation: multi-chat-cursor-countdown 5s linear forwards;
+  }
+
+  &-value {
+    position: relative;
+    color: $text-secondary;
+    font-size: 9px;
+    font-weight: 700;
+  }
+}
+
+@keyframes multi-chat-cursor-countdown {
+  to {
+    stroke-dashoffset: 50.27;
+  }
+}
+
+// ============================================================
+// Modales de moderación
+// ============================================================
+
+.ban-modal,
+.timeout-modal,
+.warn-modal,
+.pin-modal {
+  @include modal-backdrop;
+}
+
+.ban-modal__content,
+.warn-modal__content {
+  @include modal-card(440px);
+}
+
+.timeout-modal__content {
+  @include modal-card(360px);
+}
+
+.pin-modal__content {
+  @include modal-card(420px);
+}
+
+.ban-modal__header,
+.timeout-modal__header,
+.warn-modal__header,
+.pin-modal__header {
+  @include modal-header;
+}
+
+.ban-modal__body,
+.timeout-modal__body,
+.warn-modal__body,
+.pin-modal__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  overflow-y: auto;
+
+  > p {
+    margin: 0 0 4px;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.6;
+
+    strong {
+      color: $text;
+    }
+  }
+
+  > label {
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 550;
+  }
+
+  > textarea {
+    @include control;
+
+    width: 100%;
+    height: auto;
+    min-height: 100px;
+    padding: 10px 12px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+}
+
+.ban-modal__hint,
+.warn-modal__hint {
+  color: $text-muted;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.ban-modal__footer,
+.timeout-modal__footer,
+.warn-modal__footer,
+.pin-modal__footer {
+  @include modal-footer;
+}
+
+.ban-modal__footer .ban-modal__confirm {
+  @include button-danger;
+}
+
+.warn-modal__footer .warn-modal__confirm {
+  border-color: rgba($warning, 0.4);
+  background: rgba($warning, 0.1);
+  color: $warning;
+
+  &:hover:not(:disabled) {
+    border-color: $warning;
+    background: rgba($warning, 0.18);
+    color: $warning;
+  }
+}
+
+// Timeout
+.timeout-modal__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  transition: opacity 0.15s ease;
+
+  &--loading {
+    opacity: 0.25;
+    pointer-events: none;
+  }
+}
+
+.timeout-modal__option {
+  @include button(42px);
+
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+
+  &:hover:not(:disabled) {
+    border-color: $danger;
+    background: rgba($danger, 0.1);
+    color: $danger;
+  }
+
+  &:focus-visible {
+    @include focus-ring($danger);
+  }
+}
+
+.timeout-modal__loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.timeout-modal__spinner {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid $glass-border-strong;
+  border-top-color: $danger;
+  border-radius: 50%;
+  animation: timeout-spin 0.7s linear infinite;
+}
+
+@keyframes timeout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Fijar mensaje
+.pin-modal__preview {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid $primary;
+  border-radius: $radius-sm;
+  background: rgba($primary, 0.06);
+  color: $text-secondary;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  strong {
+    color: $text;
+  }
+}
+
+.pin-modal__label {
+  margin-top: 4px;
+  color: $text-secondary;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.pin-modal__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  transition: opacity 0.15s ease;
+
+  &--loading {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+.pin-modal__option {
+  @include button(40px);
+
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+
+  &--wide {
+    grid-column: 1 / -1;
+  }
+
+  &--active,
+  &--active:hover:not(:disabled) {
+    border-color: $primary;
+    background: rgba($primary, 0.14);
+    color: $primary-hover;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $primary;
+    background: rgba($primary, 0.1);
+    color: $primary-hover;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.pin-modal__footer .pin-modal__confirm {
+  @include button-primary;
+}
+
+.pin-modal__hint {
+  color: $text-muted;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+// Barra de respuesta bajo el chat
+.multi-chat-panel__reply {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid $border-soft;
+  background: $surface;
+
+  &-quote {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: $text-muted;
+    font-size: 11px;
+
+    > svg {
+      flex: 0 0 auto;
+      color: $primary-hover;
+    }
+
+    > span {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    strong {
+      color: $text-secondary;
+    }
+
+    button {
+      @include icon-button(24px);
+
+      flex: 0 0 auto;
+      border-color: transparent;
+      background: transparent;
+    }
+  }
+
+  &-form {
+    display: flex;
+    gap: 8px;
+
+    .panel-input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .panel-button {
+      flex: 0 0 auto;
+    }
+  }
+}
+
+// Configuración del texto: tipografía ancha y tamaño estrecho
+.multi-chat-panel__text-style {
+  flex-wrap: nowrap;
+
+  > .panel-font__family {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 560px;
+  }
+
+  > .panel-field--number {
+    flex: 0 0 96px;
+  }
+}
+
+// Mensaje fijado encima del chat
+.multi-chat-panel__pinned {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid rgba($primary, 0.3);
+  border-radius: $radius-md;
+  background: rgba($primary, 0.07);
+  font-size: 12px;
+
+  > svg {
+    flex: 0 0 auto;
+    color: $primary-hover;
+  }
+
+  &-content {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span {
+      overflow: hidden;
+      color: $text;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 10px;
+    }
+  }
+
+  button {
+    @include button(30px);
+
+    flex: 0 0 auto;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 500px) {
+  .multi-chat-panel__scroll-paused-label {
+    display: none;
+  }
+}
+
+// Campo para escribir en los chats, fijo bajo el chat
+.multi-chat-panel__composer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid $border-soft;
+  background: $surface;
+
+  &-platforms {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+  }
+
+  &-toggle {
+    @include icon-button($control-height);
+
+    color: $text-muted;
+    opacity: 0.6;
+
+    &--active {
+      border-color: rgba(#fff, 0.18);
+      border-color: color-mix(in srgb, var(--platform-color) 55%, transparent);
+      background: color-mix(in srgb, var(--platform-color) 14%, transparent);
+      opacity: 1;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+  }
+
+  &-input {
+    @include thin-scrollbar;
+
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: $control-height;
+    max-height: 96px;
+    padding: 8px 11px;
+    line-height: 16px;
+    outline: none;
+    resize: none;
+    overflow-y: auto;
+  }
+
+  &-send {
+    @include icon-button($control-height);
+    @include button-primary;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ============================================================
+// Avisos del chat (suscripciones, regalos, bits, KICKs, canjes...)
+// ============================================================
+
+.multi-chat-panel__message--event {
+  --event-color: #{$primary};
+
+  margin: 4px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--event-color);
+  background: color-mix(in srgb, var(--event-color) 8%, transparent);
+
+  &:hover {
+    background: color-mix(in srgb, var(--event-color) 12%, transparent);
+  }
+}
+
+.multi-chat-panel__message--subscription,
+.multi-chat-panel__message--resubscription {
+  --event-color: #a77bff;
+}
+
+.multi-chat-panel__message--gift,
+.multi-chat-panel__message--community-gift {
+  --event-color: #f472b6;
+}
+
+.multi-chat-panel__message--raid {
+  --event-color: #f59e0b;
+}
+
+.multi-chat-panel__message--bits {
+  --event-color: #2dd4bf;
+}
+
+.multi-chat-panel__message--kicks {
+  --event-color: #53fc18;
+}
+
+.multi-chat-panel__message--redemption {
+  --event-color: #38bdf8;
+}
+
+.multi-chat-panel__message--announcement {
+  --event-color: #548cff;
+}
+
+.multi-chat-panel__message--other {
+  --event-color: #a5b0c2;
+}
+
+.multi-chat-panel__event {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--event-color);
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.35;
+
+  & + .multi-chat-panel__author {
+    margin-top: 3px;
+  }
+
+  > svg {
+    flex-shrink: 0;
+  }
+}
+
+.multi-chat-panel__event-text {
+  min-width: 0;
+  color: $text;
+}
+
+.multi-chat-panel__redemption-actions {
+  margin-top: 6px;
+}
+
+// ============================================================
+// Canjes de recompensas (también en el feed de actividad)
+// ============================================================
+
+.redemption-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  &__button {
+    @include button(26px);
+
+    gap: 5px;
+    font-size: 12px;
+
+    &--complete {
+      border-color: rgba($success, 0.4);
+      color: $success;
+
+      &:hover:not(:disabled) {
+        background: rgba($success, 0.12);
+        color: $success;
+      }
+    }
+
+    &--reject {
+      @include button-danger;
+    }
+
+    &:disabled {
+      cursor: wait;
+    }
+  }
+
+  &__spinner {
+    animation: redemption-spin 0.8s linear infinite;
+  }
+}
+
+.redemption-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 18px;
+
+  &--fulfilled {
+    background: rgba($success, 0.12);
+    color: $success;
+  }
+
+  &--canceled {
+    background: rgba($danger, 0.12);
+    color: $danger;
+  }
+
+  &--external {
+    background: rgba($text, 0.06);
+    color: $text-muted;
+    cursor: help;
+  }
+}
+
+@keyframes redemption-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

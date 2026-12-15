@@ -1,0 +1,116 @@
+// src/styles/_variables.scss
+
+// ================================================================
+// Backgrounds & surfaces
+// ================================================================
+
+$bg: #080d16;
+
+$surface: #0e1623;
+$surface-raised: #131d2c;
+$surface-hover: #182437;
+
+// ================================================================
+// Borders
+// ================================================================
+
+$border: #202d40;
+$border-soft: rgba(255, 255, 255, 0.06);
+$border-hover: #334765;
+
+// ================================================================
+// Primary
+// ================================================================
+
+$primary: #3978f6;
+$primary-hover: #548cff;
+
+// ================================================================
+// Text
+// ================================================================
+
+$text: #edf2fa;
+$text-secondary: #a5b0c2;
+$text-muted: #69778d;
+
+// ================================================================
+// Status
+// ================================================================
+
+$success: #35c98f;
+$warning: #e6a94a;
+$danger: #f05b6a;
+$danger-hover: #ff7180;
+
+// ================================================================
+// Radius
+// ================================================================
+
+$radius-sm: 7px;
+$radius-md: 9px;
+$radius: 12px;
+
+// ================================================================
+// Glassmorphism
+// ================================================================
+
+// Backgrounds
+
+$glass-bg: rgba(255, 255, 255, 0.035);
+$glass-bg-strong: rgba(255, 255, 255, 0.055);
+$glass-bg-hover: rgba(255, 255, 255, 0.075);
+
+// Borders
+
+$glass-border: rgba(255, 255, 255, 0.08);
+$glass-border-soft: rgba(255, 255, 255, 0.07);
+$glass-border-strong: rgba(255, 255, 255, 0.1);
+$glass-border-hover: rgba(57, 120, 246, 0.4);
+
+// Highlight
+
+$glass-highlight: rgba(255, 255, 255, 0.025);
+
+// Shadows
+
+$glass-shadow:
+  0 8px 24px rgba(0, 0, 0, 0.18),
+  inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+$glass-shadow-inset:
+  inset 0 1px 0 rgba(255, 255, 255, 0.02),
+  inset 0 0 12px rgba(0, 0, 0, 0.08);
+
+// Blur
+
+$glass-blur: 12px;
+$glass-blur-input: 8px;
+
+// ================================================================
+// Inputs
+// ================================================================
+
+$input-bg: rgba(8, 13, 22, 0.62);
+$input-bg-focus: rgba(8, 13, 22, 0.72);
+
+$input-border: $glass-border-soft;
+$input-border-focus: $primary;
+
+// ================================================================
+// Alerts
+// ================================================================
+
+$alert-bg: #101927;
+$alert-bg-hover: #152033;
+
+$alert-border: $border;
+$alert-border-hover: $border-hover;
+
+$alert-text: #dfe6f1;
+$alert-text-secondary: $text-secondary;
+$alert-text-muted: $text-muted;
+
+$alert-primary: $primary;
+$alert-success: $success;
+$alert-warning: $warning;
+$alert-danger: $danger;

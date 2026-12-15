@@ -1,0 +1,48 @@
+{
+    "files.autoSave": "onWindowChange",
+    "files.insertFinalNewline": true,
+    "files.eol": "\n",
+    "editor.codeActionsOnSave": {
+        "source.fixAll": "never",
+        "source.fixAll.eslint": "always",
+        "source.organizeImports.biome": "always"
+    },
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "[css]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[typescriptreact]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[typescript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[javascript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[markdown]": {
+        "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+    },
+    "[svg]": {
+        "editor.defaultFormatter": "redhat.vscode-xml"
+    },
+    "js/ts.tsdk.path": "node_modules\\typescript\\lib",
+    "tailwindCSS.experimental.classRegex": [["clsx\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]],
+    "cSpell.enabled": false,
+    "findUnusedExports.detectCircularImports": true,
+    "colorize.languages": ["css", "sass", "scss", "javascript", "typescript", "typescriptreact"],
+    "git.autofetch": true,
+    "git.autofetchPeriod": 15,
+    "git.autoStash": true,
+    "git.autorefresh": true,
+    "git.pullTags": true,
+    "git.fetchOnPull": true,
+    "git.autoRepositoryDetection": true,
+    "scm.autoReveal": true,
+    "scm.countBadge": "all",
+    "scm.inputFontFamily": "monospace",
+    "scm.showChangeCountInOutgoing": true,
+    "scm.showIncomingChanges": "always",
+    "scm.showOutgoingChanges": "always",
+    "task.autoDetect": "on"
+}

@@ -1,0 +1,101 @@
+// src/styles/Components/_Modal.scss
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+// ================================================================
+// Diálogo de confirmación (ConfirmModal, RenameAssetModal)
+// ================================================================
+
+.confirm-modal {
+  @include modal-backdrop;
+
+  z-index: 1100;
+
+  &-dialog {
+    @include modal-card(420px);
+  }
+
+  &-header {
+    padding: 16px 18px 0;
+
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+  }
+
+  &-content {
+    padding: 10px 18px 18px;
+
+    p {
+      margin: 0;
+      color: $text-secondary;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  }
+
+  &-actions {
+    @include modal-footer;
+
+    .confirm-modal-confirm {
+      @include button-primary;
+    }
+
+    .confirm-modal-confirm--danger {
+      @include button-danger;
+    }
+  }
+}
+
+.confirm-modal-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  span {
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 550;
+  }
+
+  input {
+    @include control;
+
+    width: 100%;
+    padding: 0 11px;
+  }
+}
+
+// ================================================================
+// Modal genérico (Modal.tsx)
+// ================================================================
+
+.modal-overlay {
+  @include modal-backdrop;
+}
+
+.modal {
+  @include modal-card(520px);
+
+  &--sm {
+    width: min(400px, 100%);
+  }
+
+  &--lg {
+    width: min(760px, 100%);
+  }
+}
+
+.modal-header {
+  @include modal-header;
+}
+
+.modal-content {
+  @include thin-scrollbar;
+
+  padding: 18px;
+  overflow-y: auto;
+}

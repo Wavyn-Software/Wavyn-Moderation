@@ -1,0 +1,14 @@
+node_modules
+build
+.react-router
+*.tsbuildinfo
+*.log
+.DS_Store
+.vercel
+
+# variables de entorno
+.env*
+!.env.example
+
+# git
+.git-credentials

@@ -1,0 +1,136 @@
+// src/styles/Components/_Toast.scss
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2000;
+  width: min(380px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  --toast-color: #{$primary};
+
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 12px 12px 14px;
+  overflow: hidden;
+  border: 1px solid $glass-border;
+  border-radius: $radius;
+  background: rgba($surface, 0.96);
+  color: $text;
+  font-family: Inter, system-ui, sans-serif;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+
+  // Franja de color a la izquierda
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--toast-color);
+  }
+
+  &--success {
+    --toast-color: #{$success};
+  }
+
+  &--error {
+    --toast-color: #{$danger};
+  }
+
+  &--warning {
+    --toast-color: #{$warning};
+  }
+
+  &--info {
+    --toast-color: #{$primary};
+  }
+}
+
+.toast-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-sm;
+  background: color-mix(in srgb, var(--toast-color) 14%, transparent);
+  color: var(--toast-color);
+}
+
+.toast-spinner {
+  animation: toast-spin 0.9s linear infinite;
+}
+
+@keyframes toast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.toast-content {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 1px;
+
+  strong {
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  span {
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+}
+
+.toast-close {
+  @include icon-button(26px);
+
+  border-color: transparent;
+  background: transparent;
+}
+
+// Toast con acción (p. ej. "Ir al dashboard" cuando una plataforma se desconecta).
+.toast--clickable {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--toast-color) 45%, transparent);
+    background: rgba($surface, 1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--toast-color);
+    outline-offset: 2px;
+  }
+}
+
+.toast-content .toast-action {
+  margin-top: 3px;
+  color: var(--toast-color);
+  font-weight: 650;
+}

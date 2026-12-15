@@ -1,0 +1,73 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Actualizar Repositorio",
+            "type": "shell",
+            "linux": {
+                "command": "bash scripts/git-update.sh"
+            },
+            "osx": {
+                "command": "bash scripts/git-update.sh"
+            },
+            "windows": {
+                "command": "powershell -ExecutionPolicy Bypass -NoProfile -File scripts/git-update.ps1"
+            },
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "close": false
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Actualiza PNPM",
+            "type": "shell",
+            "command": "pnpm self-update --yes || true",
+            "windows": {
+                "command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"pnpm self-update --yes; exit 0\""
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Instala Dependencias",
+            "type": "shell",
+            "command": "pnpm i",
+            "problemMatcher": []
+        },
+        {
+            "label": "Monitor de Versiones",
+            "type": "shell",
+            "windows": {
+                "command": "powershell -ExecutionPolicy Bypass -NoProfile -File scripts/version-monitor.ps1"
+            },
+            "linux": {
+                "command": "echo 'El monitor de versiones solo está disponible en Windows'"
+            },
+            "osx": {
+                "command": "echo 'El monitor de versiones solo está disponible en Windows'"
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": false
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Inicializa Proyecto",
+            "dependsOn": ["Actualizar Repositorio", "Actualiza PNPM", "Instala Dependencias", "Monitor de Versiones"],
+            "dependsOrder": "sequence",
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

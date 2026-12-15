@@ -1,0 +1,1394 @@
+// src/styles/Components/_Panel.scss
+//
+// Sistema de estilos compartido por todos los paneles de configuración.
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+$panel-control-height: $control-height;
+$panel-gap: 14px;
+$panel-max-width: 1180px;
+$panel-transition: $transition;
+
+// ================================================================
+// Layout
+// ================================================================
+
+.panel {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(1200px 420px at 50% -220px, rgba($primary, 0.13), transparent 70%), $bg;
+  color: $text;
+  font-family: Inter, system-ui, sans-serif;
+
+  // Página de configuración: `PageHeader` como barra superior (con borde
+  // inferior) y contenido alineado con el cuerpo del panel.
+  &__page-header {
+    flex: 0 0 auto;
+    padding: 16px max(18px, calc((100% - #{$panel-max-width}) / 2));
+    border-bottom: 1px solid $border-soft;
+    background: rgba($bg, 0.55);
+
+    .page-header {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+  }
+
+  &__header {
+    position: relative;
+    z-index: 5;
+    flex: 0 0 auto;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    box-sizing: border-box;
+    border-bottom: 1px solid $border-soft;
+    background: rgba($bg, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  &__title {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    h1 {
+      margin: 0;
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__title-icon {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba($primary, 0.28);
+    border-radius: $radius-sm;
+    background: rgba($primary, 0.12);
+    color: $primary-hover;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__body {
+    @include thin-scrollbar;
+
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: $panel-gap;
+    padding: 18px max(18px, calc((100% - #{$panel-max-width}) / 2));
+    box-sizing: border-box;
+
+    // Área de configuración plegable dentro de paneles "fluid".
+    &--collapsible {
+      flex: 0 0 auto;
+      max-height: 55vh;
+      border-bottom: 1px solid $border-soft;
+    }
+  }
+
+  &__empty {
+    margin: auto;
+    color: $text-muted;
+    font-size: 12px;
+  }
+
+  // Editores de código: el editor ocupa el alto restante.
+  &--editor .panel__body {
+    overflow: hidden;
+  }
+
+  &--editor .code-tabs {
+    flex: 1 1 auto;
+  }
+}
+
+// ================================================================
+// Sections & groups
+// ================================================================
+
+.panel-section {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+  @include card;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease;
+
+  // Elemento oculto: se atenúa el contenido salvo su interruptor de visibilidad.
+  &--muted > .panel-section__body {
+    opacity: 0.5;
+  }
+
+  &__header {
+    display: flex;
+    // Si las acciones no caben junto al título, bajan a otra línea.
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  &__header + &__body {
+    border-top: 1px solid $border-soft;
+  }
+
+  &__heading {
+    min-width: 0;
+
+    h2 {
+      margin: 0;
+      color: $text;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    p {
+      margin: 3px 0 0;
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+  }
+
+  &__actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px 16px;
+    transition: opacity 0.15s ease;
+  }
+}
+
+.panel-group {
+  --group-accent: #{$primary};
+
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid $border-soft;
+  border-radius: $radius-md;
+  background: rgba($text, 0.02);
+
+  > h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: $text;
+    font-size: 12px;
+    font-weight: 650;
+
+    &::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      border-radius: 50%;
+      background: var(--group-accent);
+      box-shadow: 0 0 10px var(--group-accent);
+    }
+  }
+
+  &--platform {
+    --group-accent: var(--platform-color);
+
+    > h3 {
+      color: var(--platform-color);
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .panel-switch input:checked + .panel-switch__track {
+      border-color: var(--platform-color);
+      background: color-mix(in srgb, var(--platform-color) 28%, transparent);
+
+      &::after {
+        background: var(--platform-color);
+      }
+    }
+  }
+}
+
+.panel-grid {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+
+  &--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  &--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  // Las tarjetas de campo de una misma fila tienen la misma altura.
+  > .panel-field {
+    align-self: stretch;
+  }
+
+  // Un interruptor ocupa solo la primera columna, en su propia fila.
+  > .panel-field--inline {
+    grid-column: 1;
+
+    + * {
+      grid-column-start: 1;
+    }
+  }
+
+  // Las secciones dentro de un grid se estiran a la misma altura.
+  > .panel-section {
+    align-self: stretch;
+  }
+}
+
+// Fila de campos: los de ancho fijo (fecha, número…) miden lo justo y los
+// demás ocupan el resto del ancho.
+.panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+
+  > .panel-field {
+    flex: 1 1 240px;
+  }
+
+  > .panel-field--number,
+  > .panel-field--align,
+  > .panel-field--select,
+  > .panel-field--date,
+  > .panel-field--color,
+  > .panel-field--range,
+  > .panel-field--wide {
+    flex: 0 1 calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
+  }
+
+  // Un interruptor ocupa su propia línea, con el ancho de un campo numérico.
+  > .panel-field--inline {
+    --panel-field-max: 210px;
+
+    flex: 0 1 calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
+    margin-right: max(0px, calc(100% - var(--panel-field-max) - var(--panel-field-extra, 38px)));
+  }
+}
+
+// ================================================================
+// Fields
+// ================================================================
+
+.panel-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label {
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 550;
+  }
+
+  &__description {
+    margin-top: -3px;
+    color: $text-muted;
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  // Si el control es un interruptor, se centra con el botón de reset (que es más alto).
+  &__row:has(> .panel-field__control > .panel-switch) {
+    align-items: center;
+  }
+
+  &__row:has(> .panel-field__control > .panel-switch) > .panel-field__control {
+    display: flex;
+    align-items: center;
+  }
+
+  &__control {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: var(--panel-field-max, none);
+  }
+
+  // Interruptor: centrado en vertical con su reset, que queda a la derecha.
+  &--inline .panel-field__row {
+    align-items: center;
+    gap: 12px;
+  }
+
+  &--inline .panel-field__control {
+    flex: 0 1 auto;
+    display: flex;
+    align-items: center;
+  }
+
+  // Ancho máximo del valor según su tipo: los controles numéricos o de
+  // selección no se estiran sin sentido. Sueltos, su tarjeta se ajusta al valor
+  // más el reset; en columnas ocupa la celda. Los textos ocupan todo el ancho.
+  &--number {
+    --panel-field-max: 210px;
+  }
+
+  &--align,
+  &--select,
+  &--date {
+    --panel-field-max: 222px;
+  }
+
+  &--color {
+    --panel-field-max: 242px;
+  }
+
+  &--range {
+    --panel-field-max: 362px;
+  }
+
+  &--wide {
+    --panel-field-max: 402px;
+  }
+
+  &--number,
+  &--align,
+  &--select,
+  &--date,
+  &--color,
+  &--range,
+  &--wide {
+    max-width: calc(var(--panel-field-max) + var(--panel-field-extra, 38px));
+  }
+
+  .panel-grid > &,
+  .panel-group & {
+    max-width: none;
+  }
+
+  // Cada campo va en su propia tarjeta: se ve dónde empieza y acaba y que el
+  // reset pertenece a su valor. Los grupos, listas y tipografía ya agrupan los suyos.
+  .panel &:not(.panel-group &, .panel-list__item &, .panel-font > &) {
+    padding: 10px 12px;
+    border: 1px solid $border-soft;
+    border-radius: $radius-md;
+    background: rgba($text, 0.02);
+    // Reset + relleno y borde de la tarjeta.
+    --panel-field-extra: 64px;
+  }
+}
+
+.panel-input {
+  @include control;
+
+  width: 100%;
+
+  &--disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+
+.panel-text {
+  padding: 0 11px;
+  outline: none;
+
+  &[type="date"],
+  &[type="time"] {
+    color-scheme: dark;
+  }
+}
+
+.panel-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+
+  input[type="text"] {
+    min-width: 0;
+    flex: 1 1 auto;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: $text;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+}
+
+.panel-number {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+
+  .panel-number-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px 0 11px;
+  }
+
+  &__unit {
+    flex: 0 0 auto;
+    padding-right: 10px;
+    color: $text-muted;
+    font-size: 10px;
+  }
+}
+
+.panel-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  input[type="range"] {
+    --range-progress: 100%;
+
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 4px;
+    margin: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, $primary var(--range-progress), rgba($text, 0.1) var(--range-progress));
+    appearance: none;
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+      width: 14px;
+      height: 14px;
+      border: 2px solid $bg;
+      border-radius: 50%;
+      background: $text;
+      box-shadow: 0 0 0 1px $primary;
+      appearance: none;
+    }
+
+    &::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 2px solid $bg;
+      border-radius: 50%;
+      background: $text;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 4px;
+    }
+  }
+
+  .panel-number {
+    flex: 0 0 84px;
+    width: 84px;
+  }
+}
+
+.panel-input-clearable {
+  position: relative;
+
+  .panel-text {
+    padding-right: 34px;
+  }
+
+  button {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    transform: translateY(-50%);
+
+    &:hover {
+      background: rgba($danger, 0.12);
+      color: $danger;
+    }
+  }
+}
+
+.panel-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  > .panel-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .panel-switch {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+// ================================================================
+// Switch
+// ================================================================
+
+.panel-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: $text-secondary;
+  font-size: 11px;
+  font-weight: 550;
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__track {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    flex: 0 0 34px;
+    box-sizing: border-box;
+    border: 1px solid $glass-border-strong;
+    border-radius: 999px;
+    background: $surface;
+    transition: $panel-transition;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: $text-muted;
+      transition:
+        transform 0.18s ease,
+        background 0.15s ease;
+    }
+  }
+
+  input:checked + &__track {
+    border-color: $primary;
+    background: rgba($primary, 0.28);
+
+    &::after {
+      background: $primary-hover;
+      transform: translateX(14px);
+    }
+  }
+
+  input:focus-visible + &__track {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+
+  &--disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+// ================================================================
+// Buttons
+// ================================================================
+
+.panel-button {
+  @include button;
+
+  &--icon {
+    width: $panel-control-height;
+    height: $panel-control-height;
+    flex: 0 0 $panel-control-height;
+    padding: 0;
+  }
+
+  &--danger {
+    @include button-danger;
+  }
+
+  &--primary {
+    @include button-primary;
+  }
+}
+
+.panel-toggle {
+  @extend .panel-button;
+
+  color: $text-muted;
+
+  &--active {
+    border-color: rgba($success, 0.35);
+    background: rgba($success, 0.1);
+    color: $success;
+
+    &:hover:not(:disabled) {
+      border-color: rgba($success, 0.55);
+      background: rgba($success, 0.16);
+      color: $success;
+    }
+  }
+}
+
+.panel-danger-action {
+  width: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  border: 1px dashed rgba($danger, 0.35);
+  border-radius: $radius;
+  background: rgba($danger, 0.04);
+  color: $danger;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: $panel-transition;
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 10px;
+    }
+  }
+
+  &:hover {
+    border-style: solid;
+    border-color: rgba($danger, 0.55);
+    background: rgba($danger, 0.09);
+  }
+
+  &:focus-visible {
+    @include focus-ring($danger);
+  }
+}
+
+.panel-add-button {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed $glass-border-strong;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $text-secondary;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: $panel-transition;
+
+  &:hover {
+    border-color: rgba($primary, 0.6);
+    background: rgba($primary, 0.08);
+    color: $text;
+  }
+}
+
+// ================================================================
+// Platforms
+// ================================================================
+
+.panel-platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+
+  &--compact {
+    gap: 6px;
+
+    .panel-platform {
+      height: 36px;
+      font-size: 11px;
+    }
+  }
+}
+
+.panel-platform {
+  --platform-color: #{$text-muted};
+
+  height: 46px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius-sm;
+  background: rgba($text, 0.02);
+  color: $text-muted;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: $panel-transition;
+
+  &:hover {
+    border-color: $border-hover;
+    color: $text-secondary;
+  }
+
+  &--active {
+    border-color: color-mix(in srgb, var(--platform-color) 70%, transparent);
+    background: color-mix(in srgb, var(--platform-color) 12%, $bg);
+    color: var(--platform-color);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--platform-color) 14%, transparent);
+
+    &:hover {
+      border-color: var(--platform-color);
+      color: var(--platform-color);
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    border-color: var(--platform-color);
+  }
+
+  // Visible pero no disponible (el motivo va en el tooltip).
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+
+    &:hover {
+      border-color: $glass-border-soft;
+      color: $text-muted;
+    }
+  }
+}
+
+// ================================================================
+// Tags (listas de usuarios)
+// ================================================================
+
+.panel-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__add {
+    display: flex;
+    gap: 6px;
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.panel-tag {
+  max-width: 100%;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 9px;
+  border: 1px solid $glass-border-soft;
+  border-radius: 999px;
+  background: rgba($text, 0.04);
+  color: $text-secondary;
+  font-size: 11px;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  button {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba($danger, 0.15);
+      color: $danger;
+    }
+  }
+}
+
+// ================================================================
+// Font style field
+// ================================================================
+
+.panel-font {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+
+  > .panel-field {
+    flex: 1 1 120px;
+  }
+
+  > .panel-font__family {
+    flex: 2 1 220px;
+    max-width: 420px;
+  }
+
+  // Sin reset por campo: el valor ocupa todo el ancho del campo.
+  .panel-field__control {
+    max-width: none;
+  }
+
+  &__value {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid $border-soft;
+  }
+}
+
+// ================================================================
+// Misc
+// ================================================================
+
+.panel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  code {
+    padding: 3px 7px;
+    border: 1px solid $glass-border-soft;
+    border-radius: 6px;
+    background: rgba($primary, 0.06);
+    color: $primary-hover;
+    font-size: 10px;
+    cursor: help;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.panel-preview {
+  padding: 10px 12px;
+  border: 1px solid rgba($primary, 0.18);
+  border-radius: $radius-sm;
+  background: rgba($primary, 0.06);
+  color: $text;
+  font-size: 13px;
+  font-weight: 600;
+
+  &--large {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+
+.panel-callout {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid $glass-border-soft;
+  border-radius: $radius;
+  background: rgba($text, 0.025);
+
+  > div {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  strong {
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  div > span {
+    margin-top: 4px;
+    color: $text-muted;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  code {
+    color: $primary-hover;
+  }
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: grid !important;
+    place-items: center;
+    border-radius: $radius-sm;
+    background: rgba($primary, 0.12);
+    color: $primary;
+  }
+
+  &--switch {
+    justify-content: space-between;
+  }
+
+  &--muted {
+    color: $text-muted;
+    font-size: 11px;
+    line-height: 1.45;
+
+    svg {
+      flex: 0 0 auto;
+      color: $primary;
+    }
+  }
+}
+
+.panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: $radius-md;
+    background: rgba($text, 0.02);
+    transition: $panel-transition;
+
+    &:hover {
+      border-color: $glass-border-strong;
+    }
+
+    &--dragging {
+      opacity: 0.45;
+    }
+
+    // Línea donde se insertará el elemento arrastrado (en el hueco entre filas).
+    &--drop-before::before,
+    &--drop-after::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: $primary;
+      box-shadow: 0 0 8px rgba($primary, 0.6);
+      pointer-events: none;
+    }
+
+    &--drop-before::before {
+      top: -6px;
+    }
+
+    &--drop-after::after {
+      bottom: -6px;
+    }
+  }
+
+  // Asa para arrastrar y reordenar.
+  &__handle {
+    flex: 0 0 auto;
+    height: $control-height;
+    display: grid;
+    place-items: center;
+    margin: 0 -4px;
+    color: $text-muted;
+    cursor: grab;
+    touch-action: none;
+
+    &:hover {
+      color: $text;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  // Posición en la rotación.
+  &__index {
+    flex: 0 0 auto;
+    width: 26px;
+    height: $control-height;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-sm;
+    background: rgba($primary, 0.1);
+    color: $primary-hover;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__fields {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(160px, 0.8fr) minmax(0, 1.2fr);
+    gap: 10px;
+  }
+
+  // Acciones agrupadas en un único control segmentado.
+  &__actions {
+    flex: 0 0 auto;
+    height: $control-height;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid $border-soft;
+    border-radius: $radius-sm;
+    background: rgba($text, 0.02);
+    box-sizing: border-box;
+
+    button {
+      width: 30px;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: $text-secondary;
+      cursor: pointer;
+      transition: $panel-transition;
+
+      &:hover:not(:disabled) {
+        background: rgba($text, 0.06);
+        color: $text;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+    }
+
+    .panel-list__delete {
+      margin-left: 2px;
+      color: $danger;
+
+      &:hover:not(:disabled) {
+        background: rgba($danger, 0.12);
+        color: $danger;
+      }
+    }
+  }
+
+  &__separator {
+    width: 1px;
+    height: 60%;
+    margin: 0 2px;
+    background: $border-soft;
+  }
+}
+
+// ================================================================
+// Controles compartidos dentro de los paneles y el Dashboard (fuera de
+// ellos estos componentes conservan su diseño original)
+// ================================================================
+
+.panel,
+.dashboard {
+  .font-selector-trigger,
+  .form-select-trigger,
+  .icon-picker__trigger,
+  .alignment-buttons,
+  .panel-number .panel-number-input {
+    border-radius: $radius-sm;
+    box-shadow: none;
+  }
+
+  .font-selector-trigger,
+  .form-select-trigger,
+  .icon-picker__trigger {
+    border-color: $input-border;
+    background: $input-bg;
+    transition: $transition;
+
+    &:hover {
+      border-color: $glass-border-strong;
+      background: $input-bg;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  .alignment-buttons {
+    border-color: $input-border;
+  }
+
+  // Vista previa de Redes Sociales: primera tarjeta del cuerpo del panel.
+  .socialmedia-preview {
+    width: 100%;
+    margin: 0;
+    background: $surface;
+  }
+
+  .panel-reset-button {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    border-radius: $radius-sm;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .panel-field__row > .panel-reset-button {
+    width: $control-height;
+    height: $control-height;
+    flex-basis: $control-height;
+  }
+}
+
+// ================================================================
+// Responsive
+// ================================================================
+
+@media (max-width: 900px) {
+  .panel-grid--3,
+  .panel-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .panel__header {
+    flex-wrap: wrap;
+  }
+
+  .panel-grid--2,
+  .panel-grid--3,
+  .panel-grid--4,
+  .panel-list__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel-list__item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 420px) {
+  .panel-platform span,
+  .panel-toggle span {
+    display: none;
+  }
+}
+
+// ================================================================
+// Paginación
+// ================================================================
+
+.panel-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  .panel-button--icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  &__page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $text-muted;
+    font-size: 11px;
+    white-space: nowrap;
+
+    .panel-number {
+      width: 64px;
+      height: 32px;
+    }
+  }
+}
+
+.panel-empty {
+  margin: 0;
+  padding: 22px 12px;
+  border: 1px dashed $glass-border;
+  border-radius: $radius-md;
+  color: $text-muted;
+  font-size: 12px;
+  text-align: center;
+}
+
+.panel-pill {
+  @include pill;
+}
+
+// ================================================================
+// Eventos en el chat (components/Chat/ChatEventsSection.tsx)
+// ================================================================
+
+.chat-events-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: $radius-md;
+    background: rgba($text, 0.02);
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+
+    h3 {
+      margin: 0;
+      color: $text;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    p {
+      margin: 3px 0 0;
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+  }
+
+  &__bulk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+
+    .panel-button {
+      justify-content: center;
+    }
+  }
+
+  // Botones de los eventos: dos por fila, el texto puede ser largo ("Suscripciones regaladas").
+  &__toggles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .panel-platform {
+      justify-content: flex-start;
+      padding: 0 10px;
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+}

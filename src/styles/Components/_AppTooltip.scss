@@ -1,0 +1,66 @@
+// src/styles/Components/_AppTooltip.scss
+
+@use "../variables" as *;
+
+// Tooltip de toda la aplicación (components/Layout/AppTooltip.tsx): sustituye a los `title` nativos.
+// Distinto del del Multi-Chat (_Tooltip.scss): oscuro, con borde, franja de color, flecha y varias líneas.
+.app-tooltip {
+  position: fixed;
+  z-index: 2147483646;
+  // Ajustado al contenido: en una línea si cabe; si no, AppTooltip ajusta la caja a la línea más ancha.
+  width: max-content;
+  max-width: min(420px, calc(100vw - 16px));
+  box-sizing: border-box;
+  padding: 7px 10px 7px 12px;
+  border: 1px solid rgba($primary, 0.35);
+  border-radius: $radius-sm;
+  background: rgba(12, 17, 26, 0.97);
+  color: $text;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 3px 0 0 $primary;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+
+  &--visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  &--below {
+    transform: translateY(-3px);
+
+    &.app-tooltip--visible {
+      transform: translateY(0);
+    }
+  }
+
+  // Flecha hacia el elemento.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(50% + var(--app-tooltip-arrow, 0px));
+    width: 8px;
+    height: 8px;
+    border-right: 1px solid rgba($primary, 0.35);
+    border-bottom: 1px solid rgba($primary, 0.35);
+    background: rgba(12, 17, 26, 0.97);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  &--below::after {
+    top: 0;
+    transform: translate(-50%, -50%) rotate(225deg);
+  }
+}

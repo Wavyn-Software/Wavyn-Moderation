@@ -1,0 +1,61 @@
+// src/styles/Components/_PageHeader.scss
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid $border-soft;
+
+  // Al inicio de una página: mismo espacio arriba y abajo del contenido
+  // (la página ya tiene 32px de relleno superior). No en la barra de los paneles.
+  &:first-child:not(.panel__page-header > *) {
+    margin-top: -12px;
+  }
+
+  &__main {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__home {
+    @include button(34px);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  &__subtitle {
+    margin: 4px 0 0;
+    color: $text-secondary;
+    font-size: 13px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @media (max-width: 700px) {
+    flex-wrap: wrap;
+
+    // Las acciones bajan a su propia fila y no se salen por la derecha.
+    &__actions {
+      width: 100%;
+      flex-wrap: wrap;
+    }
+  }
+}

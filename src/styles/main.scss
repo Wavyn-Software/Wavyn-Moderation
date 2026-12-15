@@ -1,0 +1,35 @@
+/* src/styles/main.scss */
+
+@use "tailwindcss";
+
+@use "Features";
+@use "Components";
+@use "Pages";
+
+@use "./scrollbar";
+@use "./variables" as *;
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+
+  background: $bg;
+  color-scheme: dark;
+}
+
+input {
+  padding: 0 8px;
+}
+
+// En el móvil, 100vh incluye la barra del navegador y taparía el campo para escribir.
+.home,
+.panel,
+.login {
+  height: 100dvh;
+}

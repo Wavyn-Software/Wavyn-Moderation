@@ -1,0 +1,203 @@
+// src/styles/Pages/_Accounts.scss
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+// Perfil, en la cabecera del inicio.
+.home-user {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+
+  img {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 50%;
+  }
+
+  strong {
+    max-width: 180px;
+    overflow: hidden;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Una fila por plataforma: cuentas vinculadas y canales.
+.account-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 18px;
+
+  & + & {
+    border-top: 1px solid $border-soft;
+  }
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--platform-color) 30%, transparent);
+    border-radius: $radius-sm;
+    background: color-mix(in srgb, var(--platform-color) 12%, transparent);
+  }
+
+  &__info {
+    min-width: 0;
+
+    > strong {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    > span {
+      display: block;
+      margin-top: 2px;
+      overflow: hidden;
+      color: $text-muted;
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__info > &__problem {
+    color: $warning;
+    white-space: normal;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+
+    &--channel {
+      width: 340px;
+    }
+  }
+
+  // Debajo de la fila, con todo el ancho.
+  &__error {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 6px 0 0;
+    padding: 7px 10px;
+    border: 1px solid rgba($danger, 0.3);
+    border-radius: $radius-sm;
+    background: rgba($danger, 0.06);
+    color: $danger;
+    font-size: 11px;
+    line-height: 1.4;
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+  }
+
+  // Dentro de una sección del panel, que ya tiene su relleno.
+  .panel-section & {
+    padding: 10px 0;
+  }
+
+  @media (max-width: 700px) {
+    padding: 12px 14px;
+
+    &__info > span {
+      white-space: normal;
+    }
+
+    &__actions--channel {
+      grid-column: 1 / -1;
+      width: 100%;
+      margin-top: 6px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    // Reconectar y desvincular no caben junto al nombre.
+    &__actions:has(> :nth-child(2)) {
+      grid-column: 1 / -1;
+      margin-top: 6px;
+    }
+  }
+}
+
+.channel-picker {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .panel-input {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .panel-button {
+    flex-shrink: 0;
+  }
+}
+
+// Plataformas en la cabecera del Multi Chat: mostrar u ocultar cada chat y ver si está conectado.
+.chat-platform {
+  @include button;
+
+  position: relative;
+  width: 34px;
+  padding: 0;
+  color: $text-muted;
+
+  &--active {
+    border-color: color-mix(in srgb, var(--platform-color) 55%, transparent);
+    background: color-mix(in srgb, var(--platform-color) 14%, transparent);
+    color: var(--platform-color);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--platform-color) 75%, transparent);
+    background: color-mix(in srgb, var(--platform-color) 20%, transparent);
+    color: var(--platform-color);
+  }
+
+  &__dot {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid $bg;
+    border-radius: 50%;
+    background: $text-muted;
+
+    &--online {
+      background: $success;
+    }
+
+    &--connecting {
+      background: $warning;
+    }
+
+    &--error {
+      background: $danger;
+    }
+  }
+}
