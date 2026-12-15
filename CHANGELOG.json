@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "version": "0.2.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: Bump version to 0.2.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  Wavyn - Web, moderación de los chats de Twitch, Kick y YouTube con React Router 8 y Better Auth\n",
+    "date": "2026-12-15"
+  }
+]
