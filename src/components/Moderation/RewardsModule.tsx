@@ -3,11 +3,12 @@
 import { ExternalLink } from "lucide-react";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import ActivityList from "@/components/Moderation/ActivityList";
-import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
-import type { Activity } from "@/shared/Activity";
+import LogEntries from "@/components/Moderation/LogEntries";
+import type useModerationLog from "@/hooks/useModerationLog";
+import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform } from "@/shared/Profile";
+import type { TwitchEvents } from "@/shared/TwitchEvents";
 
 /** La cola de recompensas de cada plataforma en su ventana, donde un moderador las acepta o las rechaza. */
 const QUEUES: Record<ModeratedPlatform, (login: string) => string> = {
@@ -15,16 +16,21 @@ const QUEUES: Record<ModeratedPlatform, (login: string) => string> = {
     [Platform.Kick]: login => `https://dashboard.kick.com/popout/${encodeURIComponent(login)}/reward-request-queue`
 };
 
+interface Props {
+    channels: Channels;
+    log: ReturnType<typeof useModerationLog>;
+    /** Cuáles llegan de Twitch; sin él, aún no se sabe. */
+    twitchRewards?: TwitchEvents["rewards"];
+}
+
 /**
- * Las colas de recompensas de las plataformas y las reclamadas que llegan por el chat. Desde otra web solo podría
+ * Las colas de recompensas de las plataformas y el historial de las reclamadas. Desde otra web solo podría
  * gestionarlas el dueño del canal, y Twitch no deja poner su cola dentro de esta página: se abren en su ventana.
  */
-export default function RewardsModule({ channels, redemptions }: Readonly<{ channels: Channels; redemptions: Activity[] }>) {
+export default function RewardsModule({ channels, log, twitchRewards }: Readonly<Props>) {
     return (
         <>
             <div className="moderation-rewards">
-                <p>Las recompensas reclamadas se aceptan o se rechazan en la cola de cada plataforma.</p>
-
                 {MODERATED_PLATFORMS.map(platform => {
                     const channel = channels[platform];
                     if (!channel) return null;
@@ -35,7 +41,7 @@ export default function RewardsModule({ channels, redemptions }: Readonly<{ chan
                             type="button"
                             className="panel-button moderation-rewards__queue"
                             style={providerStyle(platform)}
-                            title={`Abre la cola de recompensas de ${PLATFORM_LABELS[platform]}`}
+                            title={`Aceptar o rechazar las recompensas en la cola de ${PLATFORM_LABELS[platform]}`}
                             onClick={() =>
                                 window.open(
                                     QUEUES[platform](channel.login),
@@ -56,10 +62,22 @@ export default function RewardsModule({ channels, redemptions }: Readonly<{ chan
                 })}
             </div>
 
-            {redemptions.length > 0 && <ActivityList items={redemptions} />}
+            {twitchRewards === "reconnect" && (
+                <p className="moderation-notice">
+                    Para ver todas las recompensas reclamadas en tu canal de Twitch, con su nombre,{" "}
+                    <a href={signInUrl(Platform.Twitch)}>vuelve a conectar tu cuenta</a>.
+                </p>
+            )}
 
-            {channels.twitch && redemptions.length === 0 && (
-                <p className="moderation-empty">Aquí aparecerán las recompensas reclamadas en Twitch que lleven un mensaje.</p>
+            <LogEntries
+                log={log}
+                empty="Todavía no hay ninguna recompensa reclamada guardada."
+            />
+
+            {twitchRewards === "text" && (
+                <p className="moderation-hint">
+                    De Twitch solo llegan las que llevan un mensaje, sin su nombre: las demás solo las recibe el dueño del canal.
+                </p>
             )}
         </>
     );

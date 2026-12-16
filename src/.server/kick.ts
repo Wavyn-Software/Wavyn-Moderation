@@ -4,6 +4,7 @@ import { activateKickChat } from "@/.server/backend";
 import { HttpError } from "@/.server/http";
 import { authorizedFetch, getCredentials } from "@/.server/tokens";
 import type { LiveStream } from "@/shared/Live";
+import type { ViewerInfo } from "@/shared/Viewer";
 import { Platform } from "@/shared/Platform";
 import { type Channel, type ChannelResult, MIN_CHANNEL_SEARCH } from "@/shared/Profile";
 
@@ -194,6 +195,23 @@ export async function isModerator(userId: string, channel: Channel): Promise<boo
             "No se ha podido comprobar en Kick si eres moderador de ese canal. Inténtalo de nuevo en unos minutos."
         );
     }
+}
+
+/**
+ * Los datos de un usuario en el canal. La API oficial no los da: son los de la web de Kick, que no están documentados, así
+ * que cualquiera puede faltar.
+ */
+export async function getViewer(channel: string, username: string): Promise<ViewerInfo> {
+    const member = await siteRequest<{ profile_pic?: string | null; following_since?: string | null; subscribed_for?: number }>(
+        `/v2/channels/${encodeURIComponent(channel)}/users/${encodeURIComponent(username)}`
+    );
+    const { profile_pic, following_since, subscribed_for } = member;
+
+    return {
+        avatarUrl: profile_pic || undefined,
+        followedAt: following_since === null ? null : Date.parse(following_since ?? "") || undefined,
+        subscribedMonths: subscribed_for || undefined
+    };
 }
 
 export async function deleteMessage(userId: string, messageId: string) {

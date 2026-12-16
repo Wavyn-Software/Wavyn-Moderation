@@ -2,14 +2,17 @@
 
 import { HttpError } from "@/.server/http";
 import { authorizedFetch, getCredentials } from "@/.server/tokens";
+import type { ChatModes } from "@/shared/ChatModes";
 import type { LiveStream } from "@/shared/Live";
 import { Platform } from "@/shared/Platform";
 import type { Channel } from "@/shared/Profile";
+import type { TwitchEvents } from "@/shared/TwitchEvents";
+import type { ViewerInfo } from "@/shared/Viewer";
 
 export const TWITCH_API = "https://api.twitch.tv/helix";
 
 interface RequestOptions {
-    method?: "GET" | "POST" | "PUT" | "DELETE";
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     /** Una lista repite el parámetro (id=1&id=2). */
     query?: Record<string, string | number | string[] | undefined>;
     body?: unknown;
@@ -165,6 +168,46 @@ export async function getBadges(userId: string, channelId: string): Promise<Reco
     );
 }
 
+/** Los permisos que tiene la cuenta conectada. */
+async function getScopes(userId: string): Promise<string[]> {
+    const { accessToken } = await getCredentials(userId, Platform.Twitch);
+    const response = await fetch("https://id.twitch.tv/oauth2/validate", {
+        headers: { Authorization: `OAuth ${accessToken}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(15_000)
+    });
+    if (!response.ok) throw new Error(`Twitch no ha validado el token (HTTP ${response.status})`);
+
+    return ((await response.json()) as { scopes?: string[] | null }).scopes ?? [];
+}
+
+/** Los datos de un usuario del chat y desde cuándo sigue el canal. */
+export async function getViewer(userId: string, channelId: string, viewerId: string): Promise<ViewerInfo> {
+    const { data } = await request<{ created_at: string; profile_image_url?: string }>(userId, "/users", {
+        query: { id: viewerId }
+    });
+    const viewer = data[0];
+    const info: ViewerInfo = {
+        avatarUrl: viewer?.profile_image_url || undefined,
+        createdAt: Date.parse(viewer?.created_at ?? "") || undefined
+    };
+
+    try {
+        // Sin el permiso, Twitch no da un error: responde como si no lo siguiera.
+        if (!(await getScopes(userId)).includes("moderator:read:followers")) return { ...info, needsReconnect: true };
+
+        const followers = await request<{ followed_at: string }>(userId, "/channels/followers", {
+            query: { broadcaster_id: channelId, user_id: viewerId }
+        });
+
+        info.followedAt = Date.parse(followers.data[0]?.followed_at ?? "") || null;
+    } catch (error) {
+        console.warn("[Twitch] No se pudo saber si el usuario sigue el canal:", error);
+    }
+
+    return info;
+}
+
 export async function deleteMessage(userId: string, channelId: string, messageId: string) {
     await request(userId, "/moderation/chat", {
         method: "DELETE",
@@ -203,36 +246,103 @@ export async function resolveAutoMod(userId: string, messageId: string, action: 
 }
 
 /**
- * Avisos de AutoMod y de seguidores nuevos en el WebSocket de EventSub que ha abierto el navegador: solo envía el id de la
- * sesión, así que el token no sale del servidor. Devuelve si llegarán los seguidores: las cuentas conectadas antes de
- * pedir ese permiso no lo tienen, y AutoMod les funciona igual.
+ * Suscribe a los avisos del canal el WebSocket de EventSub que ha abierto el navegador: solo envía el id de la sesión, así
+ * que el token no sale del servidor. Devuelve los que no llegarán: las cuentas conectadas antes de pedir un permiso no lo
+ * tienen, y el resto les funciona igual.
  */
-export async function subscribeAutoMod(userId: string, channelId: string, sessionId: string): Promise<{ follows: boolean }> {
+export async function subscribeEvents(userId: string, channelId: string, sessionId: string): Promise<TwitchEvents> {
     const { accountId } = await getCredentials(userId, Platform.Twitch);
 
-    const subscribe = (type: string, version: string) =>
+    const subscribe = (
+        type: string,
+        version = "1",
+        condition: Record<string, string> = { broadcaster_user_id: channelId, moderator_user_id: accountId }
+    ) =>
         request(userId, "/eventsub/subscriptions", {
             method: "POST",
             body: {
                 type,
                 version,
-                condition: { broadcaster_user_id: channelId, moderator_user_id: accountId },
+                condition,
                 transport: { method: "websocket", session_id: sessionId }
             }
         });
 
-    const follows = subscribe("channel.follow", "2").then(
-        () => true,
-        error => {
-            console.warn("[Twitch] Sin avisos de seguidores:", error instanceof Error ? error.message : error);
+    const optional = (label: string, subscriptions: Promise<unknown>[]) =>
+        Promise.all(subscriptions).then(
+            () => true,
+            error => {
+                console.warn(`[Twitch] Sin avisos de ${label}:`, error instanceof Error ? error.message : error);
 
-            return false;
+                return false;
+            }
+        );
+
+    /** Solo las del propio canal: Twitch no se las da a los moderadores. */
+    async function subscribeRewards(): Promise<TwitchEvents["rewards"]> {
+        if (channelId !== accountId) return "text";
+
+        const type = "channel.channel_points_custom_reward_redemption";
+        const condition = { broadcaster_user_id: channelId };
+
+        if (
+            await optional("recompensas", [subscribe(`${type}.add`, "1", condition), subscribe(`${type}.update`, "1", condition)])
+        ) {
+            return "all";
         }
-    );
 
-    await Promise.all([subscribe("automod.message.hold", "1"), subscribe("automod.message.update", "1")]);
+        // También falla si el canal no tiene puntos, y eso no se arregla volviendo a conectar la cuenta.
+        const scopes = await getScopes(userId).catch(() => null);
 
-    return { follows: await follows };
+        return scopes && !scopes.includes("channel:read:redemptions") ? "reconnect" : "text";
+    }
+
+    const [follows, moderation, shield, rewards] = await Promise.all([
+        optional("seguidores", [subscribe("channel.follow", "2")]),
+        optional("moderación", [subscribe("channel.moderate", "2")]),
+        optional("modo escudo", [subscribe("channel.shield_mode.begin"), subscribe("channel.shield_mode.end")]),
+        subscribeRewards(),
+        subscribe("automod.message.hold"),
+        subscribe("automod.message.update")
+    ]);
+
+    return { follows, moderation, shield, rewards };
+}
+
+/** Cambia los modos del chat que se indiquen. */
+export async function updateChatModes(userId: string, channelId: string, modes: Partial<ChatModes>) {
+    const { slow, followers, subscribers, emotes, unique } = modes;
+
+    await request(userId, "/chat/settings", {
+        method: "PATCH",
+        query: await moderator(userId, channelId),
+        body: {
+            subscriber_mode: subscribers,
+            emote_mode: emotes,
+            unique_chat_mode: unique,
+            ...(slow !== undefined && { slow_mode: slow !== null, slow_mode_wait_time: slow ?? undefined }),
+            ...(followers !== undefined && {
+                follower_mode: followers !== null,
+                follower_mode_duration: followers ?? undefined
+            })
+        }
+    });
+}
+
+export async function getShieldMode(userId: string, channelId: string): Promise<boolean> {
+    const { data } = await request<{ is_active: boolean }>(userId, "/moderation/shield_mode", {
+        query: await moderator(userId, channelId)
+    });
+
+    return data[0]?.is_active ?? false;
+}
+
+export async function setShieldMode(userId: string, channelId: string, active: boolean) {
+    await request(userId, "/moderation/shield_mode", {
+        method: "PUT",
+        query: await moderator(userId, channelId),
+        body: { is_active: active }
+    });
 }
 
 export async function sendMessage(userId: string, channelId: string, message: string, replyTo?: string): Promise<string> {

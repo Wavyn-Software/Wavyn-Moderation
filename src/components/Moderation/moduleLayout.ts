@@ -1,6 +1,6 @@
 // src/components/Moderation/moduleLayout.ts
 
-export const MODULE_IDS = ["stream", "chat", "activity", "rewards"] as const;
+export const MODULE_IDS = ["stream", "chat", "activity", "rewards", "history", "automod", "modes"] as const;
 
 export type ModuleId = (typeof MODULE_IDS)[number];
 
@@ -35,7 +35,15 @@ export const DEFAULT_LAYOUTS: PageLayouts = {
                 direction: "column",
                 children: [
                     { module: "stream", weight: 0.6667 },
-                    { module: "activity", weight: 0.3333 }
+                    {
+                        direction: "row",
+                        children: [
+                            { module: "activity", weight: 0.3333 },
+                            { module: "history", weight: 0.3334 },
+                            { module: "automod", weight: 0.3333 }
+                        ],
+                        weight: 0.3333
+                    }
                 ],
                 weight: 0.64
             },
@@ -43,14 +51,21 @@ export const DEFAULT_LAYOUTS: PageLayouts = {
                 direction: "column",
                 children: [
                     { module: "chat", weight: 0.6667 },
-                    { module: "rewards", weight: 0.3333 }
+                    {
+                        direction: "row",
+                        children: [
+                            { module: "rewards", weight: 0.5 },
+                            { module: "modes", weight: 0.5 }
+                        ],
+                        weight: 0.3333
+                    }
                 ],
                 weight: 0.36
             }
         ],
         weight: 1
     },
-    // La página no se desplaza: en un móvil no caben los cuatro. Los demás se pueden añadir.
+    // La página no se desplaza: en un móvil no caben todos. Los demás se pueden añadir.
     narrow: {
         direction: "column",
         children: [
@@ -142,13 +157,38 @@ function findModule(node: LayoutNode, id: ModuleId): LayoutNode | undefined {
     return node.children.map(child => findModule(child, id)).find(Boolean);
 }
 
+function findParent(tree: LayoutNode, node: LayoutNode): SplitNode | undefined {
+    if (!isSplit(tree)) return undefined;
+
+    return tree.children.includes(node) ? tree : tree.children.map(child => findParent(child, node)).find(Boolean);
+}
+
 export const removeModule = (tree: LayoutNode, id: ModuleId): LayoutNode => normalize(tree, findModule(tree, id)) ?? tree;
 
-/** Pone un módulo donde está en el diseño original: la actividad debajo del directo y las recompensas debajo del chat. */
-export function addModule(tree: LayoutNode, id: ModuleId): LayoutNode {
-    const node = findModule(tree, id === "activity" ? "stream" : "chat") ?? tree;
+/** Los módulos que van debajo del directo y los que van debajo del chat, de izquierda a derecha. */
+const ROWS: { above: ModuleId; ids: ModuleId[] }[] = [
+    { above: "stream", ids: ["activity", "history", "automod"] },
+    { above: "chat", ids: ["rewards", "modes"] }
+];
 
-    return insertNode(tree, { node, side: "bottom", share: 0.3333 }, id);
+/** Pone un módulo donde está en el diseño original: al lado de los de su fila o, si no hay ninguno, debajo. */
+export function addModule(tree: LayoutNode, id: ModuleId): LayoutNode {
+    const { above, ids } = ROWS.find(row => row.ids.includes(id)) ?? ROWS[0];
+    const position = ids.indexOf(id);
+    const present = getModuleIds(tree);
+
+    const previous = ids.slice(0, position).findLast(other => present.includes(other));
+    const beside = previous ?? ids.slice(position).find(other => present.includes(other));
+    const node = findModule(tree, beside ?? above) ?? tree;
+
+    if (!beside) return insertNode(tree, { node, side: "bottom", share: 0.3333 }, id);
+
+    const row = findParent(tree, node);
+    if (row?.direction === "row") {
+        return insertNode(tree, { split: row, index: row.children.indexOf(node) + (previous ? 1 : 0) }, id);
+    }
+
+    return insertNode(tree, { node, side: previous ? "right" : "left", share: 0.5 }, id);
 }
 
 function isLayoutNode(value: unknown): value is LayoutNode {
@@ -170,8 +210,10 @@ function parseLayout(value: unknown, size: LayoutSize): LayoutNode {
     return (valid && normalize(value)) || DEFAULT_LAYOUTS[size];
 }
 
-export function parseLayouts(value: unknown): PageLayouts {
+/** Los diseños guardados, o los originales, sin los módulos que el canal no puede tener. */
+export function parseLayouts(value: unknown, unavailable: ModuleId[]): PageLayouts {
     const { wide, narrow } = (value ?? {}) as Partial<Record<LayoutSize, unknown>>;
+    const parse = (layout: unknown, size: LayoutSize) => unavailable.reduce(removeModule, parseLayout(layout, size));
 
-    return { wide: parseLayout(wide, "wide"), narrow: parseLayout(narrow, "narrow") };
+    return { wide: parse(wide, "wide"), narrow: parse(narrow, "narrow") };
 }

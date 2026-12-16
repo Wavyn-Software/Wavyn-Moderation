@@ -3,6 +3,7 @@
 import { type Db, MongoClient, type ObjectId } from "mongodb";
 
 import { getSecret } from "@/.server/secrets";
+import type { ModerationEntry } from "@/shared/ModerationLog";
 import type { Platform } from "@/shared/Platform";
 import type { Channel, ChannelGroup, ModeratedPlatform, Provider } from "@/shared/Profile";
 
@@ -37,6 +38,17 @@ export type ChannelsDoc = { _id: ObjectId; saved?: { [Platform.Kick]?: Channel[]
     Record<ModeratedPlatform, Channel>
 >;
 
+/** Una acción de moderación, para los moderadores del canal. */
+export interface ModerationLogDoc extends Omit<ModerationEntry, "id" | "at"> {
+    _id: string;
+    /** `plataforma:id` */
+    channel: string;
+    at: Date;
+}
+
+/** El historial se borra solo a los 90 días. */
+const LOG_SECONDS = 90 * 86_400;
+
 // En desarrollo el módulo se recarga con cada cambio: la conexión se conserva.
 const store = globalThis as { wavynDb?: Promise<Db> };
 
@@ -54,6 +66,14 @@ async function connect(): Promise<Db> {
         { key: { userId: 1, providerId: 1 }, unique: true }
     ]);
 
+    await db
+        .collection("moderationLog")
+        .createIndexes([
+            { key: { channel: 1, at: -1 } },
+            { key: { channel: 1, targetId: 1, at: -1 } },
+            { key: { at: 1 }, expireAfterSeconds: LOG_SECONDS }
+        ]);
+
     return db;
 }
 
@@ -69,5 +89,7 @@ export function getDb(): Promise<Db> {
 export const getAccounts = async () => (await getDb()).collection<AccountDoc>("account");
 
 export const getIdentities = async () => (await getDb()).collection<IdentityDoc>("identity");
+
+export const getModerationLog = async () => (await getDb()).collection<ModerationLogDoc>("moderationLog");
 
 export const getChannels = async () => (await getDb()).collection<ChannelsDoc>("channels");

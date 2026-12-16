@@ -14,7 +14,7 @@ import {
 } from "@/components/Moderation/moduleLayout";
 
 interface Props {
-    modules: Record<ModuleId, Module>;
+    modules: Partial<Record<ModuleId, Module>>;
     layout: LayoutNode;
     /** Si algo no está como al principio. */
     changed: boolean;
@@ -57,11 +57,18 @@ export default function LayoutControls({
                         aria-label="Secciones de la página"
                     >
                         {MODULE_IDS.map(id => {
-                            const { title } = modules[id];
+                            const module = modules[id];
+                            if (!module) return null;
 
                             const present = getModuleIds(layout).includes(id);
                             const removable = isRemovable(id);
                             const StateIcon = !removable ? Lock : present ? Check : Plus;
+                            const { icon: ModuleIcon, title } = module;
+                            const hint = !removable
+                                ? "no se puede quitar"
+                                : present
+                                  ? "quitar de la página"
+                                  : "añadir a la página";
 
                             return (
                                 <button
@@ -69,15 +76,18 @@ export default function LayoutControls({
                                     type="button"
                                     aria-pressed={present}
                                     aria-disabled={!removable}
-                                    title={
-                                        !removable ? "No se puede quitar" : present ? "Quitar de la página" : "Añadir a la página"
-                                    }
+                                    aria-label={title}
+                                    title={`${title}: ${hint}`}
                                     onClick={() => {
                                         if (removable) onChange(present ? removeModule(layout, id) : addModule(layout, id));
                                     }}
                                 >
                                     <StateIcon size={13} />
-                                    {title}
+                                    <ModuleIcon
+                                        className="moderation-sections__icon"
+                                        size={14}
+                                    />
+                                    <span>{title}</span>
                                 </button>
                             );
                         })}

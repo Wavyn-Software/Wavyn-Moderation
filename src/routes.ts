@@ -14,7 +14,9 @@ export default [
         route("channels", "./routes/api/channels.ts"),
         route("groups", "./routes/api/groups.ts"),
         route("live", "./routes/api/live.ts"),
+        route("viewer", "./routes/api/viewer.ts"),
         route("moderation", "./routes/api/moderation.ts"),
+        route("moderation/log", "./routes/api/moderation-log.ts"),
         route("chat/send", "./routes/api/chat-send.ts"),
         route("kick/chat", "./routes/api/kick-chat.ts"),
         route("kick/search", "./routes/api/kick-search.ts"),
@@ -26,9 +28,10 @@ export default [
         ]),
 
         ...prefix("twitch", [
-            route("automod", "./routes/api/twitch/automod.ts"),
             route("badges", "./routes/api/twitch/badges.ts"),
             route("channels", "./routes/api/twitch/channels.ts"),
+            route("chat-modes", "./routes/api/twitch/chat-modes.ts"),
+            route("events", "./routes/api/twitch/events.ts"),
             route("pin", "./routes/api/twitch/pin.ts"),
             route("users", "./routes/api/twitch/users.ts")
         ]),

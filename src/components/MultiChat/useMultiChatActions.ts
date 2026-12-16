@@ -65,7 +65,11 @@ export function usePinnedMessage(channelId: string | null) {
         setPinLoading(true);
 
         try {
-            await pinMessage(channelId, pinModal.message ? { messageId: pinModal.message.id } : { text: text ?? "" }, durationSeconds);
+            await pinMessage(
+                channelId,
+                pinModal.message ? { messageId: pinModal.message.id } : { text: text ?? "" },
+                durationSeconds
+            );
 
             toast.success({ title: "Mensaje fijado", message: "El mensaje se ha fijado en el chat de Twitch.", duration: 3000 });
 
@@ -91,7 +95,10 @@ export function usePinnedMessage(channelId: string | null) {
         } catch (error) {
             console.error("[MultiChat] Error desfijando el mensaje:", error);
 
-            toast.error({ title: "No se pudo desfijar el mensaje", message: errorMessage(error, "Error al desfijar el mensaje.") });
+            toast.error({
+                title: "No se pudo desfijar el mensaje",
+                message: errorMessage(error, "Error al desfijar el mensaje.")
+            });
         }
     }
 
@@ -164,13 +171,14 @@ interface ModerationOptions {
     removeByUserId(platform: Platform, userId: string): void;
     /** Se llama antes de abrir un modal o borrar (p. ej. para ocultar el tooltip). */
     onAction?(): void;
+    onDeleted?(message: ChatMessage): void;
 }
 
 /**
  * Moderación de mensajes: borrar directamente o, para timeout/ban/aviso,
  * pedir los datos en un modal.
  */
-export function useChatModeration({ channels, remove, removeByUserId, onAction }: ModerationOptions) {
+export function useChatModeration({ channels, remove, removeByUserId, onAction, onDeleted }: ModerationOptions) {
     const toast = useToast();
 
     const [modal, setModal] = useState<{ action: ModalAction; message: ChatMessage } | null>(null);
@@ -184,6 +192,7 @@ export function useChatModeration({ channels, remove, removeByUserId, onAction }
 
             // Kick no avisa de los mensajes borrados y YouTube tarda: se quita ya.
             remove(message.id);
+            onDeleted?.(message);
         } catch (error) {
             console.error("[MultiChat] Error eliminando mensaje:", error);
 
@@ -224,7 +233,10 @@ export function useChatModeration({ channels, remove, removeByUserId, onAction }
             }
 
             if (action === "warn") {
-                toast.success({ title: "Advertencia enviada", message: `${message.user.displayName} ha recibido la advertencia.` });
+                toast.success({
+                    title: "Advertencia enviada",
+                    message: `${message.user.displayName} ha recibido la advertencia.`
+                });
             } else {
                 removeByUserId(platform, userId);
             }

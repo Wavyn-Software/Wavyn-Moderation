@@ -61,12 +61,22 @@ export const OAUTH: Record<Provider, ProviderConfig> = {
         tokenUrl: "https://id.twitch.tv/oauth2/token",
         // user:read:moderated_channels: los canales que modera la cuenta, para elegir cuál moderar.
         // moderator:read:followers: los seguidores nuevos, para la actividad del canal.
+        // Los avisos de todas las acciones de moderación, para el historial, piden además poder ver los términos bloqueados,
+        // las solicitudes de desbaneo, los moderadores y los VIP.
+        // channel:read:redemptions: las recompensas reclamadas en el canal de la cuenta.
         scopes: [
             "moderator:manage:chat_messages",
             "moderator:manage:banned_users",
             "moderator:manage:warnings",
             "moderator:manage:automod",
+            "moderator:manage:chat_settings",
+            "moderator:manage:shield_mode",
+            "moderator:read:blocked_terms",
+            "moderator:read:unban_requests",
+            "moderator:read:moderators",
+            "moderator:read:vips",
             "moderator:read:followers",
+            "channel:read:redemptions",
             "user:read:moderated_channels",
             "user:read:chat",
             "user:write:chat"

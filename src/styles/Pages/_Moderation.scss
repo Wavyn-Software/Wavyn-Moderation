@@ -561,6 +561,23 @@
 .moderation-sections {
   flex-wrap: wrap;
 
+  &__icon {
+    display: none;
+  }
+
+  // Solo los iconos: con los nombres harían otra fila, y los módulos se moverían al abrir el candado.
+  @media (min-width: 701px) and (max-width: 1800px) {
+    flex-wrap: nowrap;
+
+    span {
+      display: none;
+    }
+
+    .moderation-sections__icon {
+      display: block;
+    }
+  }
+
   button[aria-disabled="true"] {
     cursor: default;
     opacity: 0.6;
@@ -615,6 +632,13 @@
   color: $text-muted;
   font-size: 12px;
   text-align: center;
+}
+
+.moderation-hint {
+  margin: 0;
+  color: $text-muted;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .moderation-notice {
@@ -695,6 +719,21 @@
       --activity-color: #{$warning};
     }
 
+    &--unban,
+    &--untimeout,
+    &--approve_unban_request,
+    &--automod_allow {
+      --activity-color: #{$success};
+    }
+
+    &--warn {
+      --activity-color: #{$warning};
+    }
+
+    &--delete,
+    &--clear,
+    &--automod_deny,
+    &--deny_unban_request,
     &--ban {
       --activity-color: #{$danger};
     }
@@ -732,22 +771,156 @@
 .moderation-rewards {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+  gap: 8px;
+
+  &__queue {
+    flex: 1 1 130px;
+    justify-content: center;
+
+    svg:first-child {
+      color: var(--platform-color);
+    }
+  }
+}
+
+.moderation-redemption-status {
+  width: fit-content;
+  margin-top: 4px;
+
+  &--pending {
+    @include pill($warning);
+
+    display: flex;
+  }
+
+  &--accepted {
+    @include pill($success);
+
+    display: flex;
+  }
+
+  &--rejected {
+    @include pill($danger);
+
+    display: flex;
+  }
+}
+
+// ============================================================
+// Historial, AutoMod y modos del chat
+// ============================================================
+
+.moderation-more {
+  align-self: center;
+}
+
+.moderation-held {
   padding: 10px;
-  border: 1px solid $border-soft;
+  border: 1px solid rgba($warning, 0.25);
   border-radius: $radius-sm;
-  background: rgba($text, 0.02);
+  background: rgba($warning, 0.05);
+  font-size: 12px;
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
 
   p {
-    flex: 1 1 180px;
-    margin: 0;
+    margin: 6px 0 0;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  time {
+    margin-left: auto;
+    color: $text-muted;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__category {
+    @include pill($warning);
+  }
+}
+
+// Una columna por plataforma; si no caben, una debajo de otra.
+.moderation-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 14px;
+
+  section {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px;
+    padding: 0 6px 8px;
+    border-bottom: 1px solid $border-soft;
+    font-size: 12px;
+    font-weight: 650;
+
+    svg {
+      color: var(--platform-color);
+    }
+  }
+
+  p {
+    margin: 4px 6px 8px;
     color: $text-secondary;
     font-size: 12px;
     line-height: 1.45;
   }
 
-  &__queue svg:first-child {
-    color: var(--platform-color);
+  section > button {
+    align-self: flex-start;
+    margin-left: 6px;
+  }
+}
+
+.moderation-mode {
+  min-height: 42px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+
+  .panel-switch {
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+
+  // Debajo del texto, si no cabe al lado.
+  .form-select-trigger {
+    margin-left: auto;
+  }
+
+  &__text {
+    min-width: 0;
+
+    strong {
+      display: block;
+      color: $text;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.35;
+    }
   }
 }

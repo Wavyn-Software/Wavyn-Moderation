@@ -1,14 +1,26 @@
 // src/components/Moderation/ModerationPage.tsx
 
-import { Activity as ActivityIcon, Award, MessageSquareText, Pin, Tv } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import {
+    Activity as ActivityIcon,
+    Award,
+    History,
+    MessageSquareText,
+    Pin,
+    ShieldAlert,
+    SlidersHorizontal,
+    Tv
+} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import PageHeader from "@/components/Layout/PageHeader";
 import ActivityList from "@/components/Moderation/ActivityList";
+import AutoModModule from "@/components/Moderation/AutoModModule";
+import ChatModesModule from "@/components/Moderation/ChatModesModule";
+import HistoryModule, { HistoryFilter } from "@/components/Moderation/HistoryModule";
 import LayoutControls from "@/components/Moderation/LayoutControls";
 import ModuleGrid, { type Module } from "@/components/Moderation/ModuleGrid";
-import type { ModuleId } from "@/components/Moderation/moduleLayout";
+import { getModuleIds, type ModuleId } from "@/components/Moderation/moduleLayout";
 import RewardsModule from "@/components/Moderation/RewardsModule";
 import StreamPlayer from "@/components/Moderation/StreamPlayer";
 import ChatView from "@/components/MultiChat/ChatView";
@@ -16,16 +28,24 @@ import PlatformToggles from "@/components/MultiChat/PlatformToggles";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import useChatScrollPause from "@/hooks/useChatScrollPause";
 import type { EnabledPlatforms } from "@/hooks/useEnabledPlatforms";
-import useLiveChat from "@/hooks/useLiveChat";
+import useLiveChat, { type ModerationHandler } from "@/hooks/useLiveChat";
 import useLiveTargets from "@/hooks/useLiveTargets";
+import useModerationLog from "@/hooks/useModerationLog";
 import useModuleLayout from "@/hooks/useModuleLayout";
 import useProfile from "@/hooks/useProfile";
 import useStableCallback from "@/hooks/useStableCallback";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
+import type { AutoModMessage } from "@/shared/AutoModMessage";
+import type { ChatMessage } from "@/shared/ChatMessage";
 import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
 
 const ALL_ENABLED: EnabledPlatforms = { [Platform.Twitch]: true, [Platform.Kick]: true, [Platform.YouTube]: true };
+
+/** Solo Twitch los permite. */
+const TWITCH_MODULES: ModuleId[] = ["automod", "modes"];
+const NO_MODULES: ModuleId[] = [];
+const NO_MESSAGES: AutoModMessage[] = [];
 
 interface Props {
     /** El del canal o el del grupo. */
@@ -34,18 +54,49 @@ interface Props {
     initialProfile: Profile;
 }
 
-/** Todo lo de un directo en una página: el vídeo, el chat, la actividad y las recompensas. */
+/** Todo lo de un directo en una página: el vídeo, el chat, la actividad, la moderación y las recompensas. */
 export default function ModerationPage({ name, channels, initialProfile }: Readonly<Props>) {
     const [profile] = useProfile(initialProfile);
     const platforms = MODERATED_PLATFORMS.filter(platform => channels[platform]);
 
-    const { layout, save: saveLayout, changed, reset } = useModuleLayout();
+    const { layout, save: saveLayout, changed, reset } = useModuleLayout(channels.twitch ? NO_MODULES : TWITCH_MODULES);
     /** Al abrir la página, el candado está echado: no se mueve nada sin querer. */
     const [editing, setEditing] = useState(false);
 
     const [enabled, setEnabled] = useState(ALL_ENABLED);
-    const chat = useLiveChat(channels, enabled);
-    const { activity, followsAvailable } = chat;
+    const log = useModerationLog(channels);
+    const rewards = useModerationLog(channels, "rewards");
+    const { add: addToLog } = log;
+    const { add: addToRewards } = rewards;
+    const onModeration = useCallback<ModerationHandler>(
+        (entry, complete) => (entry.action === "redemption" ? addToRewards : addToLog)(entry, complete),
+        [addToLog, addToRewards]
+    );
+    const live = useLiveChat(channels, enabled, onModeration);
+    const { activity, events } = live;
+
+    // Los mensajes retenidos van en su módulo; si se ha quitado, en el chat.
+    const chat = getModuleIds(layout).includes("automod") ? { ...live, heldMessages: NO_MESSAGES } : live;
+
+    /** Kick no avisa de los mensajes borrados: se apuntan los que se borran desde aquí. Twitch sí avisa. */
+    function onDeleted({ platform, user, id, fragments }: ChatMessage) {
+        if (platform !== Platform.Kick) return;
+
+        log.add(
+            {
+                id: `delete-${id}`,
+                platform,
+                action: "delete",
+                at: Date.now(),
+                moderator: profile.accounts.find(({ provider }) => provider === platform)?.displayName,
+                target: user.displayName,
+                targetId: user.id,
+                detail: fragments?.map(({ text }) => text).join("") || undefined,
+                ref: id
+            },
+            true
+        );
+    }
 
     /** Con la cuenta vinculada y su conexión en vigor. */
     const isConnected = (platform: Platform) =>
@@ -94,10 +145,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
         };
     }, [chatRef, onChatResize]);
 
-    const redemptions = useMemo(() => activity.filter(({ kind }) => kind === "redemption"), [activity]);
-    const others = useMemo(() => activity.filter(({ kind }) => kind !== "redemption"), [activity]);
-
-    const modules: Record<ModuleId, Module> = {
+    const modules: Partial<Record<ModuleId, Module>> = {
         stream: {
             title: "Directo",
             icon: Tv,
@@ -166,6 +214,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                     scroll={scroll}
                     isConnected={isConnected}
                     accounts={profile.accounts}
+                    onDeleted={onDeleted}
                 />
             )
         },
@@ -174,15 +223,15 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
             icon: ActivityIcon,
             content: (
                 <div className="moderation-scroll">
-                    {channels.twitch && !followsAvailable && (
+                    {events.available?.follows === false && (
                         <p className="moderation-notice">
                             Para ver los nuevos seguidores de Twitch,{" "}
                             <a href={signInUrl(Platform.Twitch)}>vuelve a conectar tu cuenta</a>.
                         </p>
                     )}
 
-                    {others.length > 0 ? (
-                        <ActivityList items={others} />
+                    {activity.length > 0 ? (
+                        <ActivityList items={activity} />
                     ) : (
                         <p className="moderation-empty">Aquí aparecerá lo que pase en el canal desde ahora.</p>
                     )}
@@ -196,11 +245,50 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                 <div className="moderation-scroll">
                     <RewardsModule
                         channels={channels}
-                        redemptions={redemptions}
+                        log={rewards}
+                        twitchRewards={events.available?.rewards}
                     />
                 </div>
             )
-        }
+        },
+        history: {
+            title: "Historial",
+            icon: History,
+            actions: <HistoryFilter log={log} />,
+            content: (
+                <HistoryModule
+                    log={log}
+                    limited={events.available?.moderation === false}
+                />
+            )
+        },
+        ...(channels.twitch && {
+            automod: {
+                title: live.heldMessages.length > 0 ? `AutoMod (${live.heldMessages.length})` : "AutoMod",
+                icon: ShieldAlert,
+                content: (
+                    <AutoModModule
+                        channelId={channels.twitch.id}
+                        messages={live.heldMessages}
+                        onResolved={live.resolveHeld}
+                        error={events.error}
+                    />
+                )
+            },
+            modes: {
+                title: "Modos del chat",
+                icon: SlidersHorizontal,
+                content: (
+                    <ChatModesModule
+                        channelId={channels.twitch.id}
+                        modes={live.modes}
+                        onChange={live.changeModes}
+                        shield={live.shield}
+                        kick={channels.kick}
+                    />
+                )
+            }
+        })
     };
 
     return (

@@ -42,7 +42,10 @@ export default function useDropdownPosition(
         const spaceBelow = viewportHeight - rect.bottom - gap - margin;
         const spaceAbove = rect.top - gap - margin;
 
-        const width = Math.min(rect.width, viewportWidth - margin * 2);
+        // Como mínimo, el ancho del trigger; si las opciones son más largas, el que necesiten.
+        const maxWidth = viewportWidth - margin * 2;
+        const minWidth = Math.min(rect.width, maxWidth);
+        const width = Math.max(minWidth, dropdownRef.current?.offsetWidth ?? 0);
         const left = Math.max(margin, Math.min(rect.left, viewportWidth - width - margin));
 
         /*
@@ -54,7 +57,7 @@ export default function useDropdownPosition(
 
             if (!dropdown) {
                 // Primer render: oculto y sin límite de altura para poder medirlo.
-                setStyle({ top: rect.bottom + gap, left, width, visibility: "hidden" });
+                setStyle({ top: rect.bottom + gap, left: margin, minWidth, maxWidth, visibility: "hidden" });
                 return;
             }
 
@@ -65,7 +68,8 @@ export default function useDropdownPosition(
 
         setStyle({
             left,
-            width,
+            minWidth,
+            maxWidth,
             maxHeight: Math.max(0, below ? spaceBelow : spaceAbove),
             ...(below ? { top: rect.bottom + gap } : { bottom: viewportHeight - rect.top + gap })
         });

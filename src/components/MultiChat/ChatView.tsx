@@ -5,19 +5,23 @@ import { ArrowDown, Check, MessageSquareText, Pause, Pin, PinOff, X } from "luci
 
 import ChatComposer from "@/components/MultiChat/ChatComposer";
 import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
-import MultiChatMessage from "@/components/MultiChat/MultiChatMessage";
+import MultiChatMessage, { isProtected } from "@/components/MultiChat/MultiChatMessage";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import ReplyBar from "@/components/MultiChat/ReplyBar";
+import UserCard from "@/components/MultiChat/UserCard";
 import {
     useAutoModDecision,
     useChatModeration,
     useChatReply,
     type usePinnedMessage
 } from "@/components/MultiChat/useMultiChatActions";
+import useUserCard from "@/components/MultiChat/useUserCard";
 import type useChatScrollPause from "@/hooks/useChatScrollPause";
 import type useLiveChat from "@/hooks/useLiveChat";
 import useStableCallback from "@/hooks/useStableCallback";
 import useTooltip from "@/hooks/useTooltip";
+import { signInUrl } from "@/lib/providers";
+import { canModerate } from "@/services/ChatModerationService";
 import type { ChatMessage } from "@/shared/ChatMessage";
 import { Platform } from "@/shared/Platform";
 import type { Channels, LinkedAccount } from "@/shared/Profile";
@@ -87,10 +91,21 @@ interface Props {
     accounts: LinkedAccount[];
     /** Por qué no hay ningún chat que leer. */
     emptyMessage?: string;
+    /** Se ha borrado un mensaje desde aquí. */
+    onDeleted?: (message: ChatMessage) => void;
 }
 
 /** Los mensajes del chat con sus acciones de moderación y el campo para escribir. */
-export default function ChatView({ channels, chat, pin, scroll, isConnected, accounts, emptyMessage }: Readonly<Props>) {
+export default function ChatView({
+    channels,
+    chat,
+    pin,
+    scroll,
+    isConnected,
+    accounts,
+    emptyMessage,
+    onDeleted
+}: Readonly<Props>) {
     const { messages, heldMessages, resolveHeld, remove, removeByUserId } = chat;
 
     const tooltip = useTooltip();
@@ -101,7 +116,8 @@ export default function ChatView({ channels, chat, pin, scroll, isConnected, acc
         channels,
         remove,
         removeByUserId,
-        onAction: () => tooltip.hide()
+        onAction: () => tooltip.hide(),
+        onDeleted
     });
 
     // Las funciones de los mensajes no cambian: así solo se dibujan los nuevos.
@@ -113,12 +129,23 @@ export default function ChatView({ channels, chat, pin, scroll, isConnected, acc
         tooltip.hide();
         setReplyTo(message);
     });
+    const userCard = useUserCard(channels);
+    const onOpenUser = useStableCallback((message: ChatMessage) => {
+        tooltip.hide();
+        userCard.open(message);
+    });
     const onPin = useStableCallback((message: ChatMessage) => {
         tooltip.hide();
         pin.setPinModal({ message });
     });
 
     const canPinTwitch = isConnected(Platform.Twitch);
+
+    /** Lo que se puede hacer con el autor de un mensaje. */
+    const getUserActions = (message: ChatMessage) =>
+        message.user.id && !isProtected(message, channels[message.platform]?.own ?? false)
+            ? (["warn", "timeout", "ban"] as const).filter(action => canModerate(message.platform, action))
+            : [];
 
     return (
         <>
@@ -178,6 +205,7 @@ export default function ChatView({ channels, chat, pin, scroll, isConnected, acc
                                 tooltip={anchor}
                                 onModerate={onModerate}
                                 onReply={isConnected(message.platform) ? onReply : undefined}
+                                onOpenUser={onOpenUser}
                                 onPin={canPinTwitch ? onPin : undefined}
                                 onMouseEnter={onMouseEnter}
                                 onMouseLeave={onMouseLeave}
@@ -264,6 +292,26 @@ export default function ChatView({ channels, chat, pin, scroll, isConnected, acc
                 <ChatComposer
                     channels={channels}
                     isAvailable={isConnected}
+                />
+            )}
+
+            {userCard.message && (
+                <UserCard
+                    message={userCard.message}
+                    info={userCard.info}
+                    sanctions={userCard.sanctions}
+                    messages={chat.getUserMessages(userCard.message.platform, userCard.message.user.id)}
+                    actions={getUserActions(userCard.message)}
+                    onAction={action => {
+                        if (!userCard.message) return;
+
+                        handleModerate(action, userCard.message);
+                        userCard.close();
+                    }}
+                    reconnect={
+                        userCard.info?.needsReconnect && <a href={signInUrl(Platform.Twitch)}>Vuelve a conectar tu cuenta</a>
+                    }
+                    onClose={userCard.close}
                 />
             )}
 

@@ -69,8 +69,24 @@ const BORDER = 1;
 const HEADER_HEIGHT = 44;
 
 /** Por debajo de esto solo se encoge si no cabe todo. */
-const MIN_WIDTHS: Record<ModuleId, number> = { stream: 320, chat: 320, activity: 220, rewards: 220 };
-const MIN_HEIGHTS: Record<ModuleId, number> = { stream: 226, chat: 240, activity: 160, rewards: 160 };
+const MIN_WIDTHS: Record<ModuleId, number> = {
+    stream: 320,
+    chat: 320,
+    activity: 220,
+    rewards: 220,
+    history: 220,
+    automod: 220,
+    modes: 220
+};
+const MIN_HEIGHTS: Record<ModuleId, number> = {
+    stream: 226,
+    chat: 240,
+    activity: 160,
+    rewards: 160,
+    history: 160,
+    automod: 160,
+    modes: 160
+};
 
 /** A esta distancia de un hueco o de un borde, el módulo va ahí y no a un lado del que tiene debajo. */
 const GAP_REACH = 8;

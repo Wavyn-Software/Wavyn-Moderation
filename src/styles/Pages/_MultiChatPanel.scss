@@ -103,6 +103,22 @@ $line: var(--multi-chat-line, 20px);
   font-weight: 700;
 }
 
+// Abre la ficha de su autor.
+button.multi-chat-panel__author-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
 .multi-chat-panel__badge,
 .multi-chat-panel__fragment--emote {
   width: auto;
@@ -970,5 +986,206 @@ $line: var(--multi-chat-line, 20px);
 @keyframes redemption-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+// ============================================================
+// Ficha de usuario
+// ============================================================
+
+.user-card {
+  @include modal-backdrop;
+
+  &__content {
+    @include modal-card(460px);
+  }
+
+  &__header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid $border-soft;
+
+    > img,
+    .user-card__initial {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    > button {
+      @include icon-button;
+
+      align-self: flex-start;
+    }
+  }
+
+  &__initial {
+    display: grid;
+    place-items: center;
+    background: $surface-hover;
+    color: $text-secondary;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  &__name {
+    min-width: 0;
+    flex: 1 1 auto;
+
+    h2 {
+      margin: 0 0 4px;
+      overflow: hidden;
+      font-size: 16px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    img {
+      height: 18px;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: $text-muted;
+      font-size: 11px;
+
+      &:hover {
+        color: $text;
+      }
+    }
+  }
+
+  &__body {
+    @include thin-scrollbar;
+
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 18px;
+    overflow-y: auto;
+    font-size: 12px;
+
+    h3 {
+      @include eyebrow;
+
+      margin: 0 0 6px;
+    }
+
+    p {
+      margin: 0;
+      color: $text-muted;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+
+    a {
+      color: $primary-hover;
+      font-weight: 650;
+    }
+  }
+
+  &__facts,
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__facts {
+    gap: 8px;
+
+    li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    svg {
+      flex-shrink: 0;
+      align-self: center;
+      color: $text-muted;
+    }
+
+    span {
+      flex: 0 0 100px;
+      color: $text-secondary;
+    }
+  }
+
+  &__list {
+    @include thin-scrollbar;
+
+    max-height: 190px;
+    gap: 2px;
+    overflow-y: auto;
+
+    li {
+      flex-shrink: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 4px 0;
+      line-height: 1.45;
+    }
+
+    time {
+      flex: 0 0 auto;
+      color: $text-muted;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      display: block;
+    }
+  }
+
+  &__sanction {
+    &--ban span {
+      color: $danger;
+    }
+
+    &--timeout span,
+    &--warn span {
+      color: $warning;
+    }
+  }
+
+  &__deleted span {
+    color: $text-muted;
+    text-decoration: line-through;
+  }
+
+  &__footer {
+    @include modal-footer;
+  }
+
+  &__footer &__ban {
+    @include button-danger;
   }
 }

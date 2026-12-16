@@ -1,12 +1,12 @@
-// src/routes/api/twitch/automod.ts
+// src/routes/api/twitch/events.ts
 
 import { actions, numericId, text } from "@/.server/http";
-import { subscribeAutoMod } from "@/.server/twitch";
+import { subscribeEvents } from "@/.server/twitch";
 
-/** Suscribe a AutoMod la conexión de EventSub que ha abierto el navegador. */
+/** Suscribe a los avisos del canal la conexión de EventSub que ha abierto el navegador. */
 export const action = actions({
     POST: ({ user, body }) =>
-        subscribeAutoMod(
+        subscribeEvents(
             user.id,
             numericId(body.channelId, "El canal es obligatorio."),
             text(body.sessionId, "La sesión de EventSub es obligatoria.")

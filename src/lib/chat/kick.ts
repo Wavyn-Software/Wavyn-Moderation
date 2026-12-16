@@ -2,10 +2,10 @@
 
 import ServicesConfig from "@/config/services";
 import { ApiError, apiRequest } from "@/lib/api";
-import { describeSanction } from "@/lib/chat/activity";
 import { type ChatHandlers, type Disconnect, openSocket } from "@/lib/chat/connection";
 import type { ChatFragments } from "@/lib/chat/fragments";
 import type { ChatMessage } from "@/shared/ChatMessage";
+import { REDEMPTION_STATUSES } from "@/shared/ModerationLog";
 import { Platform } from "@/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 
@@ -36,6 +36,13 @@ interface KickOtherEvent {
     follower?: KickUser;
     moderator?: KickUser;
     banned_user?: KickUser;
+    /** Una recompensa reclamada, o que se ha aceptado o rechazado. */
+    id?: string;
+    user_input?: string;
+    status?: string;
+    redeemed_at?: string;
+    reward?: { title?: string; cost?: number };
+    redeemer?: KickUser;
     /** `expires_at`: sin él, es un baneo. */
     metadata?: { reason?: string; created_at?: string; expires_at?: string | null };
 }
@@ -127,7 +134,7 @@ export function connectKickChat(channel: Channel, handlers: ChatHandlers): Disco
         if (!message) return;
 
         const { type, id, data } = JSON.parse(message) as { type: string; id: string; data: KickChatEvent & KickOtherEvent };
-        const { banned_user, follower, moderator, metadata } = data;
+        const { banned_user, follower, moderator, metadata, redeemer, reward } = data;
 
         if (type === "chat.message.sent") handlers.onMessage(toMessage(data, subscriberBadges));
         else if (type === "channel.followed" && follower) {
@@ -137,15 +144,32 @@ export function connectKickChat(channel: Channel, handlers: ChatHandlers): Disco
                 text: `${follower.username} ha empezado a seguir el canal`,
                 timestamp: Date.now()
             });
+        } else if (type === "channel.reward.redemption.updated" && redeemer) {
+            handlers.onModeration({
+                id: `redemption-${data.id ?? id}`,
+                action: "redemption",
+                at: Date.parse(data.redeemed_at ?? "") || Date.now(),
+                target: redeemer.username,
+                targetId: String(redeemer.user_id),
+                detail: data.user_input?.trim() || undefined,
+                ref: data.id,
+                reward: reward?.title,
+                cost: reward?.cost,
+                status: REDEMPTION_STATUSES.find(status => status === data.status)
+            });
         } else if (type === "moderation.banned" && banned_user) {
             const timestamp = Date.parse(metadata?.created_at ?? "") || Date.now();
             const seconds = metadata?.expires_at ? (Date.parse(metadata.expires_at) - timestamp) / 1000 : 0;
 
             handlers.onDeleteUser(String(banned_user.user_id));
-            handlers.onActivity({
+            handlers.onModeration({
                 id,
-                timestamp,
-                ...describeSanction(banned_user.username, seconds, moderator?.username),
+                action: seconds > 0 ? "timeout" : "ban",
+                at: timestamp,
+                moderator: moderator?.username,
+                target: banned_user.username,
+                targetId: String(banned_user.user_id),
+                seconds: seconds > 0 ? Math.round(seconds) : undefined,
                 detail: metadata?.reason || undefined
             });
         }

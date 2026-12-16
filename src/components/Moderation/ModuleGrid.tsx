@@ -26,7 +26,8 @@ interface Drag {
 }
 
 interface Props {
-    modules: Record<ModuleId, Module>;
+    /** Los que puede tener el canal. */
+    modules: Partial<Record<ModuleId, Module>>;
     layout: LayoutNode;
     /** Con el candado abierto: los módulos se mueven, cambian de tamaño y se quitan. */
     editing: boolean;
@@ -122,10 +123,11 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
 
                 {MODULE_IDS.map(id => {
                     const rect = grid?.modules[id];
+                    const module = modules[id];
                     // Hasta medir la ventana no se sabe dónde va.
-                    if (!rect) return null;
+                    if (!rect || !module) return null;
 
-                    const { title, icon: Icon, actions, content } = modules[id];
+                    const { title, icon: Icon, actions, content } = module;
                     const dragging = drag?.id === id;
 
                     return (
@@ -201,7 +203,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                     grid?.handles.map(({ key, orientation, ids, rect, value, resize }) => (
                         <ResizeHandle
                             key={key}
-                            label={`${orientation === "vertical" ? "Ancho" : "Alto"} de ${ids.map(id => modules[id].title).join(" y ")}`}
+                            label={`${orientation === "vertical" ? "Ancho" : "Alto"} de ${ids.map(id => modules[id]?.title).join(" y ")}`}
                             orientation={orientation}
                             style={toStyle(rect)}
                             value={value}
