@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.2\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderación): página de moderación por módulos (vídeo, chat, actividad y recompensas), canales en directo en el inicio, perfil con grupos y buscador de canales de Kick\n",
+    "date": "2026-12-16"
+  },
+  {
     "version": "0.2.1",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(canales): lista los canales que moderas en cada plataforma vinculada\n",
