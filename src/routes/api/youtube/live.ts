@@ -3,11 +3,11 @@
 import { HttpError, route } from "@/.server/http";
 import { getLiveChatId } from "@/.server/youtube";
 
-/** El chat del directo elegido; sin `videoId`, del directo activo de la propia cuenta. Null si no está en directo. */
+/** El chat del directo activo de un canal (o de un directo suelto); sin `id`, de la propia cuenta. Null si no lo hay. */
 export const loader = route(async ({ user, query }) => {
-    const videoId = query.get("videoId") ?? "";
+    const id = query.get("id") ?? "";
 
-    if (videoId && !/^[\w-]{11}$/.test(videoId)) throw new HttpError(400, "El directo no es válido.");
+    if (id && !/^([\w-]{11}|UC[\w-]{22})$/.test(id)) throw new HttpError(400, "El canal no es válido.");
 
-    return { liveChatId: await getLiveChatId(user.id, videoId) };
+    return { liveChatId: await getLiveChatId(user.id, id) };
 });

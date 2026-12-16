@@ -34,16 +34,34 @@ async function request<T = unknown>(userId: string, method: string, path: string
     return data?.data;
 }
 
-/** Busca un canal por su nombre en la dirección (kick.com/<slug>). */
-export async function findChannel(userId: string, slug: string): Promise<Channel | null> {
+/** Busca un canal por su nombre o su dirección (kick.com/<nombre>). */
+export async function findChannel(userId: string, value: string): Promise<Channel | null> {
+    const slug = value
+        .replace(/^(https?:\/\/)?(www\.)?kick\.com\//i, "")
+        .replace(/^@/, "")
+        .split(/[/?#]/)[0]
+        .toLowerCase();
+
+    if (!/^[\w-]{1,25}$/.test(slug)) return null;
+
     const channels = await request<{ broadcaster_user_id: number; slug: string }[]>(
         userId,
         "GET",
         `/channels?slug=${encodeURIComponent(slug)}`
     );
     const channel = channels?.[0];
+    if (!channel) return null;
 
-    return channel ? { id: String(channel.broadcaster_user_id), login: channel.slug, name: channel.slug } : null;
+    const id = String(channel.broadcaster_user_id);
+    // Solo para mostrarlo: sin estos datos, el canal vale igual.
+    const users = await request<{ user_id: number; name: string; profile_picture?: string }[]>(
+        userId,
+        "GET",
+        `/users?id=${id}`
+    ).catch(() => null);
+    const user = users?.find(({ user_id }) => String(user_id) === id);
+
+    return { id, login: channel.slug, name: user?.name ?? channel.slug, avatarUrl: user?.profile_picture || undefined };
 }
 
 export async function deleteMessage(userId: string, messageId: string) {

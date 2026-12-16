@@ -119,7 +119,7 @@ export default function HomePage({ initialProfile, notice }: Readonly<Props>) {
             <section className="home-pages">
                 <div className="home-pages-header">
                     <h2>Canales que moderas</h2>
-                    <p>El tuyo u otro en el que seas moderador. Es el chat que se abre en el Multi Chat.</p>
+                    <p>Elige uno en cada plataforma: es el chat que se abre en el Multi Chat.</p>
                 </div>
 
                 <ChannelList

@@ -18,7 +18,7 @@ interface Props {
     problem?: (platform: Platform) => string | undefined;
 }
 
-/** El canal que se modera en cada plataforma, con el selector para cambiarlo. */
+/** Los canales que se pueden moderar en cada plataforma, para elegir uno. */
 export default function ChannelList({ profile, onChange, status, problem }: Readonly<Props>) {
     return (
         <ul className="account-list">
@@ -47,29 +47,27 @@ export default function ChannelList({ profile, onChange, status, problem }: Read
 
                             <span>
                                 {channel
-                                    ? platform === Platform.YouTube && channel.own
-                                        ? `El directo que tengas activo en ${channel.name}`
-                                        : channel.name
+                                    ? `Moderando ${channel.own ? "tu canal" : channel.name}`
                                     : "Vincula la cuenta para moderar su chat."}
                             </span>
                         </div>
 
-                        <div className="account__actions account__actions--channel">
-                            {channel ? (
-                                <ChannelPicker
-                                    platform={platform}
-                                    channel={channel}
-                                    onChange={onChange}
-                                />
-                            ) : (
+                        {channel ? (
+                            <ChannelPicker
+                                platform={platform}
+                                profile={profile}
+                                onChange={onChange}
+                            />
+                        ) : (
+                            <div className="account__actions">
                                 <a
                                     href={signInUrl(platform)}
                                     className="panel-button"
                                 >
                                     Vincular
                                 </a>
-                            )}
-                        </div>
+                            </div>
+                        )}
 
                         {error && (
                             <p className="account__error">

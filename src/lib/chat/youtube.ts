@@ -127,7 +127,7 @@ export function connectYouTubeChat(channel: Channel, handlers: ChatHandlers): Di
     /** Pide los mensajes nuevos. Devuelve cuánto esperar hasta la siguiente consulta. */
     async function poll(): Promise<number> {
         if (!liveChatId) {
-            const live = await apiRequest<{ liveChatId: string | null }>(`/api/youtube/live?videoId=${channel.id}`);
+            const live = await apiRequest<{ liveChatId: string | null }>(`/api/youtube/live?id=${channel.id}`);
             if (closed) return 0;
             if (!live.liveChatId) return offline();
 
@@ -153,7 +153,10 @@ export function connectYouTubeChat(channel: Channel, handlers: ChatHandlers): Di
 
         if (status === 410) return offline();
 
-        handlers.onStatus({ state: "error", error: error instanceof Error ? error.message : "No se puede leer el chat de YouTube." });
+        handlers.onStatus({
+            state: "error",
+            error: error instanceof Error ? error.message : "No se puede leer el chat de YouTube."
+        });
 
         return [401, 403, 409, 429].includes(status) ? null : ERROR_POLL_MS;
     }

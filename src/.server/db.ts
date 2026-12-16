@@ -32,8 +32,8 @@ export interface IdentityDoc {
     avatarUrl?: string;
 }
 
-/** Canales elegidos por cada perfil; sin elegir, el de la propia cuenta. */
-export type ChannelsDoc = { _id: ObjectId } & Partial<Record<Platform, Channel>>;
+/** Canales elegidos por cada perfil (sin elegir, el de la propia cuenta) y los que ha añadido a su lista. */
+export type ChannelsDoc = { _id: ObjectId; saved?: Partial<Record<Platform, Channel[]>> } & Partial<Record<Platform, Channel>>;
 
 // En desarrollo el módulo se recarga con cada cambio: la conexión se conserva.
 const store = globalThis as { wavynDb?: Promise<Db> };

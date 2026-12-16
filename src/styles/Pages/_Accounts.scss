@@ -86,10 +86,6 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-
-    &--channel {
-      width: 340px;
-    }
   }
 
   // Debajo de la fila, con todo el ancho.
@@ -124,12 +120,6 @@
     &__info > span {
       white-space: normal;
     }
-
-    &__actions--channel {
-      grid-column: 1 / -1;
-      width: 100%;
-      margin-top: 6px;
-    }
   }
 
   @media (max-width: 480px) {
@@ -141,19 +131,141 @@
   }
 }
 
+// Los canales de una plataforma, debajo de su fila.
 .channel-picker {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
 
-  .panel-input {
-    min-width: 0;
-    flex: 1 1 auto;
+  &__list {
+    @include thin-scrollbar;
+
+    max-height: 232px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
   }
 
-  .panel-button {
-    flex-shrink: 0;
+  &__add {
+    display: flex;
+    gap: 6px;
+
+    .panel-input {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .panel-button {
+      flex-shrink: 0;
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    color: $text-muted;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+.channel-option {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
+  background: $surface;
+
+  &:hover {
+    border-color: $border-hover;
+  }
+
+  &--active,
+  &--active:hover {
+    border-color: color-mix(in srgb, var(--platform-color) 60%, transparent);
+    background: color-mix(in srgb, var(--platform-color) 12%, transparent);
+  }
+
+  button {
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+
+  &__select {
+    min-width: 0;
+    min-height: 38px;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 9px;
+    font-size: 12px;
+    text-align: left;
+
+    small {
+      flex-shrink: 0;
+      margin-left: auto;
+      color: $text-muted;
+      font-size: 10px;
+    }
+  }
+
+  img,
+  &__initial {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 50%;
+  }
+
+  &__initial {
+    display: grid;
+    place-items: center;
+    background: $surface-hover;
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__remove {
+    width: 30px;
+    height: 38px;
+    flex: 0 0 30px;
+    display: grid;
+    place-items: center;
+
+    &,
+    &:disabled {
+      color: $text-muted;
+    }
+
+    &:hover:not(:disabled) {
+      color: $danger;
+    }
   }
 }
 

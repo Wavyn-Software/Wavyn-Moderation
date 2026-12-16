@@ -16,6 +16,8 @@ Moderación de los directos de Twitch, Kick y YouTube desde el navegador, con el
 
 - **Inicio de sesión** con Google, Twitch, Kick o YouTube. Con la sesión iniciada se vinculan las demás cuentas al mismo
   perfil, y se puede entrar con cualquiera de ellas.
+- **Canales que moderas**: se elige uno en cada plataforma. Twitch los lista solos; Kick y YouTube no permiten saber en
+  cuáles eres moderador, así que se añaden una vez y quedan guardados.
 - **Multi Chat** (`/panel`): los chats juntos, con baneos, timeouts, advertencias, borrado, AutoMod, mensajes fijados,
   respuestas y envío.
 
@@ -50,13 +52,14 @@ Para publicarla: `pnpm build` y `pnpm start`, con las mismas variables de entorn
 - **Cuentas**: las lleva [Better Auth](https://better-auth.com) dentro de esta web (`src/.server/auth.ts`). Los tokens se
   guardan cifrados con `BETTER_AUTH_SECRET` y no llegan al navegador: de Better Auth solo se publica la ruta de vuelta.
 - **Base de datos**: `wavynWeb`, en el mismo servidor que la de la ruleta. `user`, `account`, `session` y `verification`
-  son de Better Auth; `identity` guarda el nombre y la imagen de cada cuenta, y `channels`, los canales elegidos.
+  son de Better Auth; `identity` guarda el nombre y la imagen de cada cuenta, y `channels`, los canales elegidos y los
+  añadidos a la lista.
 - **Chat de Twitch**: el navegador lo lee por IRC, sin cuenta; AutoMod, por EventSub.
 - **Chat de Kick**: solo llega por webhook. `server-backend` lo recibe y lo publica en Redis mientras haya una página
   abierta que lo pida.
 - **Chat de YouTube**: se consulta cada 10 segundos. Cada consulta gasta 5 de las 10.000 unidades diarias que YouTube da
   a toda la aplicación: unas 5 horas y media de chat al día entre todos los usuarios. Con la pestaña oculta o el chat
-  desactivado no se consulta.
+  desactivado no se consulta. Sin directo, se comprueba cada minuto si el canal ha empezado (2 unidades).
 
 ## Versiones
 

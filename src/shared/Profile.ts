@@ -29,8 +29,8 @@ export interface LinkedAccount {
 }
 
 /**
- * Canal que se modera en una plataforma. En YouTube es un directo: `id` es el del vídeo, o vacío para el directo que
- * tenga activo la propia cuenta.
+ * Canal de una plataforma. En YouTube, `id` es el del canal, el de un directo suelto (si no aparece en la lista del canal)
+ * o vacío para la propia cuenta.
  */
 export interface Channel {
     id: string;
@@ -51,5 +51,8 @@ export interface Profile {
     name: string;
     avatarUrl?: string;
     accounts: LinkedAccount[];
+    /** El canal que se modera en cada plataforma. */
     channels: Channels;
+    /** Canales de Kick y YouTube añadidos a mano: sus API no dicen en cuáles se es moderador. */
+    savedChannels: Record<Platform, Channel[]>;
 }
