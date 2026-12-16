@@ -60,11 +60,13 @@ export const OAUTH: Record<Provider, ProviderConfig> = {
         authorizationUrl: "https://id.twitch.tv/oauth2/authorize",
         tokenUrl: "https://id.twitch.tv/oauth2/token",
         // user:read:moderated_channels: los canales que modera la cuenta, para elegir cuál moderar.
+        // moderator:read:followers: los seguidores nuevos, para la actividad del canal.
         scopes: [
             "moderator:manage:chat_messages",
             "moderator:manage:banned_users",
             "moderator:manage:warnings",
             "moderator:manage:automod",
+            "moderator:read:followers",
             "user:read:moderated_channels",
             "user:read:chat",
             "user:write:chat"

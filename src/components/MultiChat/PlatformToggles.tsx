@@ -1,0 +1,49 @@
+// src/components/MultiChat/PlatformToggles.tsx
+
+import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import type { EnabledPlatforms } from "@/hooks/useEnabledPlatforms";
+import type { ChatStatuses } from "@/hooks/useLiveChat";
+import type { ChatState } from "@/lib/chat/connection";
+import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
+import { PLATFORM_LABELS, type Platform } from "@/shared/Platform";
+
+export const STATE_LABELS: Record<ChatState, string> = {
+    connecting: "Conectando...",
+    online: "Conectado",
+    offline: "Sin directo",
+    error: "Error"
+};
+
+interface Props {
+    platforms: Platform[];
+    enabled: EnabledPlatforms;
+    statuses: ChatStatuses;
+    onChange: (platform: Platform, enabled: boolean) => void;
+}
+
+/** Un botón por plataforma, con el estado de su chat, para mostrarlo u ocultarlo. */
+export default function PlatformToggles({ platforms, enabled, statuses, onChange }: Readonly<Props>) {
+    return platforms.map(platform => {
+        const status = statuses[platform];
+
+        return (
+            <button
+                key={platform}
+                type="button"
+                className={`chat-platform ${enabled[platform] ? "chat-platform--active" : ""}`}
+                style={providerStyle(platform)}
+                aria-pressed={enabled[platform]}
+                aria-label={`Chat de ${PLATFORM_LABELS[platform]}`}
+                title={`${PLATFORM_LABELS[platform]}: ${status ? (status.error ?? STATE_LABELS[status.state]) : "oculto"}`}
+                onClick={() => onChange(platform, !enabled[platform])}
+            >
+                <SimpleIconComponent
+                    icon={PROVIDER_ICONS[platform]}
+                    color="currentColor"
+                    size={15}
+                />
+                {status && <span className={`chat-platform__dot chat-platform__dot--${status.state}`} />}
+            </button>
+        );
+    });
+}

@@ -21,7 +21,7 @@ export interface Credentials {
 }
 
 const reconnectError = (platform: Platform) =>
-    new HttpError(409, `La conexión con ${PLATFORM_LABELS[platform]} ha caducado. Vuelve a conectar la cuenta desde el inicio.`);
+    new HttpError(409, `La conexión con ${PLATFORM_LABELS[platform]} ha caducado. Vuelve a conectar la cuenta desde tu perfil.`);
 
 /**
  * Token válido de la cuenta vinculada, renovado si hace falta. `staleToken`: la plataforma acaba de rechazar ese token,
@@ -34,7 +34,7 @@ export async function getCredentials(userId: string, platform: Platform, staleTo
         const account = await accounts.findOne({ userId: new ObjectId(userId), providerId: platform });
 
         if (!account) {
-            throw new HttpError(409, `Vincula tu cuenta de ${PLATFORM_LABELS[platform]} desde el inicio.`);
+            throw new HttpError(409, `Vincula tu cuenta de ${PLATFORM_LABELS[platform]} desde tu perfil.`);
         }
         if (!account.accessToken || !account.refreshToken) throw reconnectError(platform);
 

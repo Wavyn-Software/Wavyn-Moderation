@@ -2,6 +2,7 @@
 
 import ServicesConfig from "@/config/services";
 import { ApiError, apiRequest } from "@/lib/api";
+import { describeSanction } from "@/lib/chat/activity";
 import { type ChatHandlers, type Disconnect, openSocket } from "@/lib/chat/connection";
 import type { ChatFragments } from "@/lib/chat/fragments";
 import type { ChatMessage } from "@/shared/ChatMessage";
@@ -28,6 +29,15 @@ export interface KickChatEvent {
     sender: KickUser;
     content: string;
     created_at?: string;
+}
+
+/** Los datos de los demás eventos. */
+interface KickOtherEvent {
+    follower?: KickUser;
+    moderator?: KickUser;
+    banned_user?: KickUser;
+    /** `expires_at`: sin él, es un baneo. */
+    metadata?: { reason?: string; created_at?: string; expires_at?: string | null };
 }
 
 /** Insignias de suscriptor del canal, de menos a más meses. */
@@ -116,10 +126,29 @@ export function connectKickChat(channel: Channel, handlers: ChatHandlers): Disco
         const { message } = JSON.parse(raw) as { message?: string };
         if (!message) return;
 
-        const { type, data } = JSON.parse(message) as { type: string; data: KickChatEvent & { banned_user?: KickUser } };
+        const { type, id, data } = JSON.parse(message) as { type: string; id: string; data: KickChatEvent & KickOtherEvent };
+        const { banned_user, follower, moderator, metadata } = data;
 
         if (type === "chat.message.sent") handlers.onMessage(toMessage(data, subscriberBadges));
-        else if (type === "moderation.banned" && data.banned_user) handlers.onDeleteUser(String(data.banned_user.user_id));
+        else if (type === "channel.followed" && follower) {
+            handlers.onActivity({
+                id,
+                kind: "follow",
+                text: `${follower.username} ha empezado a seguir el canal`,
+                timestamp: Date.now()
+            });
+        } else if (type === "moderation.banned" && banned_user) {
+            const timestamp = Date.parse(metadata?.created_at ?? "") || Date.now();
+            const seconds = metadata?.expires_at ? (Date.parse(metadata.expires_at) - timestamp) / 1000 : 0;
+
+            handlers.onDeleteUser(String(banned_user.user_id));
+            handlers.onActivity({
+                id,
+                timestamp,
+                ...describeSanction(banned_user.username, seconds, moderator?.username),
+                detail: metadata?.reason || undefined
+            });
+        }
     }
 
     const connect = (redisChannel: string) =>
@@ -141,10 +170,13 @@ export function connectKickChat(channel: Channel, handlers: ChatHandlers): Disco
 
     async function activate() {
         try {
-            const { channel: redisChannel, expiresAt } = await apiRequest<{ channel: string; expiresAt: number }>("/api/kick/chat", {
-                method: "POST",
-                body: { channelId: channel.id }
-            });
+            const { channel: redisChannel, expiresAt } = await apiRequest<{ channel: string; expiresAt: number }>(
+                "/api/kick/chat",
+                {
+                    method: "POST",
+                    body: { channelId: channel.id }
+                }
+            );
             if (closed) return;
 
             connection ??= connect(redisChannel);
@@ -155,7 +187,10 @@ export function connectKickChat(channel: Channel, handlers: ChatHandlers): Disco
             // Se cierra para que, al recuperarse, el estado vuelva a ser el bueno.
             connection?.close();
             connection = null;
-            handlers.onStatus({ state: "error", error: error instanceof Error ? error.message : "No se puede leer el chat de Kick." });
+            handlers.onStatus({
+                state: "error",
+                error: error instanceof Error ? error.message : "No se puede leer el chat de Kick."
+            });
 
             // Sin sesión o sin la cuenta conectada, repetir no lo arregla.
             if (error instanceof ApiError && [401, 409].includes(error.status)) return;

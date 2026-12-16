@@ -131,7 +131,7 @@ $line: var(--multi-chat-line, 20px);
   }
 }
 
-// Canal de origen en un chat compartido de Twitch
+// Canal de origen durante un chat compartido de Twitch, con el borde del color de su logo
 .multi-chat-panel__source {
   width: $line;
   height: $line;
@@ -140,9 +140,10 @@ $line: var(--multi-chat-line, 20px);
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid transparent;
   border-radius: 50%;
   background: $surface-hover;
-  box-shadow: 0 0 0 1px rgba(#9146ff, 0.6);
   color: $text-secondary;
   font-size: 10px;
   font-weight: 700;
@@ -686,7 +687,9 @@ $line: var(--multi-chat-line, 20px);
       min-width: 0;
     }
 
+    // Igual de alto que el campo.
     .panel-button {
+      height: $control-height;
       flex: 0 0 auto;
     }
   }

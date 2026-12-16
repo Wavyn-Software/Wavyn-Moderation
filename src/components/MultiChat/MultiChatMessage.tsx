@@ -2,17 +2,10 @@
 
 import { motion } from "framer-motion";
 import { memo } from "react";
-import {
-    AlertTriangle,
-    Ban,
-    Clock,
-    CornerUpLeft,
-    type LucideIcon,
-    Pin,
-    Trash2
-} from "lucide-react";
+import { AlertTriangle, Ban, Clock, CornerUpLeft, type LucideIcon, Pin, Trash2 } from "lucide-react";
 
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import SourceLogo from "@/components/MultiChat/SourceLogo";
 import { CHAT_EVENT_ICONS } from "@/lib/eventIcons";
 
 import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
@@ -45,6 +38,10 @@ export const MESSAGE_ANIMATION = {
 
 interface Props {
     message: ChatMessage;
+    /** Con la cuenta del dueño del canal, no con la de un moderador. */
+    isOwner: boolean;
+    /** El mensaje es de la propia cuenta. */
+    isSelf: boolean;
     tooltip: (text: string) => object;
     onModerate: (action: ModerationAction, message: ChatMessage) => void;
     /** Fijar el mensaje en el chat (solo en las plataformas que lo permiten). */
@@ -61,6 +58,8 @@ interface Props {
  */
 function MultiChatMessage({
     message,
+    isOwner,
+    isSelf,
     tooltip,
     onModerate,
     onPin,
@@ -78,10 +77,14 @@ function MultiChatMessage({
 
     // Los avisos con mensaje del usuario (un canje con texto, una renovación, KICKs...) se pueden moderar como un mensaje:
     // banear, timeout, advertir y eliminar (lo quita también de los overlays). No se pueden responder ni fijar.
+    // Un moderador no puede actuar sobre el dueño del canal ni sobre otros moderadores, solo borrar sus propios mensajes.
     const actions = ACTIONS.filter(({ action, userAction }) => {
         if (message.system && (!showMessage || (userAction && !message.user.id))) return false;
 
-        return (!userAction || !message.isBroadcaster) && canModerate(message.platform, action);
+        const isProtected = message.isBroadcaster || (message.isModerator && !isOwner);
+        const allowed = userAction ? !isProtected : isOwner || isSelf || !isProtected;
+
+        return allowed && canModerate(message.platform, action);
     });
 
     return (
@@ -145,18 +148,11 @@ function MultiChatMessage({
                             {!message.system && <PlatformBadge platform={message.platform} />}
 
                             {message.source && (
-                                <span
-                                    className="multi-chat-panel__source"
-                                    {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}
-                                >
-                                    {message.source.profileImageUrl ? (
-                                        <img
-                                            src={message.source.profileImageUrl}
-                                            alt={message.source.displayName}
-                                        />
-                                    ) : (
-                                        message.source.displayName.charAt(0).toUpperCase()
-                                    )}
+                                <span {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}>
+                                    <SourceLogo
+                                        platform={message.platform}
+                                        source={message.source}
+                                    />
                                 </span>
                             )}
 

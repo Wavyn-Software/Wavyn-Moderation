@@ -7,24 +7,38 @@ import ChannelPicker from "@/components/Accounts/ChannelPicker";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
-import type { Profile } from "@/shared/Profile";
+import { isModeratedPlatform, type Profile } from "@/shared/Profile";
 
 interface Props {
     profile: Profile;
     onChange: (profile: Profile) => void;
+    platforms?: readonly Platform[];
+    /** Si se elige el canal que se modera o solo se listan. */
+    selectable?: boolean;
     /** Lo que se muestra de cada plataforma junto al nombre (p. ej. el estado del chat). */
     status?: (platform: Platform) => ReactNode;
     /** Qué está fallando en cada plataforma. */
     problem?: (platform: Platform) => string | undefined;
 }
 
-/** Los canales que se pueden moderar en cada plataforma, para elegir uno. */
-export default function ChannelList({ profile, onChange, status, problem }: Readonly<Props>) {
+/** El canal que se modera en cada plataforma. En Twitch y Kick se puede elegir; en YouTube es siempre el propio. */
+export default function ChannelList({
+    profile,
+    onChange,
+    platforms = Object.values(Platform),
+    selectable = true,
+    status,
+    problem
+}: Readonly<Props>) {
     return (
         <ul className="account-list">
-            {Object.values(Platform).map(platform => {
+            {platforms.map(platform => {
                 const channel = profile.channels[platform];
                 const error = problem?.(platform);
+
+                let description = "Vincula la cuenta para moderar su chat.";
+                if (channel && !selectable) description = "Tu canal y los que moderas.";
+                else if (channel) description = `Moderando ${channel.own ? "tu canal" : channel.name}`;
 
                 return (
                     <li
@@ -45,20 +59,19 @@ export default function ChannelList({ profile, onChange, status, problem }: Read
                                 {channel && status?.(platform)}
                             </strong>
 
-                            <span>
-                                {channel
-                                    ? `Moderando ${channel.own ? "tu canal" : channel.name}`
-                                    : "Vincula la cuenta para moderar su chat."}
-                            </span>
+                            <span>{description}</span>
                         </div>
 
-                        {channel ? (
+                        {channel && isModeratedPlatform(platform) && (
                             <ChannelPicker
                                 platform={platform}
                                 profile={profile}
+                                selectable={selectable}
                                 onChange={onChange}
                             />
-                        ) : (
+                        )}
+
+                        {!channel && (
                             <div className="account__actions">
                                 <a
                                     href={signInUrl(platform)}

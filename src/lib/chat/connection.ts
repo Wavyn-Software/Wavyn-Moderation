@@ -1,5 +1,6 @@
 // src/lib/chat/connection.ts
 
+import type { Activity } from "@/shared/Activity";
 import type { AutoModMessage } from "@/shared/AutoModMessage";
 import type { ChatMessage } from "@/shared/ChatMessage";
 
@@ -19,11 +20,16 @@ export interface ChatHandlers {
     onDeleteUser(userId: string): void;
     onClear(): void;
     onStatus(status: ChatStatus): void;
+    /** Lo que no es un mensaje del chat: seguidores nuevos y sanciones. */
+    onActivity(activity: Omit<Activity, "platform">): void;
 }
 
 export interface AutoModHandlers {
     onHeld(message: AutoModMessage): void;
     onResolved(messageId: string): void;
+    onFollow(activity: Omit<Activity, "platform">): void;
+    /** Si llegarán los seguidores nuevos: hace falta un permiso que no tienen las cuentas conectadas hace tiempo. */
+    onFollowsAvailable(available: boolean): void;
 }
 
 /** Cierra la conexión. */

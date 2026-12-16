@@ -5,14 +5,19 @@ import { index, prefix, type RouteConfig, route } from "@react-router/dev/routes
 export default [
     index("./routes/home.tsx"),
     route("panel", "./routes/panel.tsx"),
+    route("profile", "./routes/profile.tsx"),
+    route("moderate/:id", "./routes/moderate.tsx"),
 
     ...prefix("api", [
         route("me", "./routes/api/me.ts"),
         route("accounts/:provider", "./routes/api/account.ts"),
         route("channels", "./routes/api/channels.ts"),
+        route("groups", "./routes/api/groups.ts"),
+        route("live", "./routes/api/live.ts"),
         route("moderation", "./routes/api/moderation.ts"),
         route("chat/send", "./routes/api/chat-send.ts"),
         route("kick/chat", "./routes/api/kick-chat.ts"),
+        route("kick/search", "./routes/api/kick-search.ts"),
 
         ...prefix("auth", [
             route(":provider/start", "./routes/api/auth/start.ts"),

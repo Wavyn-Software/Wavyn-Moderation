@@ -11,12 +11,14 @@ import { isProvider } from "@/shared/Profile";
 export async function loader({ request, params: { provider } }: Route.LoaderArgs) {
     if (!isProvider(provider)) return redirect("/");
 
-    const back = `/?provider=${provider}`;
+    const user = await getSessionUser(request);
+    // Al vincular se vuelve al perfil; al iniciar sesión, al inicio.
+    const back = `${user ? "/profile" : "/"}?provider=${provider}`;
     const options = { headers: request.headers, returnHeaders: true } as const;
 
     try {
         const { api } = await getAuth();
-        const { response, headers } = (await getSessionUser(request))
+        const { response, headers } = user
             ? await api.linkSocialAccount({
                   ...options,
                   body: { provider, callbackURL: `${back}&linked=1`, errorCallbackURL: back }

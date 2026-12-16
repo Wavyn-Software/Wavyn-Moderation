@@ -5,15 +5,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChatStatus } from "@/lib/chat/connection";
 import { decorateMessage } from "@/lib/chat/fragments";
 import { connectKickChat } from "@/lib/chat/kick";
-import { connectAutoMod, connectTwitchChat } from "@/lib/chat/twitch";
+import { connectAutoMod, connectTwitchChat, toSource } from "@/lib/chat/twitch";
 import { connectYouTubeChat } from "@/lib/chat/youtube";
 import SevenTVEmoteService, { type SevenTVEmote } from "@/services/SevenTVEmoteService";
+import type { Activity } from "@/shared/Activity";
 import type { AutoModMessage } from "@/shared/AutoModMessage";
 import type { ChatMessage } from "@/shared/ChatMessage";
 import { Platform } from "@/shared/Platform";
 import type { Channel, Channels } from "@/shared/Profile";
 
 const MAX_MESSAGES = 300;
+const MAX_ACTIVITY = 200;
 
 /** Los cambios se aplican juntos: en un chat rápido no se vuelve a dibujar con cada mensaje. */
 const FLUSH_MS = 100;
@@ -46,6 +48,13 @@ export default function useLiveChat(channels: Channels, enabled: Record<Platform
     const [statuses, setStatuses] = useState<ChatStatuses>({});
     const [heldMessages, setHeldMessages] = useState<AutoModMessage[]>([]);
 
+    /** Lo más reciente, primero. No depende de los mensajes: borrar uno no lo quita de aquí. */
+    const [activity, setActivity] = useState<Activity[]>([]);
+    const [followsAvailable, setFollowsAvailable] = useState(true);
+
+    /** El chat de Twitch es compartido: los mensajes de las demás plataformas también llevan su canal. */
+    const shared = useRef(false);
+
     const changes = useRef<Change[]>([]);
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -69,6 +78,16 @@ export default function useLiveChat(channels: Channels, enabled: Record<Platform
         []
     );
 
+    const addActivity = useCallback(
+        (item: Activity) =>
+            setActivity(current =>
+                current.some(({ id }) => id === item.id)
+                    ? current
+                    : [item, ...current].sort((a, b) => b.timestamp - a.timestamp).slice(0, MAX_ACTIVITY)
+            ),
+        []
+    );
+
     const remove = useCallback((id: string) => change(current => current.filter(message => message.id !== id)), [change]);
 
     const removeByUserId = useCallback(
@@ -88,7 +107,22 @@ export default function useLiveChat(channels: Channels, enabled: Record<Platform
             const clearPlatform = () => change(current => current.filter(message => message.platform !== platform));
 
             const disconnect = CONNECT[platform](channel, {
-                onMessage: message =>
+                onMessage: received => {
+                    if (platform === Platform.Twitch) shared.current = received.source !== undefined;
+
+                    const message = shared.current ? { source: toSource(channel), ...received } : received;
+
+                    if (message.event) {
+                        addActivity({
+                            id: message.id,
+                            platform,
+                            kind: message.event.kind,
+                            text: message.event.text,
+                            detail: message.fragments?.map(({ text }) => text).join("") || undefined,
+                            timestamp: message.timestamp
+                        });
+                    }
+
                     change(current => {
                         if (current.some(item => item.id === message.id)) return current;
 
@@ -97,7 +131,9 @@ export default function useLiveChat(channels: Channels, enabled: Record<Platform
                         if ((current.at(-1)?.timestamp ?? 0) > message.timestamp) next.sort((a, b) => a.timestamp - b.timestamp);
 
                         return next.slice(-MAX_MESSAGES);
-                    }),
+                    });
+                },
+                onActivity: item => addActivity({ ...item, platform }),
                 onDelete: remove,
                 onDeleteUser: userId => removeByUserId(platform, userId),
                 onClear: clearPlatform,
@@ -106,11 +142,13 @@ export default function useLiveChat(channels: Channels, enabled: Record<Platform
 
             return () => {
                 disconnect();
+                if (platform === Platform.Twitch) shared.current = false;
                 clearPlatform();
+                setActivity(current => current.filter(item => item.platform !== platform));
                 setStatuses(current => ({ ...current, [platform]: undefined }));
             };
         },
-        [change, remove, removeByUserId]
+        [change, remove, removeByUserId, addActivity]
     );
 
     const twitch = useChannel(channels.twitch, enabled.twitch);
@@ -127,14 +165,16 @@ export default function useLiveChat(channels: Channels, enabled: Record<Platform
         const disconnect = connectAutoMod(twitch, {
             onHeld: message =>
                 setHeldMessages(current => (current.some(item => item.id === message.id) ? current : [...current, message])),
-            onResolved: resolveHeld
+            onResolved: resolveHeld,
+            onFollow: item => addActivity({ ...item, platform: Platform.Twitch }),
+            onFollowsAvailable: setFollowsAvailable
         });
 
         return () => {
             disconnect();
             setHeldMessages([]);
         };
-    }, [twitch, resolveHeld]);
+    }, [twitch, resolveHeld, addActivity]);
 
     const twitchEmotes = useSevenTVEmotes(Platform.Twitch, twitch?.id);
     const kickEmotes = useSevenTVEmotes(Platform.Kick, kick?.id);
@@ -164,6 +204,8 @@ export default function useLiveChat(channels: Channels, enabled: Record<Platform
         messages: useMemo(() => messages.map(decorated), [messages, decorated]),
         statuses,
         heldMessages,
+        activity,
+        followsAvailable,
         resolveHeld,
         remove,
         removeByUserId,

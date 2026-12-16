@@ -2,6 +2,7 @@
 
 import { HttpError } from "@/.server/http";
 import { authorizedFetch, getCredentials } from "@/.server/tokens";
+import type { LiveStream } from "@/shared/Live";
 import { Platform } from "@/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 
@@ -34,7 +35,7 @@ async function request<T = unknown>(userId: string, path: string, { method, quer
         if (response.status === 401) {
             throw new HttpError(
                 409,
-                "A tu cuenta de Twitch le faltan permisos. Vuelve a conectarla desde el inicio y acéptalos todos."
+                "A tu cuenta de Twitch le faltan permisos. Vuelve a conectarla desde tu perfil y acéptalos todos."
             );
         }
         if (response.status === 403) {
@@ -76,8 +77,8 @@ export async function getUsers(userId: string, ids: string[]): Promise<Channel[]
     return users;
 }
 
-/** Canales que modera la cuenta (sin el suyo). */
-export async function getModeratedChannels(userId: string): Promise<Channel[]> {
+/** Los ids de los canales que modera la cuenta (sin el suyo). */
+export async function getModeratedIds(userId: string): Promise<string[]> {
     const { accountId } = await getCredentials(userId, Platform.Twitch);
     const ids: string[] = [];
     let after: string | undefined;
@@ -91,7 +92,58 @@ export async function getModeratedChannels(userId: string): Promise<Channel[]> {
         after = page.cursor;
     } while (after);
 
-    return (await getUsers(userId, ids)).sort((a, b) => a.name.localeCompare(b.name, "es"));
+    return ids;
+}
+
+/** Canales que modera la cuenta (sin el suyo). */
+export async function getModeratedChannels(userId: string): Promise<Channel[]> {
+    const channels = await getUsers(userId, await getModeratedIds(userId));
+
+    return channels.sort((a, b) => a.name.localeCompare(b.name, "es"));
+}
+
+/** Los que están en directo de esos canales. */
+export async function getStreams(userId: string, channelIds: string[]): Promise<LiveStream[]> {
+    interface Stream {
+        user_id: string;
+        user_login: string;
+        user_name: string;
+        game_name: string;
+        title: string;
+        viewer_count: number;
+        started_at: string;
+        thumbnail_url: string;
+    }
+
+    const streams: Stream[] = [];
+
+    // Twitch admite 100 por petición.
+    for (let index = 0; index < channelIds.length; index += 100) {
+        const { data } = await request<Stream>(userId, "/streams", {
+            query: { user_id: channelIds.slice(index, index + 100), first: 100 }
+        });
+
+        streams.push(...data);
+    }
+
+    const users = await getUsers(
+        userId,
+        streams.map(stream => stream.user_id)
+    );
+
+    return streams.map(stream => ({
+        channel: {
+            id: stream.user_id,
+            login: stream.user_login,
+            name: stream.user_name,
+            avatarUrl: users.find(({ id }) => id === stream.user_id)?.avatarUrl
+        },
+        title: stream.title,
+        category: stream.game_name || undefined,
+        viewers: stream.viewer_count,
+        startedAt: stream.started_at,
+        thumbnailUrl: stream.thumbnail_url.replace("{width}x{height}", "640x360")
+    }));
 }
 
 /** Imágenes de las insignias globales y del canal, por `conjunto/versión`. */
@@ -151,25 +203,36 @@ export async function resolveAutoMod(userId: string, messageId: string, action: 
 }
 
 /**
- * Avisos de AutoMod en el WebSocket de EventSub que ha abierto el navegador: solo envía el id de la sesión, así que el
- * token no sale del servidor.
+ * Avisos de AutoMod y de seguidores nuevos en el WebSocket de EventSub que ha abierto el navegador: solo envía el id de la
+ * sesión, así que el token no sale del servidor. Devuelve si llegarán los seguidores: las cuentas conectadas antes de
+ * pedir ese permiso no lo tienen, y AutoMod les funciona igual.
  */
-export async function subscribeAutoMod(userId: string, channelId: string, sessionId: string) {
+export async function subscribeAutoMod(userId: string, channelId: string, sessionId: string): Promise<{ follows: boolean }> {
     const { accountId } = await getCredentials(userId, Platform.Twitch);
 
-    await Promise.all(
-        ["automod.message.hold", "automod.message.update"].map(type =>
-            request(userId, "/eventsub/subscriptions", {
-                method: "POST",
-                body: {
-                    type,
-                    version: "1",
-                    condition: { broadcaster_user_id: channelId, moderator_user_id: accountId },
-                    transport: { method: "websocket", session_id: sessionId }
-                }
-            })
-        )
+    const subscribe = (type: string, version: string) =>
+        request(userId, "/eventsub/subscriptions", {
+            method: "POST",
+            body: {
+                type,
+                version,
+                condition: { broadcaster_user_id: channelId, moderator_user_id: accountId },
+                transport: { method: "websocket", session_id: sessionId }
+            }
+        });
+
+    const follows = subscribe("channel.follow", "2").then(
+        () => true,
+        error => {
+            console.warn("[Twitch] Sin avisos de seguidores:", error instanceof Error ? error.message : error);
+
+            return false;
+        }
     );
+
+    await Promise.all([subscribe("automod.message.hold", "1"), subscribe("automod.message.update", "1")]);
+
+    return { follows: await follows };
 }
 
 export async function sendMessage(userId: string, channelId: string, message: string, replyTo?: string): Promise<string> {

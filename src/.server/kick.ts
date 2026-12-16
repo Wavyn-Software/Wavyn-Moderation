@@ -3,10 +3,24 @@
 import { activateKickChat } from "@/.server/backend";
 import { HttpError } from "@/.server/http";
 import { authorizedFetch, getCredentials } from "@/.server/tokens";
+import type { LiveStream } from "@/shared/Live";
 import { Platform } from "@/shared/Platform";
-import type { Channel } from "@/shared/Profile";
+import { type Channel, type ChannelResult, MIN_CHANNEL_SEARCH } from "@/shared/Profile";
 
 export const KICK_API = "https://api.kick.com/public/v1";
+
+/** La API de la propia web de Kick. No está documentada: solo se usa para lo que la oficial no ofrece. */
+const KICK_SITE_API = "https://kick.com/api";
+
+async function siteRequest<T>(path: string): Promise<T> {
+    const response = await fetch(`${KICK_SITE_API}${path}`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(10_000)
+    });
+    if (!response.ok) throw new Error(`Respuesta ${response.status}`);
+
+    return (await response.json()) as T;
+}
 
 async function request<T = unknown>(userId: string, method: string, path: string, body?: unknown): Promise<T | undefined> {
     const response = await authorizedFetch(userId, Platform.Kick, `${KICK_API}${path}`, { method, body });
@@ -18,7 +32,7 @@ async function request<T = unknown>(userId: string, method: string, path: string
         if (response.status === 401) {
             throw new HttpError(
                 409,
-                "A tu cuenta de Kick le faltan permisos. Vuelve a conectarla desde el inicio y acéptalos todos."
+                "A tu cuenta de Kick le faltan permisos. Vuelve a conectarla desde tu perfil y acéptalos todos."
             );
         }
         if (response.status === 403) {
@@ -62,6 +76,124 @@ export async function findChannel(userId: string, value: string): Promise<Channe
     const user = users?.find(({ user_id }) => String(user_id) === id);
 
     return { id, login: channel.slug, name: user?.name ?? channel.slug, avatarUrl: user?.profile_picture || undefined };
+}
+
+/** Los que están en directo de esos canales. */
+export async function getStreams(userId: string, channels: Channel[]): Promise<LiveStream[]> {
+    interface StreamChannel {
+        broadcaster_user_id: number;
+        slug: string;
+        stream_title?: string;
+        category?: { name?: string };
+        stream?: { is_live?: boolean; start_time?: string; thumbnail?: string; viewer_count?: number };
+    }
+
+    const byId = new Map(channels.map(channel => [channel.id, channel]));
+    const ids = [...byId.keys()];
+    const found: StreamChannel[] = [];
+
+    // Kick admite 50 por petición.
+    for (let index = 0; index < ids.length; index += 50) {
+        const query = new URLSearchParams(ids.slice(index, index + 50).map(id => ["broadcaster_user_id", id]));
+
+        found.push(...((await request<StreamChannel[]>(userId, "GET", `/channels?${query}`)) ?? []));
+    }
+
+    return found.flatMap(({ broadcaster_user_id, slug, stream_title, category, stream }) => {
+        const channel = byId.get(String(broadcaster_user_id));
+        if (!channel || !stream?.is_live) return [];
+
+        return [
+            {
+                channel: { ...channel, login: slug },
+                title: stream_title ?? "",
+                category: category?.name || undefined,
+                viewers: stream.viewer_count ?? 0,
+                startedAt: stream.start_time ?? "",
+                thumbnailUrl: stream.thumbnail || undefined
+            }
+        ];
+    });
+}
+
+interface SiteChannel {
+    user_id: number;
+    slug: string;
+    is_banned?: boolean;
+    isLive?: boolean;
+    followersCount?: number;
+    user?: { username?: string; profilePic?: string | null };
+}
+
+/** El buscador de la web de Kick no acepta textos más cortos. */
+const MIN_SITE_SEARCH = 3;
+
+async function searchSite(query: string): Promise<ChannelResult[]> {
+    if (query.length < MIN_SITE_SEARCH) return [];
+
+    const { channels } = await siteRequest<{ channels?: SiteChannel[] }>(`/search?searched_word=${encodeURIComponent(query)}`);
+
+    return (channels ?? [])
+        .filter(channel => !channel.is_banned)
+        .map(({ user_id, slug, isLive, followersCount, user }) => ({
+            id: String(user_id),
+            login: slug,
+            name: user?.username ?? slug,
+            avatarUrl: user?.profilePic || undefined,
+            followers: followersCount ?? 0,
+            live: isLive === true
+        }));
+}
+
+/**
+ * Canales que se sugieren al escribir, como en el Multiview (`KickService.searchChannels` de la API): primero el de ese
+ * nombre exacto (API oficial) y después los que encuentra el buscador de la web de Kick. Si ese buscador no responde,
+ * queda solo el nombre exacto.
+ */
+export async function searchChannels(userId: string, value: string): Promise<ChannelResult[]> {
+    const query = value.trim().toLowerCase().slice(0, 50);
+    if (query.length < MIN_CHANNEL_SEARCH) return [];
+
+    const [exact, found] = await Promise.allSettled([findChannel(userId, query), searchSite(query)]);
+
+    if (found.status === "rejected") {
+        console.warn("[Kick] El buscador no responde, se busca solo el nombre exacto:", found.reason);
+        if (exact.status === "rejected") throw exact.reason;
+    }
+
+    const channel = exact.status === "fulfilled" ? exact.value : null;
+    const others = found.status === "fulfilled" ? found.value : [];
+    if (!channel) return others;
+
+    // Los seguidores y el directo solo los da el buscador.
+    return [{ ...others.find(({ id }) => id === channel.id), ...channel }, ...others.filter(({ id }) => id !== channel.id)];
+}
+
+/**
+ * Si la cuenta modera el canal. La API oficial no lo dice, así que se pregunta a la de la web de Kick, que es pública y
+ * no necesita el token. Si no responde bien se lanza un error: no es lo mismo que no ser moderador.
+ */
+export async function isModerator(userId: string, channel: Channel): Promise<boolean> {
+    // Sin `id`, los datos de la propia cuenta, con su nombre actual.
+    const account = (await request<{ user_id: number; name: string }[]>(userId, "GET", "/users"))?.[0];
+
+    try {
+        if (!account) throw new Error("Kick no ha devuelto la cuenta");
+
+        const member = await siteRequest<{ id?: number; is_moderator?: boolean; is_channel_owner?: boolean }>(
+            `/v2/channels/${encodeURIComponent(channel.login)}/users/${encodeURIComponent(account.name)}`
+        );
+        if (member.id !== account.user_id || typeof member.is_moderator !== "boolean") throw new Error("Respuesta inesperada");
+
+        return member.is_moderator || member.is_channel_owner === true;
+    } catch (error) {
+        console.error(`[Kick] No se pudo comprobar si la cuenta modera ${channel.login}:`, error);
+
+        throw new HttpError(
+            502,
+            "No se ha podido comprobar en Kick si eres moderador de ese canal. Inténtalo de nuevo en unos minutos."
+        );
+    }
 }
 
 export async function deleteMessage(userId: string, messageId: string) {

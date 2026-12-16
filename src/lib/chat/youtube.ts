@@ -92,8 +92,8 @@ export function toMessage({ id, snippet, authorDetails }: YouTubeItem): ChatMess
     }
 }
 
-/** Chat de un directo de YouTube, por consultas periódicas a su API (a través del servidor, que tiene el token). */
-export function connectYouTubeChat(channel: Channel, handlers: ChatHandlers): Disconnect {
+/** Chat del directo de la propia cuenta de YouTube, por consultas periódicas a su API (a través del servidor, que tiene el token). */
+export function connectYouTubeChat(_channel: Channel, handlers: ChatHandlers): Disconnect {
     let closed = false;
     let running = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -127,7 +127,7 @@ export function connectYouTubeChat(channel: Channel, handlers: ChatHandlers): Di
     /** Pide los mensajes nuevos. Devuelve cuánto esperar hasta la siguiente consulta. */
     async function poll(): Promise<number> {
         if (!liveChatId) {
-            const live = await apiRequest<{ liveChatId: string | null }>(`/api/youtube/live?id=${channel.id}`);
+            const live = await apiRequest<{ liveChatId: string | null }>("/api/youtube/live");
             if (closed) return 0;
             if (!live.liveChatId) return offline();
 

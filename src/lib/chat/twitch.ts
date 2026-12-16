@@ -2,6 +2,7 @@
 
 import ServicesConfig from "@/config/services";
 import { ApiError, apiRequest } from "@/lib/api";
+import { describeSanction } from "@/lib/chat/activity";
 import { type AutoModHandlers, type ChatHandlers, type Disconnect, openSocket } from "@/lib/chat/connection";
 import type { ChatFragments } from "@/lib/chat/fragments";
 import type { ChatEvent, ChatMessage } from "@/shared/ChatMessage";
@@ -140,12 +141,20 @@ export function describeNotice(tags: Tags): ChatEvent {
     }
 }
 
-/** Datos del canal de origen en un chat compartido: se piden una vez por canal. */
+/** Los canales de un chat compartido: los datos de los demás se piden una vez por canal. */
 const sources = new Map<string, NonNullable<ChatMessage["source"]>>();
 
+export const toSource = ({ id, login, name, avatarUrl }: Channel) => ({
+    id,
+    login,
+    displayName: name,
+    profileImageUrl: avatarUrl
+});
+
+/** Twitch solo dice de qué canal es cada mensaje, también los del propio, durante un chat compartido. */
 function getSource(tags: Tags): ChatMessage["source"] {
     const id = tags["source-room-id"];
-    if (!id || id === tags["room-id"]) return undefined;
+    if (!id) return undefined;
 
     const known = sources.get(id);
     if (known) return known;
@@ -155,9 +164,7 @@ function getSource(tags: Tags): ChatMessage["source"] {
 
     void apiRequest<Channel | null>(`/api/twitch/users?id=${id}`)
         .then(channel => {
-            if (channel) {
-                sources.set(id, { id, login: channel.login, displayName: channel.name, profileImageUrl: channel.avatarUrl });
-            }
+            if (channel) sources.set(id, toSource(channel));
         })
         .catch(error => console.warn("[Twitch] No se pudo obtener el canal de origen:", error));
 
@@ -189,6 +196,8 @@ export function toMessage({ tags, params }: IrcMessage, badges: Record<string, s
     };
 
     if (bits > 0) message.event = { kind: "bits", text: `${name} ha enviado ${plural(bits, "bit", "bits")}`, amount: bits };
+    // Solo llegan por el chat los canjes de recompensas que piden un texto. No dice de cuál es.
+    else if (tags["custom-reward-id"]) message.event = { kind: "redemption", text: `${name} ha reclamado una recompensa` };
 
     return message;
 }
@@ -198,6 +207,8 @@ export function connectTwitchChat(channel: Channel, handlers: ChatHandlers): Dis
     let badges: Record<string, string> = {};
     /** Regalos a la comunidad ya anunciados: después llega un aviso por cada persona, que no se repite. */
     const communityGifts = new Set<string>();
+
+    if (channel.avatarUrl) sources.set(channel.id, toSource(channel));
 
     void apiRequest<Record<string, string>>(`/api/twitch/badges?channelId=${channel.id}`)
         .then(result => {
@@ -245,8 +256,16 @@ export function connectTwitchChat(channel: Channel, handlers: ChatHandlers): Dis
                 handlers.onDelete(tags["target-msg-id"]);
                 break;
             case "CLEARCHAT":
-                if (tags["target-user-id"]) handlers.onDeleteUser(tags["target-user-id"]);
-                else handlers.onClear();
+                if (tags["target-user-id"]) {
+                    const timestamp = number(tags["tmi-sent-ts"]) || Date.now();
+
+                    handlers.onDeleteUser(tags["target-user-id"]);
+                    handlers.onActivity({
+                        id: `sanction-${tags["target-user-id"]}-${timestamp}`,
+                        timestamp,
+                        ...describeSanction(params[1] ?? "Un usuario", number(tags["ban-duration"]))
+                    });
+                } else handlers.onClear();
                 break;
         }
     }
@@ -270,7 +289,7 @@ export function connectTwitchChat(channel: Channel, handlers: ChatHandlers): Dis
 }
 
 interface EventSubFrame {
-    metadata: { message_type: string };
+    metadata: { message_type: string; message_id: string };
     payload: {
         session?: { id: string; reconnect_url?: string };
         subscription?: { type: string };
@@ -283,12 +302,13 @@ interface EventSubFrame {
             category?: string;
             level?: number;
             held_at?: string;
+            followed_at?: string;
         };
     };
 }
 
 /**
- * Mensajes retenidos por AutoMod (EventSub). El navegador abre la conexión y el servidor la suscribe con el token de la
+ * Mensajes retenidos por AutoMod y seguidores nuevos (EventSub). El navegador abre la conexión y el servidor la suscribe con el token de la
  * cuenta, que nunca llega aquí.
  */
 export function connectAutoMod(channel: Channel, handlers: AutoModHandlers): Disconnect {
@@ -297,8 +317,13 @@ export function connectAutoMod(channel: Channel, handlers: AutoModHandlers): Dis
 
     async function subscribe(sessionId: string) {
         try {
-            await apiRequest("/api/twitch/automod", { method: "POST", body: { channelId: channel.id, sessionId } });
+            const { follows } = await apiRequest<{ follows: boolean }>("/api/twitch/automod", {
+                method: "POST",
+                body: { channelId: channel.id, sessionId }
+            });
+
             connection.stable();
+            handlers.onFollowsAvailable(follows);
         } catch (error) {
             console.warn("[Twitch] AutoMod no está disponible en este canal:", error);
 
@@ -325,6 +350,16 @@ export function connectAutoMod(channel: Channel, handlers: AutoModHandlers): Dis
             } else if (metadata.message_type === "notification" && event) {
                 if (subscription?.type === "automod.message.update") {
                     handlers.onResolved(event.message_id);
+                    return;
+                }
+
+                if (subscription?.type === "channel.follow") {
+                    handlers.onFollow({
+                        id: metadata.message_id,
+                        kind: "follow",
+                        text: `${event.user_name} ha empezado a seguir el canal`,
+                        timestamp: Date.parse(event.followed_at ?? "") || Date.now()
+                    });
                     return;
                 }
 

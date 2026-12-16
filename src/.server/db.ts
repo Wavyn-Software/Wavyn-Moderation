@@ -4,7 +4,7 @@ import { type Db, MongoClient, type ObjectId } from "mongodb";
 
 import { getSecret } from "@/.server/secrets";
 import type { Platform } from "@/shared/Platform";
-import type { Channel, Provider } from "@/shared/Profile";
+import type { Channel, ChannelGroup, ModeratedPlatform, Provider } from "@/shared/Profile";
 
 /** Base de datos propia, en el mismo servidor que la de la ruleta (`ruleta`), que no se toca. */
 const DB_NAME = process.env.WAVYN_DB_NAME || "wavynWeb";
@@ -32,8 +32,10 @@ export interface IdentityDoc {
     avatarUrl?: string;
 }
 
-/** Canales elegidos por cada perfil (sin elegir, el de la propia cuenta) y los que ha añadido a su lista. */
-export type ChannelsDoc = { _id: ObjectId; saved?: Partial<Record<Platform, Channel[]>> } & Partial<Record<Platform, Channel>>;
+/** Canales elegidos por cada perfil (sin elegir, el de la propia cuenta), los que ha añadido a su lista y sus grupos. */
+export type ChannelsDoc = { _id: ObjectId; saved?: { [Platform.Kick]?: Channel[] }; groups?: ChannelGroup[] } & Partial<
+    Record<ModeratedPlatform, Channel>
+>;
 
 // En desarrollo el módulo se recarga con cada cambio: la conexión se conserva.
 const store = globalThis as { wavynDb?: Promise<Db> };

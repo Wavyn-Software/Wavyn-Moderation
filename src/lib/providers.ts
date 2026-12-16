@@ -16,7 +16,7 @@ export const PROVIDER_DESCRIPTIONS: Record<Provider, string> = {
     google: "Solo para iniciar sesión: no da acceso a ningún chat.",
     twitch: "Moderar, escribir y fijar mensajes en Twitch.",
     kick: "Moderar y escribir en Kick.",
-    youtube: "Leer el chat de tus directos, borrar mensajes y responder."
+    youtube: "Leer el chat de los directos de tu canal, borrar mensajes y responder."
 };
 
 /** Inicia sesión con la cuenta o, con la sesión iniciada, la vincula. */

@@ -16,8 +16,19 @@ Moderación de los directos de Twitch, Kick y YouTube desde el navegador, con el
 
 - **Inicio de sesión** con Google, Twitch, Kick o YouTube. Con la sesión iniciada se vinculan las demás cuentas al mismo
   perfil, y se puede entrar con cualquiera de ellas.
-- **Canales que moderas**: se elige uno en cada plataforma. Twitch los lista solos; Kick y YouTube no permiten saber en
-  cuáles eres moderador, así que se añaden una vez y quedan guardados.
+- **Canales que moderas**: se listan en el perfil (`/profile`) y se elige uno de cada plataforma en el Multi Chat.
+  Twitch los da solos; Kick no da la lista, así que se añaden una vez, con un buscador, y quedan guardados. Antes se
+  comprueba que eres moderador, con la API de la web de Kick, que no está documentada: si no responde, solo se encuentra
+  el nombre exacto y el canal no se añade. YouTube no permite saber si eres moderador de un canal: su chat es siempre el
+  de tu cuenta.
+- **En directo**: el inicio muestra los canales que moderas, y el tuyo, cuando están en directo; un grupo es una sola tarjeta.
+  Debajo están todos, en directo o no, en tres secciones: grupos, Twitch y Kick. Cada uno abre su página de moderación.
+- **Página de moderación** (`/moderate/…`): el vídeo (siempre 16:9), el chat, la actividad y las recompensas, en módulos que
+  llenan la ventana sin desplazarla. Con el candado de la barra superior abierto se arrastran por su título: entre dos, a un
+  borde de la página o a un lado de otro hacen una fila o una columna nueva. Cambian de tamaño por el hueco que los separa,
+  todo también con las flechas del teclado, y se añaden y se quitan menos el vídeo y el chat. El diseño se guarda en el
+  navegador, uno para ventanas anchas y otro para estrechas.
+- **Grupos**: en el perfil, unen los canales de una misma persona en varias plataformas, uno de cada una.
 - **Multi Chat** (`/panel`): los chats juntos, con baneos, timeouts, advertencias, borrado, AutoMod, mensajes fijados,
   respuestas y envío.
 
@@ -28,6 +39,18 @@ Moderación de los directos de Twitch, Kick y YouTube desde el navegador, con el
 | Advertir, AutoMod, fijar | Sí     | No   | No      |
 | Responder               | Sí     | Sí   | Mención |
 | Escribir                | Sí     | Sí   | No      |
+
+La **actividad** empieza al abrir la página, no hay historial:
+
+| Actividad                         | Twitch                        | Kick                |
+| --------------------------------- | ----------------------------- | ------------------- |
+| Seguidores nuevos                 | Sí (permiso `moderator:read:followers`) | Sí        |
+| Baneos y timeouts                 | Sí                            | Sí, con quién lo pone |
+| Suscripciones, regalos, raids, bits, anuncios | Sí                | No                  |
+
+Las **recompensas** no se pueden aceptar ni rechazar desde aquí: las API de Twitch y Kick solo lo permiten con la cuenta del
+dueño del canal y con las creadas por la propia aplicación. Se abre en una ventana la cola de Twitch o la de Kick,
+y se muestran las reclamadas en Twitch que llevan un mensaje, que son las que llegan por su chat.
 
 ## Puesta en marcha
 
@@ -52,14 +75,15 @@ Para publicarla: `pnpm build` y `pnpm start`, con las mismas variables de entorn
 - **Cuentas**: las lleva [Better Auth](https://better-auth.com) dentro de esta web (`src/.server/auth.ts`). Los tokens se
   guardan cifrados con `BETTER_AUTH_SECRET` y no llegan al navegador: de Better Auth solo se publica la ruta de vuelta.
 - **Base de datos**: `wavynWeb`, en el mismo servidor que la de la ruleta. `user`, `account`, `session` y `verification`
-  son de Better Auth; `identity` guarda el nombre y la imagen de cada cuenta, y `channels`, los canales elegidos y los
-  añadidos a la lista.
-- **Chat de Twitch**: el navegador lo lee por IRC, sin cuenta; AutoMod, por EventSub.
+  son de Better Auth; `identity` guarda el nombre y la imagen de cada cuenta, y `channels`, los canales elegidos, los
+  añadidos a la lista y los grupos.
+- **Chat de Twitch**: el navegador lo lee por IRC, sin cuenta; AutoMod y los
+  seguidores nuevos, por EventSub.
 - **Chat de Kick**: solo llega por webhook. `server-backend` lo recibe y lo publica en Redis mientras haya una página
   abierta que lo pida.
 - **Chat de YouTube**: se consulta cada 10 segundos. Cada consulta gasta 5 de las 10.000 unidades diarias que YouTube da
   a toda la aplicación: unas 5 horas y media de chat al día entre todos los usuarios. Con la pestaña oculta o el chat
-  desactivado no se consulta. Sin directo, se comprueba cada minuto si el canal ha empezado (2 unidades).
+  desactivado no se consulta. Sin directo, se comprueba cada minuto si ha empezado.
 
 ## Versiones
 

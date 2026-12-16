@@ -72,7 +72,11 @@ async function createAuth() {
         database: mongodbAdapter(await getDb()),
         // Adonde se vuelve si el inicio de sesión no se reconoce (caducado o de otro navegador).
         onAPIError: { errorURL: "/" },
-        advanced: { cookiePrefix: "wavyn" },
+        advanced: {
+            cookiePrefix: "wavyn",
+            // 10 minutos para entrar en la plataforma, lo mismo que dura el intento en la base de datos (por defecto, 5).
+            cookies: { state: { attributes: { maxAge: 60 * 10 } } }
+        },
         // 30 días, que se alargan con el uso.
         session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
         account: {

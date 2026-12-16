@@ -1,29 +1,29 @@
 // src/components/Accounts/ChannelPicker.tsx
 
-import { Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+import { useState } from "react";
 
+import ChannelOption from "@/components/Accounts/ChannelOption";
+import ChannelSearchInput from "@/components/Accounts/ChannelSearchInput";
 import { useToast } from "@/components/Toast/ToastContext";
+import useModeratedChannels from "@/hooks/useModeratedChannels";
 import { apiRequest } from "@/lib/api";
 import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
-import type { Channel, Profile } from "@/shared/Profile";
-
-const PLACEHOLDERS: Record<Platform.Kick | Platform.YouTube, string> = {
-    [Platform.Kick]: "Nombre o dirección del canal de Kick",
-    [Platform.YouTube]: "@nombre o dirección del canal de YouTube"
-};
+import type { Channel, ModeratedPlatform, Profile } from "@/shared/Profile";
 
 interface Props {
-    platform: Platform;
+    platform: ModeratedPlatform;
     profile: Profile;
+    /** Sin elegir: solo la lista, con el canal propio marcado. */
+    selectable: boolean;
     onChange: (profile: Profile) => void;
 }
 
 /**
- * Los canales que puede moderar la cuenta, para elegir cuál se modera. Twitch dice cuáles son; Kick y YouTube no, así que
+ * Los canales que puede moderar la cuenta y, si se puede elegir, cuál se modera. Twitch dice cuáles son; Kick no, así que
  * se añaden una vez y quedan guardados.
  */
-export default function ChannelPicker({ platform, profile, onChange }: Readonly<Props>) {
+export default function ChannelPicker({ platform, profile, selectable, onChange }: Readonly<Props>) {
     const toast = useToast();
     const moderated = useModeratedChannels(platform);
 
@@ -50,11 +50,13 @@ export default function ChannelPicker({ platform, profile, onChange }: Readonly<
     }
 
     const label = PLATFORM_LABELS[platform];
-    const select = (id: string) => void send("PUT", { id }, `No se pudo cambiar el canal de ${label}`);
+    const select = (id: string) => {
+        if (id !== (selected.own ? "" : selected.id)) void send("PUT", { id }, `No se pudo cambiar el canal de ${label}`);
+    };
 
-    const listed = platform === Platform.Twitch ? moderated.channels : profile.savedChannels[platform];
+    const listed = platform === Platform.Twitch ? moderated.channels : profile.savedChannels;
     // El elegido, aunque ya no se modere o la lista no haya cargado.
-    const others = selected.own || listed.some(({ id }) => id === selected.id) ? listed : [selected, ...listed];
+    const others = !selectable || selected.own || listed.some(({ id }) => id === selected.id) ? listed : [selected, ...listed];
 
     return (
         <div className="channel-picker">
@@ -62,22 +64,22 @@ export default function ChannelPicker({ platform, profile, onChange }: Readonly<
                 <ChannelOption
                     channel={{ id: "", login: account.username, name: account.displayName, avatarUrl: account.avatarUrl }}
                     tag="Tu canal"
-                    active={selected.own}
+                    active={!selectable || selected.own}
                     disabled={saving}
-                    onSelect={select}
+                    onSelect={selectable ? select : undefined}
                 />
 
                 {others.map(channel => (
                     <ChannelOption
                         key={channel.id}
                         channel={channel}
-                        active={!selected.own && channel.id === selected.id}
+                        active={selectable && !selected.own && channel.id === selected.id}
                         disabled={saving}
-                        onSelect={select}
+                        onSelect={selectable ? select : undefined}
                         onRemove={
                             platform === Platform.Twitch
                                 ? undefined
-                                : id => void send("DELETE", { id }, `No se pudo quitar el canal de ${label}`)
+                                : id => void send("DELETE", { id }, "No se pudo quitar el canal de Kick")
                         }
                     />
                 ))}
@@ -87,107 +89,31 @@ export default function ChannelPicker({ platform, profile, onChange }: Readonly<
                 moderated.message && <p className="channel-picker__hint">{moderated.message}</p>
             ) : (
                 <AddChannel
-                    placeholder={PLACEHOLDERS[platform]}
-                    hint={`${label} no permite saber en qué canales eres moderador: añádelos una vez y quedarán guardados.`}
+                    added={profile.savedChannels}
                     disabled={saving}
-                    onAdd={value => send("POST", { value }, `No se pudo añadir el canal de ${label}`)}
+                    onAdd={value => send("POST", { value }, "No se pudo añadir el canal de Kick")}
                 />
             )}
         </div>
     );
 }
 
-/** Los canales de Twitch que modera la cuenta, y qué decir mientras no hay ninguno. */
-function useModeratedChannels(platform: Platform) {
-    const [channels, setChannels] = useState<Channel[]>([]);
-    const [message, setMessage] = useState("Buscando los canales que moderas...");
-
-    useEffect(() => {
-        if (platform !== Platform.Twitch) return;
-
-        let closed = false;
-
-        apiRequest<Channel[]>("/api/twitch/channels").then(
-            result => {
-                if (closed) return;
-
-                setChannels(result);
-                setMessage(result.length > 0 ? "" : "No eres moderador de ningún otro canal de Twitch.");
-            },
-            error => {
-                console.warn("[Twitch] No se pudieron cargar los canales que moderas:", error);
-                if (!closed)
-                    setMessage("No se han podido cargar los canales que moderas. Recarga la página para intentarlo de nuevo.");
-            }
-        );
-
-        return () => {
-            closed = true;
-        };
-    }, [platform]);
-
-    return { channels, message };
-}
-
-interface OptionProps {
-    channel: Channel;
-    tag?: string;
-    active: boolean;
-    disabled: boolean;
-    onSelect: (id: string) => void;
-    onRemove?: (id: string) => void;
-}
-
-function ChannelOption({ channel: { id, name, avatarUrl }, tag, active, disabled, onSelect, onRemove }: Readonly<OptionProps>) {
-    return (
-        <li className={`channel-option ${active ? "channel-option--active" : ""}`}>
-            <button
-                type="button"
-                className="channel-option__select"
-                aria-pressed={active}
-                disabled={disabled}
-                onClick={() => !active && onSelect(id)}
-            >
-                {avatarUrl ? (
-                    <img
-                        src={avatarUrl}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                    />
-                ) : (
-                    <span className="channel-option__initial">{name.charAt(0).toUpperCase()}</span>
-                )}
-
-                <span className="channel-option__name">{name}</span>
-                {tag && <small>{tag}</small>}
-            </button>
-
-            {onRemove && (
-                <button
-                    type="button"
-                    className="channel-option__remove"
-                    aria-label={`Quitar ${name} de la lista`}
-                    title="Quitar de la lista"
-                    disabled={disabled}
-                    onClick={() => onRemove(id)}
-                >
-                    <X size={13} />
-                </button>
-            )}
-        </li>
-    );
-}
-
 interface AddProps {
-    placeholder: string;
-    hint: string;
+    added: Channel[];
     disabled: boolean;
     onAdd: (value: string) => Promise<boolean>;
 }
 
-function AddChannel({ placeholder, hint, disabled, onAdd }: Readonly<AddProps>) {
+/** Añade un canal de Kick a la lista. */
+function AddChannel({ added, disabled, onAdd }: Readonly<AddProps>) {
     const [value, setValue] = useState("");
+    const [adding, setAdding] = useState(false);
+
+    async function add(channel: string) {
+        setAdding(true);
+        if (await onAdd(channel)) setValue("");
+        setAdding(false);
+    }
 
     return (
         <>
@@ -195,17 +121,19 @@ function AddChannel({ placeholder, hint, disabled, onAdd }: Readonly<AddProps>) 
                 className="channel-picker__add"
                 onSubmit={event => {
                     event.preventDefault();
-                    if (value.trim()) void onAdd(value.trim()).then(added => added && setValue(""));
+                    if (value.trim()) void add(value.trim());
                 }}
             >
-                <input
-                    className="panel-input"
+                <ChannelSearchInput
                     value={value}
-                    maxLength={300}
-                    placeholder={placeholder}
-                    aria-label={placeholder}
+                    placeholder="Busca un canal de Kick o pega su dirección"
                     disabled={disabled}
-                    onChange={event => setValue(event.target.value)}
+                    added={added}
+                    onChange={setValue}
+                    onPick={({ login }) => {
+                        setValue(login);
+                        void add(login);
+                    }}
                 />
 
                 <button
@@ -214,11 +142,13 @@ function AddChannel({ placeholder, hint, disabled, onAdd }: Readonly<AddProps>) 
                     disabled={disabled || !value.trim()}
                 >
                     <Plus size={14} />
-                    Añadir
+                    {adding ? "Comprobando..." : "Añadir"}
                 </button>
             </form>
 
-            <p className="channel-picker__hint">{hint}</p>
+            <p className="channel-picker__hint">
+                Kick no da la lista de los canales que moderas: añádelos una vez. Se comprueba que eres moderador.
+            </p>
         </>
     );
 }

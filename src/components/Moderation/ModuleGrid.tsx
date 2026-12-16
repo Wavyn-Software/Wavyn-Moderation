@@ -1,0 +1,224 @@
+// src/components/Moderation/ModuleGrid.tsx
+
+import { GripVertical, type LucideIcon, X } from "lucide-react";
+import { type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+
+import { createGrid, type Drop, type Rect, type Size } from "@/components/Moderation/gridGeometry";
+import { isRemovable, type LayoutNode, MODULE_IDS, type ModuleId, removeModule } from "@/components/Moderation/moduleLayout";
+import ResizeHandle from "@/components/Moderation/ResizeHandle";
+
+export interface Module {
+    title: string;
+    icon: LucideIcon;
+    /** A la derecha de la cabecera. */
+    actions?: ReactNode;
+    content: ReactNode;
+}
+
+interface Drag {
+    id: ModuleId;
+    left: number;
+    top: number;
+    /** Por dónde se ha cogido el módulo, desde su esquina. */
+    grab: { x: number; y: number };
+    /** Lo que pasa al soltarlo ahí; null si se queda donde estaba. */
+    drop: Drop | null;
+}
+
+interface Props {
+    modules: Record<ModuleId, Module>;
+    layout: LayoutNode;
+    /** Con el candado abierto: los módulos se mueven, cambian de tamaño y se quitan. */
+    editing: boolean;
+    onChange: (layout: LayoutNode) => void;
+}
+
+const toStyle = ({ left, top, width, height }: Rect) => ({ left, top, width, height });
+
+/**
+ * Los módulos de la página, que la llenan sin pasarse. Con el candado abierto se arrastran por su título —entre dos, a un
+ * borde de la página o a un lado de otro, donde hacen una fila o una columna nueva— y cambian de tamaño por el hueco que
+ * los separa, o las dos cosas con las flechas. Cambian de sitio solo con CSS: si se movieran dentro del documento, el
+ * navegador volvería a cargar el vídeo.
+ */
+export default function ModuleGrid({ modules, layout, editing, onChange }: Readonly<Props>) {
+    const gridRef = useRef<HTMLDivElement>(null);
+
+    const [size, setSize] = useState<Size | null>(null);
+    const [drag, setDrag] = useState<Drag | null>(null);
+    /** Los tamaños mientras se arrastra: se guardan al soltar. */
+    const [resizing, setResizing] = useState<LayoutNode | null>(null);
+
+    useLayoutEffect(() => {
+        const element = gridRef.current;
+        if (!element) return;
+
+        const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
+        const observer = new ResizeObserver(measure);
+
+        measure();
+        observer.observe(element);
+
+        return () => observer.disconnect();
+    }, []);
+
+    const grid = size && createGrid(resizing ?? layout, size);
+
+    function getPoint({ clientX, clientY }: PointerEvent) {
+        const { left = 0, top = 0 } = gridRef.current?.getBoundingClientRect() ?? {};
+
+        return { x: clientX - left, y: clientY - top };
+    }
+
+    function startDrag(event: PointerEvent<HTMLButtonElement>, id: ModuleId) {
+        const rect = grid?.modules[id];
+        if (!rect || event.button !== 0) return;
+
+        const { left, top } = rect;
+        const point = getPoint(event);
+
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setDrag({ id, left, top, grab: { x: point.x - left, y: point.y - top }, drop: null });
+    }
+
+    function moveDrag(event: PointerEvent) {
+        if (!drag || !grid) return;
+
+        const point = getPoint(event);
+
+        setDrag({
+            ...drag,
+            left: point.x - drag.grab.x,
+            top: point.y - drag.grab.y,
+            drop: grid.drop(drag.id, point)
+        });
+    }
+
+    function endDrag() {
+        if (drag?.drop) onChange(drag.drop.layout);
+        setDrag(null);
+    }
+
+    function endResize() {
+        if (resizing) onChange(resizing);
+        setResizing(null);
+    }
+
+    const source = drag && grid?.modules[drag.id];
+
+    return (
+        <div className="moderation-modules">
+            <div
+                ref={gridRef}
+                className={`moderation-grid ${drag ? "moderation-grid--dragging" : ""} ${resizing ? "moderation-grid--resizing" : ""}`}
+            >
+                {source && (
+                    <div
+                        key="source"
+                        className="moderation-grid__source"
+                        style={toStyle(source)}
+                    />
+                )}
+
+                {MODULE_IDS.map(id => {
+                    const rect = grid?.modules[id];
+                    // Hasta medir la ventana no se sabe dónde va.
+                    if (!rect) return null;
+
+                    const { title, icon: Icon, actions, content } = modules[id];
+                    const dragging = drag?.id === id;
+
+                    return (
+                        <section
+                            key={id}
+                            className={`moderation-module moderation-module--${id} ${dragging ? "moderation-module--dragging" : ""}`}
+                            style={
+                                dragging
+                                    ? {
+                                          ...toStyle(rect),
+                                          left: drag.left,
+                                          top: drag.top,
+                                          // Encoge hacia el puntero, para ver dónde va a caer.
+                                          transformOrigin: `${drag.grab.x}px ${drag.grab.y}px`
+                                      }
+                                    : toStyle(rect)
+                            }
+                            aria-label={title}
+                        >
+                            <header className="moderation-module__header">
+                                {editing ? (
+                                    <button
+                                        type="button"
+                                        className="moderation-module__title moderation-module__handle"
+                                        aria-label={`Mover ${title}`}
+                                        title="Arrastra para mover, o usa las flechas del teclado"
+                                        onPointerDown={event => startDrag(event, id)}
+                                        onPointerMove={moveDrag}
+                                        onPointerUp={endDrag}
+                                        onPointerCancel={() => setDrag(null)}
+                                        onKeyDown={event => {
+                                            const next = drag ? null : grid?.move(id, event.key);
+                                            if (!next) return;
+
+                                            event.preventDefault();
+                                            onChange(next);
+                                        }}
+                                    >
+                                        <GripVertical size={15} />
+                                        <Icon size={15} />
+                                        <span>{title}</span>
+                                    </button>
+                                ) : (
+                                    <div className="moderation-module__title">
+                                        <Icon size={15} />
+                                        <span>{title}</span>
+                                    </div>
+                                )}
+
+                                <div className="moderation-module__actions">
+                                    {actions}
+
+                                    {editing && isRemovable(id) && (
+                                        <button
+                                            type="button"
+                                            className="panel-button"
+                                            title="Quitar de la página"
+                                            aria-label={`Quitar ${title}`}
+                                            onClick={() => onChange(removeModule(layout, id))}
+                                        >
+                                            <X size={14} />
+                                        </button>
+                                    )}
+                                </div>
+                            </header>
+
+                            <div className="moderation-module__body">{content}</div>
+                        </section>
+                    );
+                })}
+
+                {editing &&
+                    grid?.handles.map(({ key, orientation, ids, rect, value, resize }) => (
+                        <ResizeHandle
+                            key={key}
+                            label={`${orientation === "vertical" ? "Ancho" : "Alto"} de ${ids.map(id => modules[id].title).join(" y ")}`}
+                            orientation={orientation}
+                            style={toStyle(rect)}
+                            value={value}
+                            onResize={next => setResizing(resize(next))}
+                            onEnd={endResize}
+                            onStep={next => onChange(resize(next))}
+                        />
+                    ))}
+
+                {drag?.drop && (
+                    <div
+                        key="target"
+                        className="moderation-grid__target"
+                        style={toStyle(drag.drop.highlight)}
+                    />
+                )}
+            </div>
+        </div>
+    );
+}

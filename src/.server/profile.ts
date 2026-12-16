@@ -11,6 +11,7 @@ import {
     getIdentities,
     type IdentityDoc
 } from "@/.server/db";
+import { removeFromGroups } from "@/.server/groups";
 import { HttpError } from "@/.server/http";
 import type { Identity } from "@/.server/oauth";
 import type { SessionUser } from "@/.server/session";
@@ -18,8 +19,10 @@ import { Platform } from "@/shared/Platform";
 import {
     type Channel,
     type Channels,
+    isModeratedPlatform,
     isPlatform,
     type LinkedAccount,
+    type ModeratedPlatform,
     type Profile,
     type Provider,
     PROVIDERS,
@@ -48,11 +51,11 @@ function selectedChannel(chosen: ChannelsDoc | null, accounts: LinkedAccount[], 
     const account = accounts.find(item => item.provider === platform);
     if (!account) return null;
 
-    const channel = chosen?.[platform];
+    const channel = isModeratedPlatform(platform) && chosen?.[platform];
     if (channel) return { ...channel, own: false };
 
     return {
-        // En YouTube el canal es un directo: sin elegir ninguno, el que tenga activo la cuenta.
+        // En YouTube el chat es el del directo que tenga activo la cuenta.
         id: platform === Platform.YouTube ? "" : account.id,
         login: account.username,
         name: account.displayName,
@@ -85,14 +88,13 @@ export async function getProfile({ id, name, image }: SessionUser): Promise<Prof
         channels: Object.fromEntries(
             Object.values(Platform).map(platform => [platform, selectedChannel(channels, accounts, platform)])
         ) as Channels,
-        savedChannels: Object.fromEntries(
-            Object.values(Platform).map(platform => [platform, channels?.saved?.[platform] ?? []])
-        ) as Profile["savedChannels"]
+        savedChannels: channels?.saved?.kick ?? [],
+        groups: channels?.groups ?? []
     };
 }
 
 /** Elige el canal que se modera; sin canal, el de la propia cuenta. */
-export async function setChannel(userId: string, platform: Platform, channel: Channel | null) {
+export async function setChannel(userId: string, platform: ModeratedPlatform, channel: Channel | null) {
     await (
         await getChannels()
     ).updateOne({ _id: new ObjectId(userId) }, channel ? { $set: { [platform]: channel } } : { $unset: { [platform]: "" } }, {
@@ -100,31 +102,31 @@ export async function setChannel(userId: string, platform: Platform, channel: Ch
     });
 }
 
-export async function getSavedChannels(userId: string, platform: Platform): Promise<Channel[]> {
+/** Los canales de Kick añadidos a la lista. */
+export async function getSavedChannels(userId: string): Promise<Channel[]> {
     const channels = await (await getChannels()).findOne({ _id: new ObjectId(userId) });
 
-    return channels?.saved?.[platform] ?? [];
+    return channels?.saved?.kick ?? [];
 }
 
-export async function addSavedChannel(userId: string, platform: Platform, channel: Channel) {
+export async function addSavedChannel(userId: string, channel: Channel) {
     // Si ya estaba, se actualizan su nombre y su imagen.
-    const others = (await getSavedChannels(userId, platform)).filter(({ id }) => id !== channel.id);
+    const others = (await getSavedChannels(userId)).filter(({ id }) => id !== channel.id);
     if (others.length >= MAX_SAVED_CHANNELS) throw new HttpError(409, `No puedes guardar más de ${MAX_SAVED_CHANNELS} canales.`);
 
     const saved = [...others, channel].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
-    await (
-        await getChannels()
-    ).updateOne({ _id: new ObjectId(userId) }, { $set: { [`saved.${platform}`]: saved } }, { upsert: true });
+    await (await getChannels()).updateOne({ _id: new ObjectId(userId) }, { $set: { "saved.kick": saved } }, { upsert: true });
 }
 
-/** Si era el que se moderaba, se vuelve al de la propia cuenta. */
-export async function removeSavedChannel(userId: string, platform: Platform, id: string) {
+/** Se quita también de los grupos y, si era el que se moderaba, se vuelve al de la propia cuenta. */
+export async function removeSavedChannel(userId: string, id: string) {
     const collection = await getChannels();
     const _id = new ObjectId(userId);
 
-    await collection.updateOne({ _id }, { $pull: { [`saved.${platform}`]: { id } } as object });
-    await collection.updateOne({ _id, [`${platform}.id`]: id }, { $unset: { [platform]: "" } });
+    await collection.updateOne({ _id }, { $pull: { "saved.kick": { id } } });
+    await collection.updateOne({ _id, "kick.id": id }, { $unset: { kick: "" } });
+    await removeFromGroups(userId, Platform.Kick, id);
 }
 
 export async function saveIdentity(provider: Provider, { id, username, displayName, avatarUrl }: Identity) {
@@ -162,6 +164,7 @@ export async function unlinkAccount(userId: string, providerId: Provider): Promi
     if (account) await (await getIdentities()).deleteOne({ _id: identityId(providerId, account.accountId) });
     // Los canales eran los que modera esa cuenta.
     await (await getChannels()).updateOne({ _id: owner }, { $unset: { [providerId]: "", [`saved.${providerId}`]: "" } });
+    if (isModeratedPlatform(providerId)) await removeFromGroups(userId, providerId);
 
     return true;
 }

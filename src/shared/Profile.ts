@@ -28,10 +28,7 @@ export interface LinkedAccount {
     needsReconnect: boolean;
 }
 
-/**
- * Canal de una plataforma. En YouTube, `id` es el del canal, el de un directo suelto (si no aparece en la lista del canal)
- * o vacío para la propia cuenta.
- */
+/** Canal de una plataforma. En YouTube, `id` va vacío: siempre es el de la propia cuenta. */
 export interface Channel {
     id: string;
     login: string;
@@ -39,12 +36,39 @@ export interface Channel {
     avatarUrl?: string;
 }
 
+/** Canal encontrado con el buscador. */
+export interface ChannelResult extends Channel {
+    /** Faltan si Kick solo ha dado el canal de ese nombre exacto. */
+    followers?: number;
+    live?: boolean;
+}
+
+/** Letras que hay que escribir para buscar canales. */
+export const MIN_CHANNEL_SEARCH = 2;
+
 export interface SelectedChannel extends Channel {
     /** Es el canal de la propia cuenta, no otro que modera. */
     own: boolean;
 }
 
+/** Plataformas en las que se puede moderar otro canal. YouTube no permite saber si se es moderador. */
+export const MODERATED_PLATFORMS = [Platform.Twitch, Platform.Kick] as const;
+
+export type ModeratedPlatform = (typeof MODERATED_PLATFORMS)[number];
+
+export const isModeratedPlatform = (value: unknown): value is ModeratedPlatform =>
+    MODERATED_PLATFORMS.includes(value as ModeratedPlatform);
+
 export type Channels = Record<Platform, SelectedChannel | null>;
+
+/** Los canales de una misma persona en varias plataformas, uno de cada una (p. ej. si emite en todas a la vez). */
+export interface ChannelGroup {
+    id: string;
+    name: string;
+    channels: Partial<Record<ModeratedPlatform, Channel>>;
+}
+
+export const MAX_GROUP_NAME = 40;
 
 export interface Profile {
     id: string;
@@ -53,6 +77,7 @@ export interface Profile {
     accounts: LinkedAccount[];
     /** El canal que se modera en cada plataforma. */
     channels: Channels;
-    /** Canales de Kick y YouTube añadidos a mano: sus API no dicen en cuáles se es moderador. */
-    savedChannels: Record<Platform, Channel[]>;
+    /** Canales de Kick añadidos a mano: su API no da la lista de los que se moderan. */
+    savedChannels: Channel[];
+    groups: ChannelGroup[];
 }
