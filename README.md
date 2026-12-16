@@ -6,7 +6,7 @@
 
 <div align="center">
 
-![version](https://img.shields.io/badge/version-0.2.2-blue?style=for-the-badge&logo=github)
+![version](https://img.shields.io/badge/version-0.2.3-blue?style=for-the-badge&logo=github)
 
 </div>
 
