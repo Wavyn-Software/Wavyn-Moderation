@@ -2,9 +2,10 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, Check, MessageSquareText, Pause, Pin, PinOff, X } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import ChatComposer from "@/components/MultiChat/ChatComposer";
+import CommandReply, { type CommandReplyEntry } from "@/components/MultiChat/CommandReply";
 import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
 import MultiChatMessage, { isProtected } from "@/components/MultiChat/MultiChatMessage";
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
@@ -21,6 +22,7 @@ import type useChatScrollPause from "@/hooks/useChatScrollPause";
 import type useLiveChat from "@/hooks/useLiveChat";
 import useStableCallback from "@/hooks/useStableCallback";
 import useTooltip from "@/hooks/useTooltip";
+import type { Chatter } from "@/lib/chat/chatSuggestions";
 import { signInUrl } from "@/lib/providers";
 import { canModerate } from "@/services/ChatModerationService";
 import type { ChatMessage } from "@/shared/ChatMessage";
@@ -82,6 +84,9 @@ function PausedStatus({
     return null;
 }
 
+/** Las respuestas a comandos que se guardan en el chat. */
+const MAX_COMMAND_REPLIES = 20;
+
 interface Props {
     channels: Channels;
     chat: ReturnType<typeof useLiveChat>;
@@ -109,15 +114,37 @@ export default function ChatView({
 }: Readonly<Props>) {
     const { messages, heldMessages, resolveHeld, remove, removeByUserId } = chat;
 
-    // Quienes han escrito, el más reciente primero: se sugieren al escribir @ en el campo.
+    // Quienes han escrito en cada chat, el más reciente primero: se sugieren al escribir @ y en los comandos.
     const chatters = useMemo(() => {
-        const names = new Set<string>();
+        const found = new Map<string, Chatter>();
         for (let index = messages.length - 1; index >= 0; index--) {
-            const name = messages[index].user?.username;
-            if (name) names.add(name);
+            const { platform, user, system } = messages[index];
+            const key = `${platform}-${user?.username?.toLowerCase()}`;
+            if (system || !user?.username || found.has(key)) continue;
+            found.set(key, { name: user.username, platform, avatar: user.profileImageUrl || undefined });
         }
-        return [...names];
+        return [...found.values()];
     }, [messages]);
+
+    // Las respuestas a los comandos del campo: solo se ven aquí, no en el chat del directo
+    const [commandReplies, setCommandReplies] = useState<CommandReplyEntry[]>([]);
+
+    // Los mensajes y las respuestas a los comandos, en orden
+    const timeline = useMemo(
+        () =>
+            [
+                ...messages.map(message => ({ kind: "message" as const, message, timestamp: message.timestamp })),
+                ...commandReplies.map(entry => ({ kind: "command" as const, entry, timestamp: entry.timestamp }))
+            ].sort((a, b) => a.timestamp - b.timestamp),
+        [messages, commandReplies]
+    );
+
+    // La respuesta a un comando se ve al momento, al final del chat
+    const lastReply = commandReplies[commandReplies.length - 1]?.id;
+    useEffect(() => {
+        if (lastReply) requestAnimationFrame(() => scroll.scrollToBottom(true));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al llegar una respuesta
+    }, [lastReply]);
 
     const tooltip = useTooltip();
 
@@ -196,7 +223,7 @@ export default function ChatView({
                     className="multi-chat-panel__chat"
                     onScroll={scroll.handleChatScroll}
                 >
-                    {messages.length === 0 && heldMessages.length === 0 && (
+                    {timeline.length === 0 && heldMessages.length === 0 && (
                         <div className="multi-chat-panel__empty">
                             <MessageSquareText size={28} />
                             <strong>{emptyMessage ? "No hay ningún chat" : "Esperando mensajes"}</strong>
@@ -205,23 +232,31 @@ export default function ChatView({
                     )}
 
                     <AnimatePresence initial={false}>
-                        {messages.map(message => (
-                            <MultiChatMessage
-                                key={message.id}
-                                message={message}
-                                isOwner={channels[message.platform]?.own ?? false}
-                                isSelf={accounts.some(
-                                    ({ provider, id }) => provider === message.platform && id === message.user.id
-                                )}
-                                tooltip={anchor}
-                                onModerate={onModerate}
-                                onReply={isConnected(message.platform) ? onReply : undefined}
-                                onOpenUser={onOpenUser}
-                                onPin={canPinTwitch ? onPin : undefined}
-                                onMouseEnter={onMouseEnter}
-                                onMouseLeave={onMouseLeave}
-                            />
-                        ))}
+                        {timeline.map(item =>
+                            item.kind === "command" ? (
+                                <CommandReply
+                                    key={item.entry.id}
+                                    entry={item.entry}
+                                    onOpenLink={url => window.open(url, "_blank", "noopener")}
+                                />
+                            ) : (
+                                <MultiChatMessage
+                                    key={item.message.id}
+                                    message={item.message}
+                                    isOwner={channels[item.message.platform]?.own ?? false}
+                                    isSelf={accounts.some(
+                                        ({ provider, id }) => provider === item.message.platform && id === item.message.user.id
+                                    )}
+                                    tooltip={anchor}
+                                    onModerate={onModerate}
+                                    onReply={isConnected(item.message.platform) ? onReply : undefined}
+                                    onOpenUser={onOpenUser}
+                                    onPin={canPinTwitch ? onPin : undefined}
+                                    onMouseEnter={onMouseEnter}
+                                    onMouseLeave={onMouseLeave}
+                                />
+                            )
+                        )}
 
                         {heldMessages.map(message => (
                             <motion.div
@@ -304,6 +339,12 @@ export default function ChatView({
                     channels={channels}
                     isAvailable={isConnected}
                     chatters={chatters}
+                    onCommandResult={(command, results) =>
+                        setCommandReplies(current => [
+                            ...current.slice(-(MAX_COMMAND_REPLIES - 1)),
+                            { id: `command-${Date.now()}`, timestamp: Date.now(), command, results }
+                        ])
+                    }
                     onPin={canPinTwitch ? text => pin.setPinModal({ text }) : undefined}
                 />
             )}
