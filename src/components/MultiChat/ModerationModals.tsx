@@ -24,9 +24,6 @@ const TIMEOUT_OPTIONS = [
     { label: "14d", seconds: 1209600 }
 ];
 
-/** Kick cuenta en minutos, hasta 7 días. */
-const KICK_TIMEOUT_OPTIONS = TIMEOUT_OPTIONS.filter(({ seconds }) => seconds >= 60 && seconds <= 604_800);
-
 interface ModalShellProps {
     variant: "ban-modal" | "warn-modal" | "timeout-modal" | "pin-modal";
     title: string;
@@ -189,7 +186,7 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
                 className={`timeout-modal__options ${loading ? "timeout-modal__options--loading" : ""}`}
                 aria-hidden={loading}
             >
-                {(message.platform === Platform.Kick ? KICK_TIMEOUT_OPTIONS : TIMEOUT_OPTIONS).map(option => (
+                {TIMEOUT_OPTIONS.map(option => (
                     <button
                         key={option.seconds}
                         type="button"

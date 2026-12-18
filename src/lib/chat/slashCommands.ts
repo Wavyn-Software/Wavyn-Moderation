@@ -48,7 +48,12 @@ const COMMAND_PARAMS: Record<string, readonly CommandParam[]> = {
     unmod: [user()],
     timeout: [
         user(),
-        { name: "duración", kind: "choice", optional: true, options: ["1m", "10m", "1h", "1d"] },
+        {
+            name: "duración",
+            kind: "choice",
+            optional: true,
+            options: ["1s", "30s", "1m", "10m", "30m", "1h", "4h", "12h", "1d", "7d", "14d"]
+        },
         { name: "motivo", kind: "text", optional: true, rest: true }
     ],
     ban: [user(), { name: "motivo", kind: "text", optional: true, rest: true }],

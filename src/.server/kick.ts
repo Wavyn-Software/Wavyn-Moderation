@@ -221,12 +221,8 @@ export async function deleteMessage(userId: string, messageId: string) {
 
 /** Sin `duration` (segundos), es un baneo permanente. */
 export async function banUser(userId: string, channelId: string, targetId: string, duration?: number, reason?: string) {
-    // Kick cuenta en minutos, hasta 7 días.
-    const minutes = duration === undefined ? undefined : Math.ceil(duration / 60);
-
-    if (minutes !== undefined && !(minutes >= 1 && minutes <= 10_080)) {
-        throw new HttpError(400, "La duración del timeout en Kick debe estar entre 1 minuto y 7 días.");
-    }
+    // Kick cuenta en minutos, de 1 a 7 días: lo que se sale se ajusta (como en la app), menos de un minuto es uno.
+    const minutes = duration === undefined ? undefined : Math.min(Math.max(Math.ceil(duration / 60), 1), 10_080);
 
     await request(userId, "POST", "/moderation/bans", {
         broadcaster_user_id: Number(channelId),
