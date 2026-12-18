@@ -83,7 +83,7 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
             <section>
                 {kickLink && <ColumnTitle platform={Platform.Twitch} />}
 
-                <p className="moderation-tools__notice">Twitch. Al aceptar una, se quita el baneo.</p>
+                <p className="moderation-tools__notice">Al aceptar una, se quita el baneo.</p>
 
                 {error && <p className="moderation-tools__notice">{error}</p>}
                 {needsReconnect && (
