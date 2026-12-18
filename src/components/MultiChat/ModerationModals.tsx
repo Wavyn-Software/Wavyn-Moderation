@@ -219,6 +219,8 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
 interface PinModalProps {
     /** Mensaje del chat que se fija; sin él, se escribe un mensaje nuevo. */
     message?: ChatMessage;
+    /** Texto inicial del mensaje nuevo (lo escrito en el campo del chat). */
+    initialText?: string;
     loading: boolean;
     onClose: () => void;
     onConfirm: (durationSeconds: number | null, text?: string) => void;
@@ -228,8 +230,8 @@ interface PinModalProps {
  * Fija un mensaje en el chat de Twitch durante el tiempo elegido. Sin
  * `message`, permite escribir un mensaje nuevo que se envía al chat y se fija.
  */
-export function PinModal({ message, loading, onClose, onConfirm }: Readonly<PinModalProps>) {
-    const [text, setText] = useState("");
+export function PinModal({ message, initialText, loading, onClose, onConfirm }: Readonly<PinModalProps>) {
+    const [text, setText] = useState(initialText ?? "");
     const [platform, setPlatform] = useState(message?.platform ?? Platform.Twitch);
     // undefined = sin elegir; null = hasta el final del directo.
     const [duration, setDuration] = useState<number | null | undefined>(undefined);

@@ -64,6 +64,8 @@ export const OAUTH: Record<Provider, ProviderConfig> = {
         // Los avisos de todas las acciones de moderación, para el historial, piden además poder ver los términos bloqueados,
         // las solicitudes de desbaneo, los moderadores y los VIP.
         // channel:read:redemptions: las recompensas reclamadas en el canal de la cuenta.
+        // moderator:manage:announcements: los anuncios del chat; channel:manage:broadcast: el título y la categoría del
+        // canal propio.
         scopes: [
             "moderator:manage:chat_messages",
             "moderator:manage:banned_users",
@@ -79,7 +81,9 @@ export const OAUTH: Record<Provider, ProviderConfig> = {
             "channel:read:redemptions",
             "user:read:moderated_channels",
             "user:read:chat",
-            "user:write:chat"
+            "user:write:chat",
+            "moderator:manage:announcements",
+            "channel:manage:broadcast"
         ],
         // Twitch no admite PKCE.
         options: { pkce: false },
@@ -105,7 +109,8 @@ export const OAUTH: Record<Provider, ProviderConfig> = {
         clientSecret: KICK_CLIENT_SECRET,
         authorizationUrl: "https://id.kick.com/oauth/authorize",
         tokenUrl: "https://id.kick.com/oauth/token",
-        scopes: ["user:read", "channel:read", "moderation:ban", "moderation:chat_message:manage", "chat:write"],
+        // channel:write: el título y la categoría del canal propio.
+        scopes: ["user:read", "channel:read", "channel:write", "moderation:ban", "moderation:chat_message:manage", "chat:write"],
         async getIdentity(get) {
             const [users, channels] = await Promise.all([
                 get<{ data: { user_id: number; name: string; profile_picture?: string }[] }>(

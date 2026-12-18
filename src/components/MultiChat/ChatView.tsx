@@ -292,6 +292,7 @@ export default function ChatView({
                 <ChatComposer
                     channels={channels}
                     isAvailable={isConnected}
+                    onPin={canPinTwitch ? text => pin.setPinModal({ text }) : undefined}
                 />
             )}
 
@@ -337,6 +338,7 @@ export default function ChatView({
             {pin.pinModal && (
                 <PinModal
                     message={pin.pinModal.message}
+                    initialText={pin.pinModal.text}
                     loading={pin.pinLoading}
                     onClose={() => pin.setPinModal(null)}
                     onConfirm={(durationSeconds, text) => void pin.confirmPin(durationSeconds, text)}

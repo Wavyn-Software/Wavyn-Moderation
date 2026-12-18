@@ -1,15 +1,6 @@
 // src/components/Moderation/ModerationPage.tsx
 
-import {
-    Activity as ActivityIcon,
-    Award,
-    History,
-    MessageSquareText,
-    Pin,
-    ShieldAlert,
-    SlidersHorizontal,
-    Tv
-} from "lucide-react";
+import { Activity as ActivityIcon, Award, History, MessageSquareText, ShieldAlert, SlidersHorizontal, Tv } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
@@ -192,18 +183,6 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                         statuses={chat.statuses}
                         onChange={(platform, value) => setEnabled(current => ({ ...current, [platform]: value }))}
                     />
-
-                    {canPinTwitch && (
-                        <button
-                            type="button"
-                            className="panel-button"
-                            title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
-                            aria-label="Fijar un mensaje nuevo"
-                            onClick={() => pin.setPinModal({})}
-                        >
-                            <Pin size={14} />
-                        </button>
-                    )}
                 </>
             ),
             content: (

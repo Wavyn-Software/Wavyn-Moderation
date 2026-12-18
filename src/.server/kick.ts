@@ -258,3 +258,80 @@ export async function openChat(userId: string, channelId: string) {
         throw new HttpError(502, "No se puede recibir el chat de Kick en este momento. Se volverá a intentar automáticamente.");
     }
 }
+
+/** Quita el baneo o el timeout de un usuario. */
+export async function unbanUser(userId: string, channelId: string, targetId: string) {
+    await request(userId, "DELETE", "/moderation/bans", {
+        broadcaster_user_id: Number(channelId),
+        user_id: Number(targetId)
+    });
+}
+
+/** El id de un usuario por su nombre (web de Kick, sin documentar), o null si no se encuentra. */
+export async function getUserIdByName(channel: string, username: string): Promise<string | null> {
+    try {
+        const member = await siteRequest<{ id?: number }>(
+            `/v2/channels/${encodeURIComponent(channel)}/users/${encodeURIComponent(username)}`
+        );
+
+        return member.id ? String(member.id) : null;
+    } catch {
+        return null;
+    }
+}
+
+/** El chat suelto del canal: ahí se hace lo que la API de Kick no deja (modos del chat, fijar, vaciar). */
+export const popoutChatUrl = (login: string) => `https://kick.com/popout/${encodeURIComponent(login)}/chat`;
+
+/** La página del canal: sus moderadores cambian desde ahí el título y la categoría. */
+export const channelUrl = (login: string) => `https://kick.com/${encodeURIComponent(login)}`;
+
+/** Límite de caracteres del título en Kick. */
+export const MAX_KICK_TITLE = 100;
+
+/** El título y la categoría del canal. */
+export async function getStreamInfo(userId: string, channelId: string) {
+    const channels = await request<{ stream_title?: string; category?: { id?: number; name?: string } }[]>(
+        userId,
+        "GET",
+        `/channels?broadcaster_user_id=${encodeURIComponent(channelId)}`
+    );
+    const channel = channels?.[0];
+    const category = channel?.category;
+
+    return {
+        title: channel?.stream_title ?? "",
+        category: category?.id ? { id: String(category.id), name: category.name ?? "" } : null
+    };
+}
+
+/** La API solo deja cambiarlos en el canal de la propia cuenta (permiso channel:write). */
+export async function updateStreamInfo(userId: string, channelId: string, changes: { title?: string; categoryId?: string }) {
+    const { accountId } = await getCredentials(userId, Platform.Kick);
+
+    if (channelId !== accountId) {
+        throw new HttpError(403, "Kick solo deja cambiar el título y la categoría del canal propio desde otras aplicaciones.");
+    }
+    if (changes.title !== undefined && changes.title.length > MAX_KICK_TITLE) {
+        throw new HttpError(400, `El título de Kick no puede superar los ${MAX_KICK_TITLE} caracteres.`);
+    }
+
+    await request(userId, "PATCH", "/channels", {
+        stream_title: changes.title,
+        category_id: changes.categoryId === undefined ? undefined : Number(changes.categoryId)
+    });
+}
+
+export async function searchCategories(userId: string, query: string) {
+    const categories = await request<{ id: number; name: string; thumbnail?: string }[]>(
+        userId,
+        "GET",
+        `/categories?q=${encodeURIComponent(query)}`
+    );
+
+    return (categories ?? []).slice(0, 10).map(({ id, name, thumbnail }) => ({
+        id: String(id),
+        name,
+        imageUrl: thumbnail || undefined
+    }));
+}

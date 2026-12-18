@@ -2,6 +2,7 @@
 
 import { HttpError } from "@/.server/http";
 import { authorizedFetch, getCredentials } from "@/.server/tokens";
+import type { AnnouncementColor } from "@/shared/ChatCommands";
 import type { ChatModes } from "@/shared/ChatModes";
 import type { LiveStream } from "@/shared/Live";
 import { Platform } from "@/shared/Platform";
@@ -403,4 +404,85 @@ export async function unpinMessage(userId: string, channelId: string, messageId:
         method: "DELETE",
         query: { ...(await moderator(userId, channelId)), message_id: messageId }
     });
+}
+
+/** Quita el baneo o el timeout de un usuario. */
+export async function unbanUser(userId: string, channelId: string, targetId: string) {
+    await request(userId, "/moderation/bans", {
+        method: "DELETE",
+        query: { ...(await moderator(userId, channelId)), user_id: targetId }
+    });
+}
+
+/** Borra todos los mensajes del chat. */
+export async function clearChat(userId: string, channelId: string) {
+    await request(userId, "/moderation/chat", { method: "DELETE", query: await moderator(userId, channelId) });
+}
+
+/** El id de un usuario por su nombre, o null si no existe. */
+export async function getUserIdByLogin(userId: string, login: string): Promise<string | null> {
+    const { data } = await request<{ id: string }>(userId, "/users", { query: { login: login.toLowerCase() } });
+
+    return data[0]?.id ?? null;
+}
+
+/** Envía un anuncio destacado al chat. */
+export async function sendAnnouncement(userId: string, channelId: string, message: string, color: AnnouncementColor) {
+    await request(userId, "/chat/announcements", {
+        method: "POST",
+        query: await moderator(userId, channelId),
+        body: { message, color }
+    });
+}
+
+/** Límite de caracteres del título en Twitch. */
+export const MAX_TWITCH_TITLE = 140;
+
+/** Donde cambian el título y la categoría el dueño del canal y sus editores. */
+export const streamManagerUrl = (login: string) => `https://dashboard.twitch.tv/u/${encodeURIComponent(login)}/stream-manager`;
+
+/** El título y la categoría del canal. Cualquiera puede verlos. */
+export async function getStreamInfo(userId: string, channelId: string) {
+    const { data } = await request<{ title: string; game_id: string; game_name: string }>(userId, "/channels", {
+        query: { broadcaster_id: channelId }
+    });
+    const channel = data[0];
+
+    return {
+        title: channel?.title ?? "",
+        category: channel?.game_id ? { id: channel.game_id, name: channel.game_name } : null
+    };
+}
+
+/** Solo el dueño del canal puede cambiarlos desde otra aplicación: Twitch no lo permite a los moderadores. */
+export async function updateStreamInfo(userId: string, channelId: string, changes: { title?: string; categoryId?: string }) {
+    const { accountId } = await getCredentials(userId, Platform.Twitch);
+
+    if (channelId !== accountId) {
+        throw new HttpError(
+            403,
+            "Twitch solo deja cambiar el título y la categoría al dueño del canal desde otras aplicaciones."
+        );
+    }
+    if (changes.title !== undefined && changes.title.length > MAX_TWITCH_TITLE) {
+        throw new HttpError(400, `El título de Twitch no puede superar los ${MAX_TWITCH_TITLE} caracteres.`);
+    }
+
+    await request(userId, "/channels", {
+        method: "PATCH",
+        query: { broadcaster_id: channelId },
+        body: { title: changes.title, game_id: changes.categoryId }
+    });
+}
+
+export async function searchCategories(userId: string, query: string) {
+    const { data } = await request<{ id: string; name: string; box_art_url?: string }>(userId, "/search/categories", {
+        query: { query, first: 10 }
+    });
+
+    return data.map(({ id, name, box_art_url }) => ({
+        id,
+        name,
+        imageUrl: box_art_url?.replace("52x72", "104x144") || undefined
+    }));
 }

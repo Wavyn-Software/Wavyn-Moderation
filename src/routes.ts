@@ -18,6 +18,9 @@ export default [
         route("moderation", "./routes/api/moderation.ts"),
         route("moderation/log", "./routes/api/moderation-log.ts"),
         route("chat/send", "./routes/api/chat-send.ts"),
+        route("chat/command", "./routes/api/chat-command.ts"),
+        route("stream-info", "./routes/api/stream-info.ts"),
+        route("stream-info/categories", "./routes/api/stream-info/categories.ts"),
         route("kick/chat", "./routes/api/kick-chat.ts"),
         route("kick/search", "./routes/api/kick-search.ts"),
 

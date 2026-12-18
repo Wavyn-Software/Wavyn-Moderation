@@ -1,12 +1,13 @@
 // src/components/MultiChat/MultiChatPanel.tsx
 
-import { Broom, Pin, Wrench, WrenchOff } from "lucide-react";
+import { Broom, Radio, Wrench, WrenchOff } from "lucide-react";
 import { useState } from "react";
 
 import ChannelList from "@/components/Accounts/ChannelList";
 import PageHeader from "@/components/Layout/PageHeader";
 import ChatView from "@/components/MultiChat/ChatView";
 import PlatformToggles, { STATE_LABELS } from "@/components/MultiChat/PlatformToggles";
+import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import HeaderToggle from "@/components/Panel/HeaderToggle";
 import PanelSection from "@/components/Panel/PanelSection";
@@ -37,7 +38,10 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
     const chat = useLiveChat(channels, enabled);
     const { statuses, clear } = chat;
 
-    const [showConfiguration, setShowConfiguration] = useState(false);
+    /** Lo que está abierto sobre el chat: la configuración o el directo, de uno en uno. */
+    const [openSection, setOpenSection] = useState<"configuration" | "stream" | null>(null);
+    const showConfiguration = openSection === "configuration";
+    const showStream = openSection === "stream";
 
     /** Con la cuenta vinculada y su conexión en vigor. */
     const isConnected = (platform: Platform) =>
@@ -47,7 +51,7 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
     const canPinTwitch = isConnected(Platform.Twitch);
 
     const pin = usePinnedMessage(canPinTwitch ? (channels.twitch?.id ?? null) : null);
-    const scroll = useChatScrollPause(chat.messages, chat.heldMessages, showConfiguration);
+    const scroll = useChatScrollPause(chat.messages, chat.heldMessages, openSection !== null);
 
     const platforms = Object.values(Platform);
     const linked = platforms.filter(platform => channels[platform]);
@@ -66,17 +70,22 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                                 onChange={setEnabled}
                             />
 
-                            {canPinTwitch && (
-                                <button
-                                    type="button"
-                                    className="panel-button"
-                                    title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
-                                    onClick={() => pin.setPinModal({})}
-                                >
-                                    <Pin size={14} />
-                                    Fijar mensaje
-                                </button>
-                            )}
+                            <HeaderToggle
+                                active={showStream}
+                                activeLabel="Directo"
+                                inactiveLabel="Directo"
+                                activeIcon={Radio}
+                                inactiveIcon={Radio}
+                                title={
+                                    showStream
+                                        ? "Ocultar la información del directo"
+                                        : "Cambiar el título y la categoría del directo"
+                                }
+                                onToggle={() => {
+                                    scroll.rememberBottom();
+                                    setOpenSection(current => (current === "stream" ? null : "stream"));
+                                }}
+                            />
 
                             <HeaderToggle
                                 active={showConfiguration}
@@ -87,13 +96,19 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                                 title={showConfiguration ? "Ocultar configuración" : "Mostrar configuración"}
                                 onToggle={() => {
                                     scroll.rememberBottom();
-                                    setShowConfiguration(current => !current);
+                                    setOpenSection(current => (current === "configuration" ? null : "configuration"));
                                 }}
                             />
                         </>
                     }
                 />
             </div>
+
+            {showStream && (
+                <div className="panel__body panel__body--collapsible">
+                    <StreamInfoSection channels={channels} />
+                </div>
+            )}
 
             {showConfiguration && (
                 <div className="panel__body panel__body--collapsible">

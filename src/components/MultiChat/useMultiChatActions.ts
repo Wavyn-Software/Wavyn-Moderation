@@ -27,7 +27,7 @@ function errorMessage(error: unknown, fallback: string) {
 export function usePinnedMessage(channelId: string | null) {
     const toast = useToast();
 
-    const [pinModal, setPinModal] = useState<{ message?: ChatMessage } | null>(null);
+    const [pinModal, setPinModal] = useState<{ message?: ChatMessage; text?: string } | null>(null);
     const [pinLoading, setPinLoading] = useState(false);
     const [pinned, setPinned] = useState<PinnedMessage | null>(null);
 
