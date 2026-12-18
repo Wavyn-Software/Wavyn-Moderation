@@ -100,3 +100,58 @@ export async function sendMessage(userId: string, liveChatId: string, messageTex
         { snippet: { liveChatId, type: "textMessageEvent", textMessageDetails: { messageText } } }
     );
 }
+
+/** Donde se cambia lo demás del directo (la categoría, la miniatura...). */
+export const STUDIO_URL = "https://studio.youtube.com";
+
+/** Límite de caracteres del título en YouTube. */
+export const MAX_YOUTUBE_TITLE = 100;
+
+interface Broadcast {
+    id: string;
+    snippet?: { title?: string; description?: string; scheduledStartTime?: string; scheduledEndTime?: string };
+}
+
+/** El directo en emisión o, si no hay, el siguiente programado. */
+async function currentBroadcast(userId: string): Promise<Broadcast | null> {
+    for (const broadcastStatus of ["active", "upcoming"]) {
+        const result = await request<{ items?: Broadcast[] }>(userId, "GET", "/liveBroadcasts", {
+            part: "snippet",
+            broadcastStatus,
+            broadcastType: "all",
+            maxResults: "1"
+        });
+        const broadcast = result?.items?.[0];
+
+        if (broadcast) return broadcast;
+    }
+
+    return null;
+}
+
+/** El título del directo en emisión (o del siguiente), y si hay alguno. */
+export async function getStreamInfo(userId: string) {
+    const broadcast = await currentBroadcast(userId);
+
+    return { title: broadcast?.snippet?.title ?? "", live: broadcast !== null };
+}
+
+export async function updateTitle(userId: string, title: string) {
+    if (title.length > MAX_YOUTUBE_TITLE) {
+        throw new HttpError(400, `El título de YouTube no puede superar los ${MAX_YOUTUBE_TITLE} caracteres.`);
+    }
+
+    const broadcast = await currentBroadcast(userId);
+    if (!broadcast) throw new HttpError(409, "No hay ningún directo de YouTube en emisión ni programado.");
+
+    // YouTube vacía los campos que no van en el cambio: el resto va como estaba.
+    const { description, scheduledStartTime, scheduledEndTime } = broadcast.snippet ?? {};
+
+    await request(
+        userId,
+        "PUT",
+        "/liveBroadcasts",
+        { part: "snippet" },
+        { id: broadcast.id, snippet: { title, description, scheduledStartTime, scheduledEndTime } }
+    );
+}

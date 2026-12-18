@@ -15,6 +15,8 @@ export interface StreamInfo {
     /** Solo el dueño del canal puede cambiarlos desde otra aplicación. */
     editable: boolean;
     maxTitle: number;
+    /** Solo YouTube: si hay un directo en emisión o programado, cuyo título se cambia. */
+    live?: boolean;
     /** Donde cambiarlos en la plataforma. */
     link: string;
 }

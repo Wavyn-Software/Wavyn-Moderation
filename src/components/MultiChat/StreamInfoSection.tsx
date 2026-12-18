@@ -2,7 +2,7 @@
 
 import { ExternalLink, Search, X } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
-import { type SimpleIcon, siKick, siTwitch } from "simple-icons";
+import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import PanelSection from "@/components/Panel/PanelSection";
@@ -12,13 +12,14 @@ import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
 import type { Channels } from "@/shared/Profile";
 import type { StreamCategory, StreamInfo } from "@/shared/StreamInfo";
 
-type EditablePlatform = Platform.Twitch | Platform.Kick;
+type EditablePlatform = Platform.Twitch | Platform.Kick | Platform.YouTube;
 
-const PLATFORMS: EditablePlatform[] = [Platform.Twitch, Platform.Kick];
+const PLATFORMS: EditablePlatform[] = [Platform.Twitch, Platform.Kick, Platform.YouTube];
 
 const ICONS: Record<EditablePlatform, SimpleIcon> = {
     [Platform.Twitch]: siTwitch,
-    [Platform.Kick]: siKick
+    [Platform.Kick]: siKick,
+    [Platform.YouTube]: siYoutube
 };
 
 const SEARCH_DELAY = 300;
@@ -33,7 +34,7 @@ function OpenPage({ platform, link }: Readonly<{ platform: EditablePlatform; lin
             className="panel-button"
             onClick={() => window.open(link, "_blank", "noopener")}
         >
-            Abrir {PLATFORM_LABELS[platform]}
+            Abrir {platform === Platform.YouTube ? "YouTube Studio" : PLATFORM_LABELS[platform]}
             <ExternalLink size={13} />
         </button>
     );
@@ -347,7 +348,7 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
     }
 
     if (platforms.length === 0) {
-        return <p className="stream-info__notice">Elige un canal de Twitch o de Kick para cambiar su título y su categoría.</p>;
+        return <p className="stream-info__notice">Vincula Twitch, Kick o YouTube para cambiar el título del directo.</p>;
     }
 
     if (platforms.some(platform => !loaded[platform])) {
@@ -427,42 +428,56 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
                                         <span className="panel-switch__label">Cambiar el título aquí</span>
                                     </label>
 
-                                    <TagsEditor
-                                        platform={platform}
-                                        current={info.tags}
-                                        pending={tags[platform]}
-                                        disabled={saving}
-                                        onChange={value =>
-                                            setTags(current => {
-                                                const next = { ...current };
-                                                if (value) next[platform] = value;
-                                                else delete next[platform];
-                                                return next;
-                                            })
-                                        }
-                                    />
+                                    {platform === Platform.YouTube ? (
+                                        <div className="stream-info__category">
+                                            <span className="stream-info__label">La categoría se cambia en YouTube Studio.</span>
+                                            <OpenPage
+                                                platform={platform}
+                                                link={info.link}
+                                            />
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <TagsEditor
+                                                platform={platform}
+                                                current={info.tags}
+                                                pending={tags[platform]}
+                                                disabled={saving}
+                                                onChange={value =>
+                                                    setTags(current => {
+                                                        const next = { ...current };
+                                                        if (value) next[platform] = value;
+                                                        else delete next[platform];
+                                                        return next;
+                                                    })
+                                                }
+                                            />
 
-                                    <CategoryPicker
-                                        platform={platform}
-                                        current={info.category}
-                                        selected={categories[platform] ?? null}
-                                        disabled={saving}
-                                        onSelect={category =>
-                                            setCategories(current => {
-                                                const next = { ...current };
-                                                if (category) next[platform] = category;
-                                                else delete next[platform];
-                                                return next;
-                                            })
-                                        }
-                                    />
+                                            <CategoryPicker
+                                                platform={platform}
+                                                current={info.category}
+                                                selected={categories[platform] ?? null}
+                                                disabled={saving}
+                                                onSelect={category =>
+                                                    setCategories(current => {
+                                                        const next = { ...current };
+                                                        if (category) next[platform] = category;
+                                                        else delete next[platform];
+                                                        return next;
+                                                    })
+                                                }
+                                            />
+                                        </>
+                                    )}
                                 </>
                             ) : (
                                 <>
                                     <p className="stream-info__notice">
-                                        {platform === Platform.Twitch
-                                            ? "Twitch solo deja cambiar el título y la categoría al dueño del canal desde otras aplicaciones. Sus editores pueden hacerlo en su gestor del directo."
-                                            : "Kick solo deja cambiar el título y la categoría del canal propio desde otras aplicaciones. Sus moderadores pueden hacerlo desde el canal."}
+                                        {platform === Platform.YouTube
+                                            ? "No hay ningún directo de YouTube en emisión ni programado."
+                                            : platform === Platform.Twitch
+                                              ? "Twitch solo deja cambiar el título y la categoría al dueño del canal desde otras aplicaciones. Sus editores pueden hacerlo en su gestor del directo."
+                                              : "Kick solo deja cambiar el título y la categoría del canal propio desde otras aplicaciones. Sus moderadores pueden hacerlo desde el canal."}
                                     </p>
                                     <OpenPage
                                         platform={platform}

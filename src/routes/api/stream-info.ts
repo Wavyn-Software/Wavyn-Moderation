@@ -4,6 +4,7 @@ import { actions, HttpError, numericId, route, text } from "@/.server/http";
 import * as Kick from "@/.server/kick";
 import { getCredentials } from "@/.server/tokens";
 import * as Twitch from "@/.server/twitch";
+import * as YouTube from "@/.server/youtube";
 import { Platform } from "@/shared/Platform";
 import type { StreamInfo } from "@/shared/StreamInfo";
 
@@ -41,6 +42,21 @@ function editablePlatform(value: unknown): EditablePlatform {
 
 /** El título y la categoría del canal, si la cuenta puede cambiarlos y si no, dónde hacerlo. */
 export const loader = route(async ({ user, query }): Promise<StreamInfo> => {
+    // YouTube: siempre el canal de la propia cuenta; solo el título del directo.
+    if (query.get("platform") === Platform.YouTube) {
+        const { title, live } = await YouTube.getStreamInfo(user.id);
+
+        return {
+            title,
+            category: null,
+            tags: null,
+            editable: live,
+            live,
+            maxTitle: YouTube.MAX_YOUTUBE_TITLE,
+            link: YouTube.STUDIO_URL
+        };
+    }
+
     const platform = editablePlatform(query.get("platform"));
     const channelId = numericId(query.get("channelId"), CHANNEL_REQUIRED);
     const login = text(query.get("login"), CHANNEL_REQUIRED, 50);
@@ -58,6 +74,10 @@ export const loader = route(async ({ user, query }): Promise<StreamInfo> => {
 /** Cambia el título o la categoría en el canal propio. */
 export const action = actions({
     PUT: async ({ user, body }) => {
+        if (body.platform === Platform.YouTube) {
+            return YouTube.updateTitle(user.id, text(body.title, "El título no puede estar vacío.", 140));
+        }
+
         const platform = editablePlatform(body.platform);
         const channelId = numericId(body.channelId, CHANNEL_REQUIRED);
         const title = body.title === undefined ? undefined : text(body.title, "El título no puede estar vacío.", 140);
