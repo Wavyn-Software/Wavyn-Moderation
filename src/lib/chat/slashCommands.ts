@@ -55,6 +55,23 @@ const COMMAND_PARAMS: Record<string, readonly CommandParam[]> = {
     unban: [user()]
 };
 
+/**
+ * Los que Twitch (y en Kick, el título y la categoría) solo dejan hacer desde otra aplicación al dueño del canal: en uno
+ * que se modera, abren su página.
+ */
+export const OWNER_ONLY: ReadonlySet<string> = new Set([
+    "title",
+    "category",
+    "marker",
+    "commercial",
+    "raid",
+    "unraid",
+    "vip",
+    "unvip",
+    "mod",
+    "unmod"
+]);
+
 /** El comando con ese nombre o alias (sin la barra). */
 export function findCommand(name: string): ChatCommand | undefined {
     const typed = name.toLowerCase();

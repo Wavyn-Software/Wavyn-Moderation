@@ -18,7 +18,7 @@ import {
     rememberSent,
     sentBefore
 } from "@/lib/chat/chatSuggestions";
-import { buildCommand, commandParams, findCommand, missingParam, typedCommand } from "@/lib/chat/slashCommands";
+import { OWNER_ONLY, buildCommand, commandParams, findCommand, missingParam, typedCommand } from "@/lib/chat/slashCommands";
 
 import { runChatCommand } from "@/services/ChatCommandService";
 import { SEND_MAX_LENGTH, SEND_PLATFORMS, sendChatMessage, type SendPlatform } from "@/services/ChatSendService";
@@ -154,14 +154,21 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
         };
     }, [categoryQuery, categoryTargets]);
 
-    const suggestions: ChatSuggestion[] =
+    // Lo que solo puede hacer el dueño del canal se marca si no es el de ningún chat seleccionado
+    const ownTarget = targets.some(platform => channels[platform]?.own);
+    const suggestions: ChatSuggestion[] = (
         suggestionsClosed || announcing
             ? []
             : param
               ? paramSuggestions(param, paramValue, chatters, categories)
               : slash
                 ? []
-                : getSuggestions(text, chatters);
+                : getSuggestions(text, chatters)
+    ).map(suggestion =>
+        !ownTarget && suggestion.key.startsWith("/") && OWNER_ONLY.has(suggestion.key.slice(1))
+            ? { ...suggestion, locked: true, description: "Solo el dueño del canal: se abre su página" }
+            : suggestion
+    );
 
     const slashReady = slash !== null && missingParam(params, slash.values) === -1;
     const canSend = !sending && targets.length > 0 && (slash ? slashReady : text.trim().length > 0);
@@ -488,7 +495,7 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
                         >
                             <button
                                 type="button"
-                                className={`multi-chat-panel__command${index === highlighted ? " multi-chat-panel__command--active" : ""}`}
+                                className={`multi-chat-panel__command${index === highlighted ? " multi-chat-panel__command--active" : ""}${suggestion.locked ? " multi-chat-panel__command--locked" : ""}`}
                                 onMouseDown={event => event.preventDefault()}
                                 onMouseEnter={() => setHighlighted(index)}
                                 onClick={() => complete(suggestion)}

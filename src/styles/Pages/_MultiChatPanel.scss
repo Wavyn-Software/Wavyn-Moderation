@@ -919,6 +919,11 @@ button.multi-chat-panel__author-name {
     background: rgba(#fff, 0.06);
   }
 
+  // Solo el dueño del canal (y no es el de ningún chat seleccionado)
+  &--locked {
+    opacity: 0.55;
+  }
+
   &-name {
     display: inline-flex;
     align-items: center;
