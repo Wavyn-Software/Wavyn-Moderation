@@ -120,8 +120,17 @@ export const OAUTH: Record<Provider, ProviderConfig> = {
         clientSecret: KICK_CLIENT_SECRET,
         authorizationUrl: "https://id.kick.com/oauth/authorize",
         tokenUrl: "https://id.kick.com/oauth/token",
-        // channel:write: el título y la categoría del canal propio.
-        scopes: ["user:read", "channel:read", "channel:write", "moderation:ban", "moderation:chat_message:manage", "chat:write"],
+        // channel:write: el título y la categoría del canal propio; channel:rewards: sus recompensas de puntos.
+        scopes: [
+            "user:read",
+            "channel:read",
+            "channel:write",
+            "channel:rewards:read",
+            "channel:rewards:write",
+            "moderation:ban",
+            "moderation:chat_message:manage",
+            "chat:write"
+        ],
         async getIdentity(get) {
             const [users, channels] = await Promise.all([
                 get<{ data: { user_id: number; name: string; profile_picture?: string }[] }>(

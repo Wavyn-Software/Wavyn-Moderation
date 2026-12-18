@@ -6,6 +6,7 @@ import { useState } from "react";
 import ChannelList from "@/components/Accounts/ChannelList";
 import PageHeader from "@/components/Layout/PageHeader";
 import ChatView from "@/components/MultiChat/ChatView";
+import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
 import PlatformToggles, { STATE_LABELS } from "@/components/MultiChat/PlatformToggles";
 import PollsSection from "@/components/MultiChat/PollsSection";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
@@ -124,6 +125,17 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                             }
                             kickLink={
                                 channels.kick ? `https://kick.com/popout/${encodeURIComponent(channels.kick.login)}/chat` : null
+                            }
+                            openLink={url => window.open(url, "_blank", "noopener")}
+                        />
+                    )}
+
+                    {channels.kick?.own && (
+                        <KickRewardsSection
+                            twitchLink={
+                                channels.twitch?.own
+                                    ? `https://dashboard.twitch.tv/u/${encodeURIComponent(channels.twitch.login)}/viewer-rewards/channel-points/rewards`
+                                    : null
                             }
                             openLink={url => window.open(url, "_blank", "noopener")}
                         />

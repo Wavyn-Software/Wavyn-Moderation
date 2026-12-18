@@ -3,6 +3,7 @@
 import { activateKickChat } from "@/.server/backend";
 import { HttpError } from "@/.server/http";
 import { authorizedFetch, getCredentials } from "@/.server/tokens";
+import type { KickRewards } from "@/shared/KickReward";
 import type { LiveStream } from "@/shared/Live";
 import type { ViewerInfo } from "@/shared/Viewer";
 import { Platform } from "@/shared/Platform";
@@ -340,3 +341,112 @@ export async function searchCategories(userId: string, query: string) {
         imageUrl: thumbnail || undefined
     }));
 }
+
+/** Donde se gestionan las recompensas en Kick. */
+export const DASHBOARD_URL = "https://dashboard.kick.com";
+
+/** Las recompensas de puntos del canal de la cuenta. */
+export async function getRewards(userId: string): Promise<KickRewards> {
+    const rewards = await request<
+        {
+            id: string;
+            title?: string;
+            description?: string;
+            cost?: number;
+            background_color?: string;
+            is_enabled?: boolean;
+            is_paused?: boolean;
+            is_user_input_required?: boolean;
+            should_redemptions_skip_request_queue?: boolean;
+        }[]
+    >(userId, "GET", "/channels/rewards");
+
+    return {
+        link: DASHBOARD_URL,
+        rewards: (rewards ?? []).map(reward => ({
+            id: reward.id,
+            title: reward.title ?? "",
+            description: reward.description ?? "",
+            cost: reward.cost ?? 0,
+            color: reward.background_color ?? "",
+            enabled: reward.is_enabled ?? false,
+            paused: reward.is_paused ?? false,
+            userInput: reward.is_user_input_required ?? false,
+            skipQueue: reward.should_redemptions_skip_request_queue ?? false
+        }))
+    };
+}
+
+/** Los campos de Kick a partir de los de Wavyn, comprobados. Al crear, el nombre y el coste son obligatorios. */
+export function rewardFields(body: Record<string, unknown>, create: boolean): Record<string, unknown> {
+    const fields: Record<string, unknown> = {};
+
+    if (typeof body.title === "string") {
+        const title = body.title.trim();
+        if (!title || title.length > 50) throw new HttpError(400, "El nombre debe tener entre 1 y 50 caracteres.");
+        fields.title = title;
+    } else if (create) {
+        throw new HttpError(400, "Escribe el nombre de la recompensa.");
+    }
+
+    if (body.cost !== undefined) {
+        if (typeof body.cost !== "number" || !Number.isInteger(body.cost) || body.cost < 1) {
+            throw new HttpError(400, "El coste debe ser de al menos 1 punto.");
+        }
+        fields.cost = body.cost;
+    } else if (create) {
+        throw new HttpError(400, "Indica cuántos puntos cuesta.");
+    }
+
+    if (typeof body.description === "string") {
+        if (body.description.length > 200) throw new HttpError(400, "La descripción no puede pasar de 200 caracteres.");
+        fields.description = body.description.trim();
+    }
+
+    if (body.color !== undefined) {
+        if (typeof body.color !== "string" || !/^#[\da-f]{6}$/i.test(body.color)) {
+            throw new HttpError(400, "El color debe ser como #00e701.");
+        }
+        fields.background_color = body.color;
+    }
+
+    const flags: [string, string][] = [
+        ["enabled", "is_enabled"],
+        ["userInput", "is_user_input_required"],
+        ["skipQueue", "should_redemptions_skip_request_queue"],
+        ...(create ? [] : ([["paused", "is_paused"]] as [string, string][]))
+    ];
+    for (const [key, kick] of flags) {
+        if (typeof body[key] === "boolean") fields[kick] = body[key];
+    }
+
+    if (Object.keys(fields).length === 0) throw new HttpError(400, "No hay nada que cambiar.");
+
+    return fields;
+}
+
+export async function createReward(userId: string, fields: Record<string, unknown>) {
+    await request(userId, "POST", "/channels/rewards", fields);
+}
+
+/** Kick solo deja cambiar o borrar las recompensas creadas por la misma aplicación. */
+async function changeReward(userId: string, method: "PATCH" | "DELETE", id: string, fields?: Record<string, unknown>) {
+    if (!/^[\dA-Za-z]+$/.test(id)) throw new HttpError(400, "La recompensa no es válida.");
+
+    try {
+        await request(userId, method, `/channels/rewards/${id}`, fields);
+    } catch (error) {
+        if (error instanceof HttpError && error.status === 403) {
+            throw new HttpError(
+                403,
+                "Kick solo deja editar o borrar las recompensas creadas desde Wavyn: esta se cambia en su panel."
+            );
+        }
+        throw error;
+    }
+}
+
+export const updateReward = (userId: string, id: string, fields: Record<string, unknown>) =>
+    changeReward(userId, "PATCH", id, fields);
+
+export const deleteReward = (userId: string, id: string) => changeReward(userId, "DELETE", id);

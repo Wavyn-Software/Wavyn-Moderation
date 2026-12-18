@@ -23,6 +23,7 @@ export default [
         route("stream-info/categories", "./routes/api/stream-info/categories.ts"),
         route("kick/chat", "./routes/api/kick-chat.ts"),
         route("kick/search", "./routes/api/kick-search.ts"),
+        route("kick/rewards", "./routes/api/kick/rewards.ts"),
 
         ...prefix("auth", [
             route(":provider/start", "./routes/api/auth/start.ts"),
