@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.4",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.4\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): comandos en el campo del chat (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /announcement, /pin, /timeout, /ban, /unban) con sugerencias al escribir /; botón de anuncio con su color y el de fijar mensaje a su lado (fuera de la cabecera); y botón del directo para cambiar el título y la categoría del canal propio en Twitch y Kick (en los que se moderan, se abre su página)\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.3",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.3\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): historial de moderación, AutoMod, modos del chat, ficha de usuario e historial de recompensas reclamadas; desplegables con el diseño de Wavyn\n",
