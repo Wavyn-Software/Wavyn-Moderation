@@ -1507,60 +1507,192 @@ button.multi-chat-panel__author-name {
     justify-content: flex-end;
   }
 
-  // Una columna por plataforma y la de todas (el título común y guardar); estrecho, una debajo de otra
-  &__wrap {
-    container-type: inline-size;
-  }
-
-  &__layout {
-    display: grid;
-    grid-template-columns: repeat(var(--platform-count, 2), minmax(0, 1fr)) minmax(0, 1fr);
-    align-items: stretch;
+  // Como los comandos: un campo para el título y otro para la categoría, con las plataformas a la izquierda
+  & {
+    display: flex;
+    flex-direction: column;
     gap: 12px;
+  }
 
-    > .stream-info__platform {
-      height: 100%;
-      box-sizing: border-box;
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  &__row-label {
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &__field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 4px 8px 4px 4px;
+    border: 1px solid $border-soft;
+    border-radius: 8px;
+    background: rgba(#fff, 0.03);
+
+    &:focus-within {
+      border-color: color-mix(in srgb, $primary 60%, transparent);
+    }
+
+    > input {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: 6px 2px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 13px;
     }
   }
 
-  @container (max-width: 760px) {
-    &__layout {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    &__all {
-      grid-column: 1 / -1;
-    }
+  &__toggles {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+    padding-right: 8px;
+    border-right: 1px solid $border-soft;
   }
 
-  @container (max-width: 480px) {
-    &__layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  &__all {
-    --platform-color: #{$primary};
-
-    border-color: color-mix(in srgb, $primary 40%, transparent);
-    background: color-mix(in srgb, $primary 5%, transparent);
-
-    .stream-info__title {
-      width: 100%;
-    }
-  }
-
-  &__hint {
-    margin: 0;
+  &__toggle {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
     color: $text-muted;
-    font-size: 12px;
-    line-height: 1.4;
+    cursor: pointer;
+    opacity: 0.55;
+
+    &--active {
+      border-color: color-mix(in srgb, var(--platform-color) 55%, transparent);
+      background: color-mix(in srgb, var(--platform-color) 14%, transparent);
+      opacity: 1;
+    }
+
+    &:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
   }
 
-  &__save {
-    margin-top: auto;
-    align-self: flex-end;
+  // La portada de una categoría, con el borde del color de su plataforma
+  &__cover {
+    display: inline-flex;
+    width: 22px;
+    height: 29px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid var(--platform-color);
+    border-radius: 4px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__suggestions {
+    @include thin-scrollbar;
+
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    z-index: 5;
+    max-height: 280px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid $border-soft;
+    border-radius: 8px;
+    background: $surface;
+    box-shadow: 0 8px 24px rgba(#000, 0.35);
+
+    button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+  }
+
+  &__suggestion--active {
+    background: rgba(#fff, 0.06) !important;
+  }
+
+  // Lo que tiene ahora cada plataforma
+  &__now {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 6px;
+      color: $text-secondary;
+      font-size: 12px;
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      small {
+        flex-shrink: 0;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: rgba(#fff, 0.06);
+        color: $text-muted;
+      }
+    }
+  }
+
+  &__blocked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    .stream-info__notice {
+      margin: 0;
+      flex: 1 1 200px;
+    }
   }
 }
 

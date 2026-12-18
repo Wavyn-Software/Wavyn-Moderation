@@ -1,7 +1,7 @@
 // src/components/MultiChat/StreamInfoSection.tsx
 
-import { ExternalLink, Search, X } from "lucide-react";
-import { type CSSProperties, useCallback, useEffect, useState } from "react";
+import { ExternalLink, X } from "lucide-react";
+import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
@@ -15,6 +15,9 @@ type EditablePlatform = Platform.Twitch | Platform.Kick | Platform.YouTube;
 
 const PLATFORMS: EditablePlatform[] = [Platform.Twitch, Platform.Kick, Platform.YouTube];
 
+/** Las que tienen categorías en su API (YouTube, solo el título). */
+const WITH_CATEGORIES: EditablePlatform[] = [Platform.Twitch, Platform.Kick];
+
 const ICONS: Record<EditablePlatform, SimpleIcon> = {
     [Platform.Twitch]: siTwitch,
     [Platform.Kick]: siKick,
@@ -22,217 +25,97 @@ const ICONS: Record<EditablePlatform, SimpleIcon> = {
 };
 
 const SEARCH_DELAY = 300;
+const MAX_RESULTS = 8;
 
 /** Lo que se sabe de cada plataforma: su información o por qué no se ha podido leer. */
 type Loaded = { info: StreamInfo } | { error: string };
 
-function OpenPage({ platform, link }: Readonly<{ platform: EditablePlatform; link: string }>) {
+/** Una categoría encontrada, con su versión de cada plataforma (mismo nombre). */
+interface FoundCategory {
+    name: string;
+    byPlatform: Partial<Record<EditablePlatform, StreamCategory>>;
+}
+
+const color = (platform: EditablePlatform) => `#${ICONS[platform].hex}`;
+
+/** Por qué no se puede cambiar desde aquí en esa plataforma, o null si se puede. */
+function blockedReason(platform: EditablePlatform, value: Loaded | undefined): string | null {
+    if (!value) return "Cargando...";
+    if ("error" in value) return value.error;
+    if (value.info.editable) return null;
+    if (platform === Platform.YouTube) return "No hay ningún directo de YouTube en emisión ni programado.";
+
+    return platform === Platform.Twitch
+        ? "Twitch solo deja cambiarlo al dueño del canal desde otras aplicaciones: sus editores, en su gestor del directo."
+        : "Kick solo deja cambiarlo en el canal propio desde otras aplicaciones: sus moderadores, desde el canal.";
+}
+
+/** La portada de una categoría, con el borde del color de su plataforma. */
+function Cover({ platform, category }: Readonly<{ platform: EditablePlatform; category?: StreamCategory }>) {
+    if (!category?.imageUrl) return null;
+
     return (
-        <button
-            type="button"
-            className="panel-button"
-            onClick={() => window.open(link, "_blank", "noopener")}
+        <span
+            className="stream-info__cover"
+            style={{ "--platform-color": color(platform) } as CSSProperties}
+            title={PLATFORM_LABELS[platform]}
         >
-            Abrir {platform === Platform.YouTube ? "YouTube Studio" : PLATFORM_LABELS[platform]}
-            <ExternalLink size={13} />
-        </button>
+            <img
+                src={category.imageUrl}
+                alt=""
+            />
+        </span>
     );
 }
 
-const MAX_TAGS = 10;
-
-/**
- * Las etiquetas de Twitch o Kick: las nuevas quedan pendientes hasta guardar. En Twitch solo letras y números.
- */
-export function TagsEditor({
-    platform,
-    current,
-    pending,
+/** Los interruptores de las plataformas a la izquierda del campo: en cuáles se cambia. */
+function PlatformToggles({
+    platforms,
+    active,
+    blocked,
     disabled,
-    onChange
+    onToggle
 }: Readonly<{
-    platform: EditablePlatform;
-    current: string[] | null | undefined;
-    pending: string[] | undefined;
+    platforms: EditablePlatform[];
+    active: EditablePlatform[];
+    blocked: (platform: EditablePlatform) => string | null;
     disabled: boolean;
-    onChange: (tags: string[] | undefined) => void;
+    onToggle: (platform: EditablePlatform) => void;
 }>) {
-    const [input, setInput] = useState("");
-    const tags = pending ?? current ?? [];
-    const twitch = platform === Platform.Twitch;
-
-    function add() {
-        const tag = input.trim().replace(/^#/, "");
-        const clean = twitch ? tag.replace(/[^\p{L}\p{N}]/gu, "") : tag;
-
-        if (!clean || tags.some(item => item.toLowerCase() === clean.toLowerCase()) || tags.length >= MAX_TAGS) return;
-
-        onChange([...tags, clean.slice(0, 25)]);
-        setInput("");
-    }
-
     return (
-        <div className="stream-info__category">
-            <span className="stream-info__label">
-                Etiquetas {pending ? "(sin guardar)" : current === null ? "(Kick no dice las que tiene)" : ""}
-                {pending && (
+        <div className="stream-info__toggles">
+            {platforms.map(platform => {
+                const reason = blocked(platform);
+                const on = active.includes(platform) && reason === null;
+
+                return (
                     <button
+                        key={platform}
                         type="button"
-                        className="stream-info__undo"
-                        title="Dejar las etiquetas que tiene"
-                        onClick={() => onChange(undefined)}
+                        className={`stream-info__toggle${on ? " stream-info__toggle--active" : ""}`}
+                        style={{ "--platform-color": color(platform) } as CSSProperties}
+                        aria-pressed={on}
+                        aria-label={PLATFORM_LABELS[platform]}
+                        title={reason ?? `${on ? "No cambiarlo" : "Cambiarlo"} en ${PLATFORM_LABELS[platform]}`}
+                        disabled={disabled || reason !== null}
+                        onClick={() => onToggle(platform)}
                     >
-                        <X size={12} />
+                        <SimpleIconComponent
+                            icon={ICONS[platform]}
+                            color={on ? color(platform) : "currentColor"}
+                            size={14}
+                        />
                     </button>
-                )}
-            </span>
-
-            {tags.length > 0 && (
-                <ul className="stream-info__tags">
-                    {tags.map(tag => (
-                        <li key={tag}>
-                            {tag}
-                            <button
-                                type="button"
-                                title="Quitar la etiqueta"
-                                aria-label={`Quitar ${tag}`}
-                                disabled={disabled}
-                                onClick={() => onChange(tags.filter(item => item !== tag))}
-                            >
-                                <X size={11} />
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-
-            {tags.length < MAX_TAGS && (
-                <input
-                    className="panel-input panel-text"
-                    type="text"
-                    value={input}
-                    maxLength={25}
-                    disabled={disabled}
-                    placeholder={twitch ? "Añadir etiqueta (letras y números) y Enter" : "Añadir etiqueta y Enter"}
-                    aria-label={`Añadir una etiqueta de ${PLATFORM_LABELS[platform]}`}
-                    onChange={event => setInput(event.target.value)}
-                    onKeyDown={event => {
-                        if (event.key === "Enter" || event.key === ",") {
-                            event.preventDefault();
-                            add();
-                        }
-                    }}
-                    onBlur={add}
-                />
-            )}
-        </div>
-    );
-}
-
-/** El buscador de las categorías de Twitch o Kick: la elegida queda pendiente hasta guardar. */
-function CategoryPicker({
-    platform,
-    current,
-    selected,
-    disabled,
-    onSelect
-}: Readonly<{
-    platform: EditablePlatform;
-    current: StreamCategory | null;
-    selected: StreamCategory | null;
-    disabled: boolean;
-    onSelect: (category: StreamCategory | null) => void;
-}>) {
-    const [query, setQuery] = useState("");
-    const [results, setResults] = useState<StreamCategory[]>([]);
-
-    useEffect(() => {
-        const text = query.trim();
-        if (!text) {
-            setResults([]);
-            return;
-        }
-
-        let active = true;
-        const timeout = window.setTimeout(() => {
-            apiRequest<{ categories: StreamCategory[] }>(
-                `/api/stream-info/categories?platform=${platform}&q=${encodeURIComponent(text)}`
-            ).then(
-                ({ categories }) => {
-                    if (active) setResults(categories);
-                },
-                () => {
-                    if (active) setResults([]);
-                }
-            );
-        }, SEARCH_DELAY);
-
-        return () => {
-            active = false;
-            window.clearTimeout(timeout);
-        };
-    }, [platform, query]);
-
-    return (
-        <div className="stream-info__category">
-            <span className="stream-info__label">
-                Categoría: <strong>{selected?.name ?? current?.name ?? "Sin categoría"}</strong>
-                {selected && (
-                    <button
-                        type="button"
-                        className="stream-info__undo"
-                        title="Dejar la categoría que tiene"
-                        onClick={() => onSelect(null)}
-                    >
-                        <X size={12} />
-                    </button>
-                )}
-            </span>
-
-            <div className="stream-info__search">
-                <Search size={14} />
-
-                <input
-                    className="panel-input panel-text"
-                    type="search"
-                    value={query}
-                    disabled={disabled}
-                    placeholder={`Buscar una categoría de ${PLATFORM_LABELS[platform]}...`}
-                    aria-label={`Buscar una categoría de ${PLATFORM_LABELS[platform]}`}
-                    onChange={event => setQuery(event.target.value)}
-                />
-            </div>
-
-            {results.length > 0 && (
-                <ul className="stream-info__results">
-                    {results.map(category => (
-                        <li key={category.id}>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onSelect(category);
-                                    setQuery("");
-                                }}
-                            >
-                                {category.imageUrl && (
-                                    <img
-                                        src={category.imageUrl}
-                                        alt=""
-                                    />
-                                )}
-                                {category.name}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
+                );
+            })}
         </div>
     );
 }
 
 /**
- * El título y la categoría del directo de los canales del chat: el título se cambia a la vez en los marcados. Twitch y
- * Kick solo dejan cambiarlos desde otra aplicación en el canal propio; en los que se moderan, se abre su página.
+ * El título y la categoría del directo de los canales del chat, como los comandos: un campo para el título y otro para
+ * la categoría (con autocompletado), y a su izquierda las plataformas en las que se cambian. Twitch y Kick solo dejan
+ * cambiarlos desde otra aplicación en el canal propio; en los que se moderan, se abre su página.
  */
 export default function StreamInfoSection({ channels }: Readonly<{ channels: Channels }>) {
     const toast = useToast();
@@ -241,11 +124,17 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
     const channelKey = platforms.map(platform => `${platform}:${channels[platform]?.id}`).join(",");
 
     const [loaded, setLoaded] = useState<Partial<Record<EditablePlatform, Loaded>>>({});
-    const [title, setTitle] = useState("");
-    const [targets, setTargets] = useState<EditablePlatform[]>([]);
-    const [categories, setCategories] = useState<Partial<Record<EditablePlatform, StreamCategory>>>({});
-    const [tags, setTags] = useState<Partial<Record<EditablePlatform, string[]>>>({});
     const [saving, setSaving] = useState(false);
+
+    const [title, setTitle] = useState("");
+    const [titleTargets, setTitleTargets] = useState<EditablePlatform[]>([]);
+
+    const [categoryTargets, setCategoryTargets] = useState<EditablePlatform[]>([]);
+    const [query, setQuery] = useState("");
+    const [found, setFound] = useState<FoundCategory[]>([]);
+    const [chosen, setChosen] = useState<FoundCategory | null>(null);
+    const [highlighted, setHighlighted] = useState(0);
+    const [listOpen, setListOpen] = useState(false);
 
     const load = useCallback(async () => {
         const entries = await Promise.all(
@@ -257,13 +146,13 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
                     const channel = channels[platform];
 
                     try {
-                        const query = new URLSearchParams({
+                        const params = new URLSearchParams({
                             platform,
                             channelId: channel?.id ?? "",
                             login: channel?.login ?? ""
                         });
 
-                        return [platform, { info: await apiRequest<StreamInfo>(`/api/stream-info?${query}`) }];
+                        return [platform, { info: await apiRequest<StreamInfo>(`/api/stream-info?${params}`) }];
                     } catch (error) {
                         return [
                             platform,
@@ -276,7 +165,8 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
         const editable = entries.flatMap(([platform, value]) => ("info" in value && value.info.editable ? [platform] : []));
 
         setLoaded(result);
-        setTargets(editable);
+        setTitleTargets(editable);
+        setCategoryTargets(editable.filter(platform => WITH_CATEGORIES.includes(platform)));
         setTitle(
             editable
                 .map(platform => {
@@ -296,19 +186,93 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
         const value = loaded[platform];
         return value && "info" in value ? value.info : null;
     };
+    const blocked = (platform: EditablePlatform) => blockedReason(platform, loaded[platform]);
 
-    const limit = Math.min(...targets.map(platform => infoOf(platform)?.maxTitle ?? Infinity));
+    const categoryPlatforms = platforms.filter(platform => WITH_CATEGORIES.includes(platform));
+    const activeTitle = titleTargets.filter(platform => blocked(platform) === null);
+    const activeCategory = categoryTargets.filter(platform => blocked(platform) === null);
+    const searchKey = activeCategory.join(",");
+
+    // Las categorías de las plataformas marcadas, juntas las del mismo nombre
+    useEffect(() => {
+        const text = query.trim();
+        if (!text || chosen) {
+            setFound([]);
+            return;
+        }
+
+        let active = true;
+        const timeout = window.setTimeout(() => {
+            const searched = searchKey.split(",").filter(Boolean) as EditablePlatform[];
+
+            void Promise.all(
+                searched.map(platform =>
+                    apiRequest<{ categories: StreamCategory[] }>(
+                        `/api/stream-info/categories?platform=${platform}&q=${encodeURIComponent(text)}`
+                    ).then(
+                        ({ categories }) => [platform, categories] as const,
+                        () => [platform, [] as StreamCategory[]] as const
+                    )
+                )
+            ).then(results => {
+                if (!active) return;
+
+                const byName = new Map<string, FoundCategory>();
+                for (const [platform, categories] of results) {
+                    for (const category of categories) {
+                        const key = category.name.toLowerCase();
+                        const entry = byName.get(key) ?? { name: category.name, byPlatform: {} };
+                        entry.byPlatform[platform] = category;
+                        byName.set(key, entry);
+                    }
+                }
+
+                setFound([...byName.values()].slice(0, MAX_RESULTS));
+                setHighlighted(0);
+            });
+        }, SEARCH_DELAY);
+
+        return () => {
+            active = false;
+            window.clearTimeout(timeout);
+        };
+    }, [query, chosen, searchKey]);
+
+    const limit = Math.min(...activeTitle.map(platform => infoOf(platform)?.maxTitle ?? Infinity));
     const tooLong = Number.isFinite(limit) && title.trim().length > limit;
-    const changesTitle = title.trim() !== "" && targets.length > 0;
-    const changesCategory = Object.keys(categories).length > 0 || Object.keys(tags).length > 0;
+    const titleChanges = activeTitle.filter(platform => title.trim() !== "" && title.trim() !== infoOf(platform)?.title);
+    const categoryChanges = chosen ? activeCategory.filter(platform => chosen.byPlatform[platform]) : [];
+    const missing = chosen ? activeCategory.filter(platform => !chosen.byPlatform[platform]) : [];
+
+    function toggle(setter: typeof setTitleTargets, platform: EditablePlatform) {
+        setter(current => (current.includes(platform) ? current.filter(item => item !== platform) : [...current, platform]));
+    }
+
+    function choose(category: FoundCategory) {
+        setChosen(category);
+        setQuery(category.name);
+        setListOpen(false);
+    }
+
+    function handleCategoryKeys(event: KeyboardEvent<HTMLInputElement>) {
+        if (!listOpen || found.length === 0) return;
+
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const step = event.key === "ArrowDown" ? 1 : -1;
+            setHighlighted(index => (index + step + found.length) % found.length);
+        } else if (event.key === "Enter" || event.key === "Tab") {
+            event.preventDefault();
+            choose(found[Math.min(highlighted, found.length - 1)]);
+        } else if (event.key === "Escape") {
+            setListOpen(false);
+        }
+    }
 
     async function save() {
         setSaving(true);
 
-        const changed = PLATFORMS.filter(
-            platform =>
-                (changesTitle && targets.includes(platform)) || categories[platform] !== undefined || tags[platform] !== undefined
-        );
+        const changed = PLATFORMS.filter(platform => titleChanges.includes(platform) || categoryChanges.includes(platform));
 
         const results = await Promise.all(
             changed.map(async platform => {
@@ -318,9 +282,8 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
                         body: {
                             platform,
                             channelId: channels[platform]?.id,
-                            title: changesTitle && targets.includes(platform) ? title.trim() : undefined,
-                            categoryId: categories[platform]?.id,
-                            tags: tags[platform]
+                            title: titleChanges.includes(platform) ? title.trim() : undefined,
+                            categoryId: categoryChanges.includes(platform) ? chosen?.byPlatform[platform]?.id : undefined
                         },
                         fallbackError: "No se pudo actualizar el directo."
                     });
@@ -340,8 +303,8 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
             if (error !== null) toast.error({ title: `No se pudo cambiar en ${PLATFORM_LABELS[platform]}`, message: error });
         }
 
-        setCategories({});
-        setTags({});
+        setChosen(null);
+        setQuery("");
         setSaving(false);
         await load();
     }
@@ -354,169 +317,187 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
         return <p className="stream-info__notice">Cargando la información del directo...</p>;
     }
 
-    // Una columna por plataforma y otra, la de todas, con el título común y el botón de guardar
-    const all = (
-        <section className="stream-info__platform stream-info__all">
-            <h3>
-                {platforms.map(platform => (
-                    <SimpleIconComponent
-                        key={platform}
-                        icon={ICONS[platform]}
-                        color={`#${ICONS[platform].hex}`}
-                        size={14}
-                    />
-                ))}
-                Todas
-            </h3>
-
-            <p className="stream-info__hint">
-                El título se cambia a la vez en las plataformas con «Cambiar el título aquí» activado.
-            </p>
-
-            <div className="stream-info__title">
-                <input
-                    className="panel-input panel-text"
-                    type="text"
-                    value={title}
-                    disabled={saving || targets.length === 0}
-                    placeholder="Título del directo"
-                    aria-label="Título del directo"
-                    onChange={event => setTitle(event.target.value)}
-                />
-
-                {Number.isFinite(limit) && (
-                    <small className={tooLong ? "stream-info__count stream-info__count--over" : "stream-info__count"}>
-                        {title.trim().length}/{limit}
-                    </small>
-                )}
-            </div>
-
-            <button
-                type="button"
-                className="panel-button stream-info__save"
-                disabled={saving || tooLong || (!changesTitle && !changesCategory)}
-                onClick={() => void save()}
-            >
-                {saving ? "Guardando..." : "Guardar cambios"}
-            </button>
-        </section>
-    );
+    const blockedPlatforms = platforms.filter(platform => blocked(platform) !== null);
 
     return (
-        <div className="stream-info__wrap">
-            <div
-                className="stream-info__layout"
-                style={{ "--platform-count": platforms.length } as CSSProperties}
-            >
+        <div className="stream-info">
+            <div className="stream-info__row">
+                <span className="stream-info__row-label">Título</span>
+
+                <div className="stream-info__field">
+                    <PlatformToggles
+                        platforms={platforms}
+                        active={titleTargets}
+                        blocked={blocked}
+                        disabled={saving}
+                        onToggle={platform => toggle(setTitleTargets, platform)}
+                    />
+
+                    <input
+                        type="text"
+                        value={title}
+                        disabled={saving || activeTitle.length === 0}
+                        placeholder="Título del directo"
+                        aria-label="Título del directo"
+                        onChange={event => setTitle(event.target.value)}
+                    />
+
+                    {Number.isFinite(limit) && (
+                        <small className={tooLong ? "stream-info__count stream-info__count--over" : "stream-info__count"}>
+                            {title.trim().length}/{limit}
+                        </small>
+                    )}
+                </div>
+            </div>
+
+            {categoryPlatforms.length > 0 && (
+                <div className="stream-info__row">
+                    <span className="stream-info__row-label">Categoría</span>
+
+                    <div className="stream-info__field">
+                        <PlatformToggles
+                            platforms={categoryPlatforms}
+                            active={categoryTargets}
+                            blocked={blocked}
+                            disabled={saving}
+                            onToggle={platform => toggle(setCategoryTargets, platform)}
+                        />
+
+                        {chosen &&
+                            WITH_CATEGORIES.map(platform => (
+                                <Cover
+                                    key={platform}
+                                    platform={platform}
+                                    category={chosen.byPlatform[platform]}
+                                />
+                            ))}
+
+                        <input
+                            type="text"
+                            value={query}
+                            disabled={saving || activeCategory.length === 0}
+                            placeholder="Buscar una categoría..."
+                            aria-label="Categoría del directo"
+                            role="combobox"
+                            aria-expanded={listOpen && found.length > 0}
+                            onChange={event => {
+                                setQuery(event.target.value);
+                                setChosen(null);
+                                setListOpen(true);
+                            }}
+                            onFocus={() => setListOpen(true)}
+                            onBlur={() => setListOpen(false)}
+                            onKeyDown={handleCategoryKeys}
+                        />
+
+                        {chosen && (
+                            <button
+                                type="button"
+                                className="stream-info__undo"
+                                title="Dejar la categoría que tiene"
+                                aria-label="Dejar la categoría que tiene"
+                                onClick={() => {
+                                    setChosen(null);
+                                    setQuery("");
+                                }}
+                            >
+                                <X size={13} />
+                            </button>
+                        )}
+
+                        {listOpen && found.length > 0 && (
+                            <ul
+                                className="stream-info__suggestions"
+                                role="listbox"
+                            >
+                                {found.map((category, index) => (
+                                    <li
+                                        key={category.name}
+                                        role="option"
+                                        aria-selected={index === highlighted}
+                                    >
+                                        <button
+                                            type="button"
+                                            className={index === highlighted ? "stream-info__suggestion--active" : undefined}
+                                            onMouseDown={event => event.preventDefault()}
+                                            onMouseEnter={() => setHighlighted(index)}
+                                            onClick={() => choose(category)}
+                                        >
+                                            {WITH_CATEGORIES.map(platform => (
+                                                <Cover
+                                                    key={platform}
+                                                    platform={platform}
+                                                    category={category.byPlatform[platform]}
+                                                />
+                                            ))}
+                                            {category.name}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {chosen && missing.length > 0 && (
+                <p className="stream-info__notice">
+                    «{chosen.name}» no está en {missing.map(platform => PLATFORM_LABELS[platform]).join(" ni ")}: allí no se
+                    cambia la categoría.
+                </p>
+            )}
+
+            <ul className="stream-info__now">
                 {platforms.map(platform => {
-                    const value = loaded[platform];
                     const info = infoOf(platform);
-                    const icon = ICONS[platform];
-                    const channel = channels[platform];
+                    if (!info) return null;
 
                     return (
-                        <section
-                            key={platform}
-                            className="stream-info__platform"
-                            style={{ "--platform-color": `#${icon.hex}` } as CSSProperties}
-                        >
-                            <h3>
-                                <SimpleIconComponent
-                                    icon={icon}
-                                    color="currentColor"
-                                    size={14}
-                                />
-                                {PLATFORM_LABELS[platform]}
-                                {channel && <small>{channel.name}</small>}
-                            </h3>
-
-                            {info?.title && <p className="stream-info__current">{info.title}</p>}
-                            {info && !info.title && info.category && <p className="stream-info__current">{info.category.name}</p>}
-
-                            {!info ? (
-                                <p className="stream-info__notice">{value && "error" in value ? value.error : ""}</p>
-                            ) : info.editable ? (
-                                <>
-                                    <label className={`panel-switch ${saving ? "panel-switch--disabled" : ""}`}>
-                                        <input
-                                            type="checkbox"
-                                            role="switch"
-                                            checked={targets.includes(platform)}
-                                            disabled={saving}
-                                            onChange={({ target }) =>
-                                                setTargets(current =>
-                                                    target.checked
-                                                        ? [...current, platform]
-                                                        : current.filter(item => item !== platform)
-                                                )
-                                            }
-                                        />
-                                        <span className="panel-switch__track" />
-                                        <span className="panel-switch__label">Cambiar el título aquí</span>
-                                    </label>
-
-                                    {platform === Platform.YouTube ? (
-                                        <div className="stream-info__category">
-                                            <span className="stream-info__label">La categoría se cambia en YouTube Studio.</span>
-                                            <OpenPage
-                                                platform={platform}
-                                                link={info.link}
-                                            />
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <TagsEditor
-                                                platform={platform}
-                                                current={info.tags}
-                                                pending={tags[platform]}
-                                                disabled={saving}
-                                                onChange={value =>
-                                                    setTags(current => {
-                                                        const next = { ...current };
-                                                        if (value) next[platform] = value;
-                                                        else delete next[platform];
-                                                        return next;
-                                                    })
-                                                }
-                                            />
-
-                                            <CategoryPicker
-                                                platform={platform}
-                                                current={info.category}
-                                                selected={categories[platform] ?? null}
-                                                disabled={saving}
-                                                onSelect={category =>
-                                                    setCategories(current => {
-                                                        const next = { ...current };
-                                                        if (category) next[platform] = category;
-                                                        else delete next[platform];
-                                                        return next;
-                                                    })
-                                                }
-                                            />
-                                        </>
-                                    )}
-                                </>
-                            ) : (
-                                <>
-                                    <p className="stream-info__notice">
-                                        {platform === Platform.YouTube
-                                            ? "No hay ningún directo de YouTube en emisión ni programado."
-                                            : platform === Platform.Twitch
-                                              ? "Twitch solo deja cambiar el título y la categoría al dueño del canal desde otras aplicaciones. Sus editores pueden hacerlo en su gestor del directo."
-                                              : "Kick solo deja cambiar el título y la categoría del canal propio desde otras aplicaciones. Sus moderadores pueden hacerlo desde el canal."}
-                                    </p>
-                                    <OpenPage
-                                        platform={platform}
-                                        link={info.link}
-                                    />
-                                </>
-                            )}
-                        </section>
+                        <li key={platform}>
+                            <SimpleIconComponent
+                                icon={ICONS[platform]}
+                                color={color(platform)}
+                                size={13}
+                            />
+                            <span>{info.title || "Sin título"}</span>
+                            {info.category && <small>{info.category.name}</small>}
+                        </li>
                     );
                 })}
+            </ul>
 
-                {all}
+            {blockedPlatforms.map(platform => {
+                const info = infoOf(platform);
+
+                return (
+                    <div
+                        key={platform}
+                        className="stream-info__blocked"
+                    >
+                        <p className="stream-info__notice">{blocked(platform)}</p>
+                        {info?.link && (
+                            <button
+                                type="button"
+                                className="panel-button"
+                                onClick={() => window.open(info.link, "_blank", "noopener")}
+                            >
+                                Abrir {platform === Platform.YouTube ? "YouTube Studio" : PLATFORM_LABELS[platform]}
+                                <ExternalLink size={13} />
+                            </button>
+                        )}
+                    </div>
+                );
+            })}
+
+            <div className="stream-info__actions">
+                <button
+                    type="button"
+                    className="panel-button"
+                    disabled={saving || tooLong || (titleChanges.length === 0 && categoryChanges.length === 0)}
+                    onClick={() => void save()}
+                >
+                    {saving ? "Guardando..." : "Guardar cambios"}
+                </button>
             </div>
         </div>
     );
