@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.16",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.16\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): la información del directo solo muestra los campos de las plataformas donde se puede cambiar; en un canal que se modera, lo que tiene y el enlace a su página\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.15",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.15\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(multi-chat): los comandos que solo puede hacer el dueño del canal se ven, pero no se eligen (ni con clic, Tab o Enter) ni se pasan a bloques si no es el de ningún chat seleccionado\n",
