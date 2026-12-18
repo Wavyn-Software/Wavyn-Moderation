@@ -346,6 +346,9 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
     }
 
     function complete(suggestion: ChatSuggestion) {
+        // Lo que solo puede hacer el dueño del canal no se elige
+        if (suggestion.locked) return;
+
         // Un comando de la lista: se escribe en bloques
         const command = !slash && suggestion.key.startsWith("/") ? findCommand(suggestion.key.slice(1)) : undefined;
         if (command) {
@@ -379,6 +382,11 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
             event.preventDefault();
             const step = event.key === "ArrowDown" ? 1 : -1;
             setHighlighted(index => (index + step + suggestions.length) % suggestions.length);
+            return true;
+        }
+
+        if (current.locked && (event.key === "Tab" || event.key === "Enter")) {
+            event.preventDefault();
             return true;
         }
 
@@ -498,6 +506,7 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
                                 className={`multi-chat-panel__command${index === highlighted ? " multi-chat-panel__command--active" : ""}${suggestion.locked ? " multi-chat-panel__command--locked" : ""}`}
                                 onMouseDown={event => event.preventDefault()}
                                 onMouseEnter={() => setHighlighted(index)}
+                                aria-disabled={suggestion.locked}
                                 onClick={() => complete(suggestion)}
                             >
                                 <span className="multi-chat-panel__command-name">
@@ -717,7 +726,9 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
                         const value = singleLine(event.target.value);
 
                         // "/ban " (el comando y un espacio): se pasa a escribir en bloques
-                        const command = announcing ? undefined : typedCommand(value);
+                        // (lo que solo puede hacer el dueño del canal, no: se queda como texto)
+                        const typed = announcing ? undefined : typedCommand(value);
+                        const command = typed && (ownTarget || !OWNER_ONLY.has(typed.name)) ? typed : undefined;
                         if (command) {
                             startSlash(command);
                             return;
