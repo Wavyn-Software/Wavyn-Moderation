@@ -14,7 +14,25 @@ export interface CommandParam {
     rest?: boolean;
     /** Lo que se sugiere (en las opciones también se puede escribir otra cosa). */
     options?: readonly string[];
+    /** Lo que significa cada opción, junto a ella en la lista (p. ej. los segundos en minutos u horas). */
+    labels?: Readonly<Record<string, string>>;
 }
+
+/** Las duraciones del timeout, en segundos (las mismas que los botones de moderación). */
+const TIMEOUT_SECONDS = ["1", "30", "60", "600", "1800", "3600", "14400", "43200", "86400", "604800", "1209600"];
+const TIMEOUT_LABELS: Readonly<Record<string, string>> = {
+    "1": "1 s",
+    "30": "30 s",
+    "60": "1 min",
+    "600": "10 min",
+    "1800": "30 min",
+    "3600": "1 h",
+    "14400": "4 h",
+    "43200": "12 h",
+    "86400": "1 día",
+    "604800": "7 días",
+    "1209600": "14 días"
+};
 
 const user = (name = "usuario"): CommandParam => ({ name, kind: "user" });
 const onOff: CommandParam = { name: "estado", kind: "choice", options: ["on", "off"] };
@@ -48,12 +66,7 @@ const COMMAND_PARAMS: Record<string, readonly CommandParam[]> = {
     unmod: [user()],
     timeout: [
         user(),
-        {
-            name: "duración",
-            kind: "choice",
-            optional: true,
-            options: ["1s", "30s", "1m", "10m", "30m", "1h", "4h", "12h", "1d", "7d", "14d"]
-        },
+        { name: "segundos", kind: "choice", optional: true, options: TIMEOUT_SECONDS, labels: TIMEOUT_LABELS },
         { name: "motivo", kind: "text", optional: true, rest: true }
     ],
     ban: [user(), { name: "motivo", kind: "text", optional: true, rest: true }],

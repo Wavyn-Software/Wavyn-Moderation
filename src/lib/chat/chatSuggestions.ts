@@ -182,7 +182,12 @@ export function paramSuggestions(
         case "choice":
             return (param.options ?? [])
                 .filter(option => option.startsWith(prefix) && option !== prefix)
-                .map(option => ({ key: `option-${option}`, label: option, apply: option }));
+                .map(option => ({
+                    key: `option-${option}`,
+                    label: option,
+                    description: param.labels?.[option],
+                    apply: option
+                }));
 
         default:
             return [];
