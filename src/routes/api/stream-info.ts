@@ -9,6 +9,28 @@ import type { StreamInfo } from "@/shared/StreamInfo";
 
 const CHANNEL_REQUIRED = "El canal es obligatorio.";
 
+/** Las etiquetas: como mucho 10, de 25 caracteres, sin repetir; en Twitch, solo letras y números. */
+function readTags(value: unknown, platform: EditablePlatform): string[] | undefined {
+    if (value === undefined) return undefined;
+    if (!Array.isArray(value)) throw new HttpError(400, "Las etiquetas no son válidas.");
+
+    const tags: string[] = [];
+
+    for (const item of value) {
+        const tag = typeof item === "string" ? item.trim().replace(/^#/, "") : "";
+        if (!tag || tags.some(existing => existing.toLowerCase() === tag.toLowerCase())) continue;
+        if (tag.length > 25) throw new HttpError(400, `La etiqueta «${tag}» pasa de 25 caracteres.`);
+        if (platform === Platform.Twitch && !/^[\p{L}\p{N}]+$/u.test(tag)) {
+            throw new HttpError(400, `Las etiquetas de Twitch solo pueden tener letras y números: «${tag}».`);
+        }
+        tags.push(tag);
+    }
+
+    if (tags.length > 10) throw new HttpError(400, "Como mucho 10 etiquetas.");
+
+    return tags;
+}
+
 type EditablePlatform = Platform.Twitch | Platform.Kick;
 
 function editablePlatform(value: unknown): EditablePlatform {
@@ -41,8 +63,12 @@ export const action = actions({
         const title = body.title === undefined ? undefined : text(body.title, "El título no puede estar vacío.", 140);
         const categoryId = body.categoryId === undefined ? undefined : numericId(body.categoryId, "La categoría no es válida.");
 
-        if (title === undefined && categoryId === undefined) throw new HttpError(400, "No hay nada que cambiar.");
+        const tags = readTags(body.tags, platform);
 
-        await (platform === Platform.Twitch ? Twitch : Kick).updateStreamInfo(user.id, channelId, { title, categoryId });
+        if (title === undefined && categoryId === undefined && tags === undefined) {
+            throw new HttpError(400, "No hay nada que cambiar.");
+        }
+
+        await (platform === Platform.Twitch ? Twitch : Kick).updateStreamInfo(user.id, channelId, { title, categoryId, tags });
     }
 });

@@ -9,6 +9,7 @@ import type { Polls } from "@/shared/Polls";
 import { Platform } from "@/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 import type { TwitchEvents } from "@/shared/TwitchEvents";
+import type { BlockedTerm, UnbanRequest } from "@/shared/UnbanRequest";
 import type { ViewerInfo } from "@/shared/Viewer";
 
 export const TWITCH_API = "https://api.twitch.tv/helix";
@@ -444,19 +445,24 @@ export const streamManagerUrl = (login: string) => `https://dashboard.twitch.tv/
 
 /** El título y la categoría del canal. Cualquiera puede verlos. */
 export async function getStreamInfo(userId: string, channelId: string) {
-    const { data } = await request<{ title: string; game_id: string; game_name: string }>(userId, "/channels", {
+    const { data } = await request<{ title: string; game_id: string; game_name: string; tags?: string[] }>(userId, "/channels", {
         query: { broadcaster_id: channelId }
     });
     const channel = data[0];
 
     return {
         title: channel?.title ?? "",
-        category: channel?.game_id ? { id: channel.game_id, name: channel.game_name } : null
+        category: channel?.game_id ? { id: channel.game_id, name: channel.game_name } : null,
+        tags: channel?.tags ?? []
     };
 }
 
 /** Solo el dueño del canal puede cambiarlos desde otra aplicación: Twitch no lo permite a los moderadores. */
-export async function updateStreamInfo(userId: string, channelId: string, changes: { title?: string; categoryId?: string }) {
+export async function updateStreamInfo(
+    userId: string,
+    channelId: string,
+    changes: { title?: string; categoryId?: string; tags?: string[] }
+) {
     const { accountId } = await getCredentials(userId, Platform.Twitch);
 
     if (channelId !== accountId) {
@@ -472,7 +478,7 @@ export async function updateStreamInfo(userId: string, channelId: string, change
     await request(userId, "/channels", {
         method: "PATCH",
         query: { broadcaster_id: channelId },
-        body: { title: changes.title, game_id: changes.categoryId }
+        body: { title: changes.title, game_id: changes.categoryId, tags: changes.tags }
     });
 }
 
@@ -680,5 +686,87 @@ export async function updatePrediction(userId: string, channelId: string, id: st
     await request(userId, "/predictions", {
         method: "PATCH",
         body: { broadcaster_id: channelId, id, status, winning_outcome_id: status === "RESOLVED" ? winner : undefined }
+    });
+}
+
+/** Las solicitudes de desbaneo pendientes del canal. */
+export async function getUnbanRequests(userId: string, channelId: string): Promise<UnbanRequest[]> {
+    const { data } = await request<{
+        id: string;
+        user_id: string;
+        user_login: string;
+        user_name: string;
+        text?: string;
+        created_at?: string;
+    }>(userId, "/moderation/unban_requests", {
+        query: { ...(await moderator(userId, channelId)), status: "pending", first: 100 }
+    });
+
+    return data.map(item => ({
+        id: item.id,
+        userId: item.user_id,
+        userLogin: item.user_login,
+        userName: item.user_name,
+        text: item.text ?? "",
+        createdAt: item.created_at ?? null
+    }));
+}
+
+/** Acepta (desbanea al usuario) o rechaza una solicitud de desbaneo, con una respuesta opcional. */
+export async function resolveUnbanRequest(userId: string, channelId: string, id: string, approve: boolean, resolution?: string) {
+    await request(userId, "/moderation/unban_requests", {
+        method: "PATCH",
+        query: {
+            ...(await moderator(userId, channelId)),
+            unban_request_id: id,
+            status: approve ? "approved" : "denied",
+            resolution_text: resolution?.trim() || undefined
+        }
+    });
+}
+
+/** Los términos bloqueados del canal (hasta 1000). */
+export async function getBlockedTerms(userId: string, channelId: string): Promise<BlockedTerm[]> {
+    const terms: BlockedTerm[] = [];
+    const query = await moderator(userId, channelId);
+    let after: string | undefined;
+
+    for (let page = 0; page < 10; page++) {
+        const result = await request<{ id: string; text: string; created_at?: string; expires_at?: string | null }>(
+            userId,
+            "/moderation/blocked_terms",
+            { query: { ...query, first: 100, after } }
+        );
+
+        terms.push(
+            ...result.data.map(term => ({
+                id: term.id,
+                text: term.text,
+                createdAt: term.created_at ?? null,
+                expiresAt: term.expires_at ?? null
+            }))
+        );
+        after = result.cursor;
+        if (!after) break;
+    }
+
+    return terms;
+}
+
+/** Bloquea un término en el chat (de 2 a 500 caracteres; * es un comodín). */
+export async function addBlockedTerm(userId: string, channelId: string, text: string) {
+    if (text.length < 2 || text.length > 500) throw new HttpError(400, "El término debe tener entre 2 y 500 caracteres.");
+
+    await request(userId, "/moderation/blocked_terms", {
+        method: "POST",
+        query: await moderator(userId, channelId),
+        body: { text }
+    });
+}
+
+export async function removeBlockedTerm(userId: string, channelId: string, id: string) {
+    await request(userId, "/moderation/blocked_terms", {
+        method: "DELETE",
+        query: { ...(await moderator(userId, channelId)), id }
     });
 }

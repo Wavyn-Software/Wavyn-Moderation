@@ -10,6 +10,8 @@ export interface StreamCategory {
 export interface StreamInfo {
     title: string;
     category: StreamCategory | null;
+    /** null si la plataforma no dice cuáles tiene (Kick). */
+    tags: string[] | null;
     /** Solo el dueño del canal puede cambiarlos desde otra aplicación. */
     editable: boolean;
     maxTitle: number;

@@ -76,7 +76,9 @@ const MIN_WIDTHS: Record<ModuleId, number> = {
     rewards: 220,
     history: 220,
     automod: 220,
-    modes: 220
+    modes: 220,
+    unban: 240,
+    terms: 220
 };
 const MIN_HEIGHTS: Record<ModuleId, number> = {
     stream: 226,
@@ -85,7 +87,9 @@ const MIN_HEIGHTS: Record<ModuleId, number> = {
     rewards: 160,
     history: 160,
     automod: 160,
-    modes: 160
+    modes: 160,
+    unban: 180,
+    terms: 160
 };
 
 /** A esta distancia de un hueco o de un borde, el módulo va ahí y no a un lado del que tiene debajo. */

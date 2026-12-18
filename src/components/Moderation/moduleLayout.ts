@@ -1,6 +1,16 @@
 // src/components/Moderation/moduleLayout.ts
 
-export const MODULE_IDS = ["stream", "chat", "activity", "rewards", "history", "automod", "modes"] as const;
+export const MODULE_IDS = [
+    "stream",
+    "chat",
+    "activity",
+    "rewards",
+    "history",
+    "automod",
+    "modes",
+    "unban",
+    "terms"
+] as const;
 
 export type ModuleId = (typeof MODULE_IDS)[number];
 

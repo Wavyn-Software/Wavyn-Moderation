@@ -39,6 +39,96 @@ function OpenPage({ platform, link }: Readonly<{ platform: EditablePlatform; lin
     );
 }
 
+const MAX_TAGS = 10;
+
+/**
+ * Las etiquetas de Twitch o Kick: las nuevas quedan pendientes hasta guardar. En Twitch solo letras y números.
+ */
+export function TagsEditor({
+    platform,
+    current,
+    pending,
+    disabled,
+    onChange
+}: Readonly<{
+    platform: EditablePlatform;
+    current: string[] | null | undefined;
+    pending: string[] | undefined;
+    disabled: boolean;
+    onChange: (tags: string[] | undefined) => void;
+}>) {
+    const [input, setInput] = useState("");
+    const tags = pending ?? current ?? [];
+    const twitch = platform === Platform.Twitch;
+
+    function add() {
+        const tag = input.trim().replace(/^#/, "");
+        const clean = twitch ? tag.replace(/[^\p{L}\p{N}]/gu, "") : tag;
+
+        if (!clean || tags.some(item => item.toLowerCase() === clean.toLowerCase()) || tags.length >= MAX_TAGS) return;
+
+        onChange([...tags, clean.slice(0, 25)]);
+        setInput("");
+    }
+
+    return (
+        <div className="stream-info__category">
+            <span className="stream-info__label">
+                Etiquetas {pending ? "(sin guardar)" : current === null ? "(Kick no dice las que tiene)" : ""}
+                {pending && (
+                    <button
+                        type="button"
+                        className="stream-info__undo"
+                        title="Dejar las etiquetas que tiene"
+                        onClick={() => onChange(undefined)}
+                    >
+                        <X size={12} />
+                    </button>
+                )}
+            </span>
+
+            {tags.length > 0 && (
+                <ul className="stream-info__tags">
+                    {tags.map(tag => (
+                        <li key={tag}>
+                            {tag}
+                            <button
+                                type="button"
+                                title="Quitar la etiqueta"
+                                aria-label={`Quitar ${tag}`}
+                                disabled={disabled}
+                                onClick={() => onChange(tags.filter(item => item !== tag))}
+                            >
+                                <X size={11} />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {tags.length < MAX_TAGS && (
+                <input
+                    className="panel-input panel-text"
+                    type="text"
+                    value={input}
+                    maxLength={25}
+                    disabled={disabled}
+                    placeholder={twitch ? "Añadir etiqueta (letras y números) y Enter" : "Añadir etiqueta y Enter"}
+                    aria-label={`Añadir una etiqueta de ${PLATFORM_LABELS[platform]}`}
+                    onChange={event => setInput(event.target.value)}
+                    onKeyDown={event => {
+                        if (event.key === "Enter" || event.key === ",") {
+                            event.preventDefault();
+                            add();
+                        }
+                    }}
+                    onBlur={add}
+                />
+            )}
+        </div>
+    );
+}
+
 /** El buscador de las categorías de Twitch o Kick: la elegida queda pendiente hasta guardar. */
 function CategoryPicker({
     platform,
@@ -154,6 +244,7 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
     const [title, setTitle] = useState("");
     const [targets, setTargets] = useState<EditablePlatform[]>([]);
     const [categories, setCategories] = useState<Partial<Record<EditablePlatform, StreamCategory>>>({});
+    const [tags, setTags] = useState<Partial<Record<EditablePlatform, string[]>>>({});
     const [saving, setSaving] = useState(false);
 
     const load = useCallback(async () => {
@@ -209,13 +300,14 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
     const limit = Math.min(...targets.map(platform => infoOf(platform)?.maxTitle ?? Infinity));
     const tooLong = Number.isFinite(limit) && title.trim().length > limit;
     const changesTitle = title.trim() !== "" && targets.length > 0;
-    const changesCategory = Object.keys(categories).length > 0;
+    const changesCategory = Object.keys(categories).length > 0 || Object.keys(tags).length > 0;
 
     async function save() {
         setSaving(true);
 
         const changed = PLATFORMS.filter(
-            platform => (changesTitle && targets.includes(platform)) || categories[platform] !== undefined
+            platform =>
+                (changesTitle && targets.includes(platform)) || categories[platform] !== undefined || tags[platform] !== undefined
         );
 
         const results = await Promise.all(
@@ -227,7 +319,8 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
                             platform,
                             channelId: channels[platform]?.id,
                             title: changesTitle && targets.includes(platform) ? title.trim() : undefined,
-                            categoryId: categories[platform]?.id
+                            categoryId: categories[platform]?.id,
+                            tags: tags[platform]
                         },
                         fallbackError: "No se pudo actualizar el directo."
                     });
@@ -248,6 +341,7 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
         }
 
         setCategories({});
+        setTags({});
         setSaving(false);
         await load();
     }
@@ -332,6 +426,21 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
                                         <span className="panel-switch__track" />
                                         <span className="panel-switch__label">Cambiar el título aquí</span>
                                     </label>
+
+                                    <TagsEditor
+                                        platform={platform}
+                                        current={info.tags}
+                                        pending={tags[platform]}
+                                        disabled={saving}
+                                        onChange={value =>
+                                            setTags(current => {
+                                                const next = { ...current };
+                                                if (value) next[platform] = value;
+                                                else delete next[platform];
+                                                return next;
+                                            })
+                                        }
+                                    />
 
                                     <CategoryPicker
                                         platform={platform}

@@ -37,6 +37,8 @@ export default [
             route("events", "./routes/api/twitch/events.ts"),
             route("pin", "./routes/api/twitch/pin.ts"),
             route("polls", "./routes/api/twitch/polls.ts"),
+            route("unban-requests", "./routes/api/twitch/unban-requests.ts"),
+            route("blocked-terms", "./routes/api/twitch/blocked-terms.ts"),
             route("users", "./routes/api/twitch/users.ts")
         ]),
 

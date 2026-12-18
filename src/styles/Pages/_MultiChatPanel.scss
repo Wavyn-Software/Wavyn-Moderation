@@ -1567,3 +1567,151 @@ button.multi-chat-panel__author-name {
     margin-top: 10px;
   }
 }
+
+// ============================================================
+// Solicitudes de desbaneo y términos bloqueados
+// ============================================================
+
+.moderation-tools {
+  &__notice {
+    margin: 0;
+    color: $text-muted;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: 10px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &__actions,
+  &__links,
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__links {
+    margin-top: 10px;
+  }
+
+  &__row input {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: $text-muted;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 4px 3px 10px;
+      border: 1px solid $border-soft;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    button {
+      display: inline-flex;
+      padding: 3px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: $text-muted;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        color: #f87171;
+      }
+    }
+  }
+}
+
+.stream-info__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 3px 2px 8px;
+    border: 1px solid $border-soft;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  button {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: #f87171;
+    }
+  }
+}

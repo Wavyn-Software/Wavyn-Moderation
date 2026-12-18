@@ -1,12 +1,23 @@
 // src/components/Moderation/ModerationPage.tsx
 
-import { Activity as ActivityIcon, Award, History, MessageSquareText, ShieldAlert, SlidersHorizontal, Tv } from "lucide-react";
+import {
+    Activity as ActivityIcon,
+    Award,
+    History,
+    MessageSquareText,
+    ShieldAlert,
+    ShieldOff,
+    SlidersHorizontal,
+    Tv,
+    UserCheck
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import PageHeader from "@/components/Layout/PageHeader";
 import ActivityList from "@/components/Moderation/ActivityList";
 import AutoModModule from "@/components/Moderation/AutoModModule";
+import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
 import ChatModesModule from "@/components/Moderation/ChatModesModule";
 import HistoryModule, { HistoryFilter } from "@/components/Moderation/HistoryModule";
 import LayoutControls from "@/components/Moderation/LayoutControls";
@@ -14,6 +25,7 @@ import ModuleGrid, { type Module } from "@/components/Moderation/ModuleGrid";
 import { getModuleIds, type ModuleId } from "@/components/Moderation/moduleLayout";
 import RewardsModule from "@/components/Moderation/RewardsModule";
 import StreamPlayer from "@/components/Moderation/StreamPlayer";
+import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
 import ChatView from "@/components/MultiChat/ChatView";
 import PlatformToggles from "@/components/MultiChat/PlatformToggles";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -136,6 +148,9 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
         };
     }, [chatRef, onChatResize]);
 
+    const kickLink = channels.kick ? `https://kick.com/popout/${encodeURIComponent(channels.kick.login)}/chat` : null;
+    const openLink = (url: string) => window.open(url, "wavyn-platform", "popup,width=460,height=760");
+
     const modules: Partial<Record<ModuleId, Module>> = {
         stream: {
             title: "Directo",
@@ -252,6 +267,32 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                         onResolved={live.resolveHeld}
                         error={events.error}
                     />
+                )
+            },
+            unban: {
+                title: "Desbaneos",
+                icon: UserCheck,
+                content: (
+                    <div className="moderation-scroll moderation-tools">
+                        <UnbanRequestsSection
+                            extra={{ channelId: channels.twitch.id }}
+                            kickLink={kickLink}
+                            openLink={openLink}
+                        />
+                    </div>
+                )
+            },
+            terms: {
+                title: "Términos bloqueados",
+                icon: ShieldOff,
+                content: (
+                    <div className="moderation-scroll moderation-tools">
+                        <BlockedTermsSection
+                            extra={{ channelId: channels.twitch.id }}
+                            kickLink={kickLink}
+                            openLink={openLink}
+                        />
+                    </div>
                 )
             },
             modes: {

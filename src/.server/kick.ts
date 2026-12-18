@@ -291,22 +291,26 @@ export const MAX_KICK_TITLE = 100;
 
 /** El título y la categoría del canal. */
 export async function getStreamInfo(userId: string, channelId: string) {
-    const channels = await request<{ stream_title?: string; category?: { id?: number; name?: string } }[]>(
-        userId,
-        "GET",
-        `/channels?broadcaster_user_id=${encodeURIComponent(channelId)}`
-    );
+    const channels = await request<
+        { stream_title?: string; category?: { id?: number; name?: string }; custom_tags?: string[]; tags?: string[] }[]
+    >(userId, "GET", `/channels?broadcaster_user_id=${encodeURIComponent(channelId)}`);
     const channel = channels?.[0];
     const category = channel?.category;
 
     return {
         title: channel?.stream_title ?? "",
-        category: category?.id ? { id: String(category.id), name: category.name ?? "" } : null
+        category: category?.id ? { id: String(category.id), name: category.name ?? "" } : null,
+        // Kick no siempre dice las que tiene.
+        tags: channel?.custom_tags ?? channel?.tags ?? null
     };
 }
 
 /** La API solo deja cambiarlos en el canal de la propia cuenta (permiso channel:write). */
-export async function updateStreamInfo(userId: string, channelId: string, changes: { title?: string; categoryId?: string }) {
+export async function updateStreamInfo(
+    userId: string,
+    channelId: string,
+    changes: { title?: string; categoryId?: string; tags?: string[] }
+) {
     const { accountId } = await getCredentials(userId, Platform.Kick);
 
     if (channelId !== accountId) {
@@ -318,7 +322,8 @@ export async function updateStreamInfo(userId: string, channelId: string, change
 
     await request(userId, "PATCH", "/channels", {
         stream_title: changes.title,
-        category_id: changes.categoryId === undefined ? undefined : Number(changes.categoryId)
+        category_id: changes.categoryId === undefined ? undefined : Number(changes.categoryId),
+        custom_tags: changes.tags
     });
 }
 
