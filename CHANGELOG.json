@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.8",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.8\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): los comandos responden en el Multi Chat (solo aquí) con lo hecho en cada plataforma; autocompletado de usuarios de los dos chats (con su foto y el color de su plataforma; el comando va solo a la suya), de la categoría (con su portada en Twitch y Kick) y del color del anuncio (o sin color)\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.7",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.7\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(moderate): sin repetir «Twitch» bajo el título de su columna\n",
