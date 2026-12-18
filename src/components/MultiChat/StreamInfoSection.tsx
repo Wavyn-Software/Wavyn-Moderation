@@ -188,7 +188,9 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
     };
     const blocked = (platform: EditablePlatform) => blockedReason(platform, loaded[platform]);
 
-    const categoryPlatforms = platforms.filter(platform => WITH_CATEGORIES.includes(platform));
+    // Solo se muestran los campos de las plataformas donde se puede cambiar (en un canal que se modera, ninguno)
+    const editablePlatforms = platforms.filter(platform => blocked(platform) === null);
+    const categoryPlatforms = editablePlatforms.filter(platform => WITH_CATEGORIES.includes(platform));
     const activeTitle = titleTargets.filter(platform => blocked(platform) === null);
     const activeCategory = categoryTargets.filter(platform => blocked(platform) === null);
     const searchKey = activeCategory.join(",");
@@ -321,34 +323,36 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
 
     return (
         <div className="stream-info">
-            <div className="stream-info__row">
-                <span className="stream-info__row-label">Título</span>
+            {editablePlatforms.length > 0 && (
+                <div className="stream-info__row">
+                    <span className="stream-info__row-label">Título</span>
 
-                <div className="stream-info__field">
-                    <PlatformToggles
-                        platforms={platforms}
-                        active={titleTargets}
-                        blocked={blocked}
-                        disabled={saving}
-                        onToggle={platform => toggle(setTitleTargets, platform)}
-                    />
+                    <div className="stream-info__field">
+                        <PlatformToggles
+                            platforms={editablePlatforms}
+                            active={titleTargets}
+                            blocked={blocked}
+                            disabled={saving}
+                            onToggle={platform => toggle(setTitleTargets, platform)}
+                        />
 
-                    <input
-                        type="text"
-                        value={title}
-                        disabled={saving || activeTitle.length === 0}
-                        placeholder="Título del directo"
-                        aria-label="Título del directo"
-                        onChange={event => setTitle(event.target.value)}
-                    />
+                        <input
+                            type="text"
+                            value={title}
+                            disabled={saving || activeTitle.length === 0}
+                            placeholder="Título del directo"
+                            aria-label="Título del directo"
+                            onChange={event => setTitle(event.target.value)}
+                        />
 
-                    {Number.isFinite(limit) && (
-                        <small className={tooLong ? "stream-info__count stream-info__count--over" : "stream-info__count"}>
-                            {title.trim().length}/{limit}
-                        </small>
-                    )}
+                        {Number.isFinite(limit) && (
+                            <small className={tooLong ? "stream-info__count stream-info__count--over" : "stream-info__count"}>
+                                {title.trim().length}/{limit}
+                            </small>
+                        )}
+                    </div>
                 </div>
-            </div>
+            )}
 
             {categoryPlatforms.length > 0 && (
                 <div className="stream-info__row">
@@ -489,16 +493,18 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
                 );
             })}
 
-            <div className="stream-info__actions">
-                <button
-                    type="button"
-                    className="panel-button"
-                    disabled={saving || tooLong || (titleChanges.length === 0 && categoryChanges.length === 0)}
-                    onClick={() => void save()}
-                >
-                    {saving ? "Guardando..." : "Guardar cambios"}
-                </button>
-            </div>
+            {editablePlatforms.length > 0 && (
+                <div className="stream-info__actions">
+                    <button
+                        type="button"
+                        className="panel-button"
+                        disabled={saving || tooLong || (titleChanges.length === 0 && categoryChanges.length === 0)}
+                        onClick={() => void save()}
+                    >
+                        {saving ? "Guardando..." : "Guardar cambios"}
+                    </button>
+                </div>
+            )}
         </div>
     );
 }
