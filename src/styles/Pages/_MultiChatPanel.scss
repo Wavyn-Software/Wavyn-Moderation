@@ -949,13 +949,38 @@ button.multi-chat-panel__author-name {
     }
   }
 
-  // La portada de la categoría en cada plataforma
+  // La portada de la categoría, con el borde del color de su plataforma
   &-image {
-    width: 20px;
-    height: 27px;
+    display: inline-flex;
+    width: 22px;
+    height: 29px;
     flex-shrink: 0;
-    border-radius: 3px;
-    object-fit: cover;
+    overflow: hidden;
+    border: 2px solid var(--platform-color);
+    border-radius: 4px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  // Un parámetro del comando, en bloque (los opcionales, más apagados)
+  &-param {
+    padding: 1px 6px;
+    border: 1px solid $border-soft;
+    border-radius: 4px;
+    background: rgba(#fff, 0.06);
+    color: $text-secondary;
+    font-size: 0.8em;
+    font-weight: 500;
+
+    &--optional {
+      border-style: dashed;
+      background: transparent;
+      color: $text-muted;
+    }
   }
 
   &-usage {
@@ -1955,5 +1980,81 @@ button.multi-chat-panel__author-name {
         text-decoration: underline;
       }
     }
+  }
+}
+
+// ============================================================
+// Comando en bloques, como en Discord: su nombre y un recuadro por parámetro
+// ============================================================
+
+.multi-chat-panel__slash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  cursor: text;
+
+  &-name {
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: color-mix(in srgb, $primary 20%, transparent);
+    color: $primary;
+    font-weight: 700;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  &-param {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid $border-soft;
+    border-radius: 5px;
+    background: rgba(#fff, 0.03);
+    cursor: text;
+
+    &--active {
+      border-color: color-mix(in srgb, $primary 70%, transparent);
+    }
+
+    &--rest {
+      flex: 1 1 140px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: 3px 7px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      line-height: 16px;
+
+      &::placeholder {
+        color: $text-muted;
+        font-style: italic;
+      }
+    }
+  }
+
+  &-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 7px;
+    background: rgba(#fff, 0.07);
+    color: $text-secondary;
+    font-size: 0.8em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &-hint {
+    color: $text-muted;
+    font-size: 0.85em;
   }
 }

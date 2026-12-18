@@ -1,5 +1,6 @@
 // src/lib/chat/chatSuggestions.ts
 
+import { type CommandParam, commandParams } from "@/lib/chat/slashCommands";
 import { type AnnouncementColor, suggestCommands } from "@/shared/ChatCommands";
 import type { Platform } from "@/shared/Platform";
 import type { StreamCategory } from "@/shared/StreamInfo";
@@ -13,20 +14,18 @@ export const ANNOUNCEMENT_COLORS: readonly { color: AnnouncementColor; label: st
     { color: "purple", label: "Morado", value: "#c86bff" }
 ];
 
-/** Una sugerencia del campo del chat: un comando, un usuario, un color de anuncio o una categoría. */
+/** Una sugerencia del campo del chat: un comando, un usuario, una categoría, un color de anuncio o una opción. */
 export interface ChatSuggestion {
     key: string;
     label: string;
-    /** Lo que va detrás (los argumentos del comando). */
-    usage?: string;
+    /** Los parámetros del comando, que se muestran en bloques. */
+    params?: readonly CommandParam[];
     description?: string;
-    /** El texto del campo al elegirla. */
+    /** El texto del campo al elegirla; en un parámetro de un comando, su valor. */
     apply: string;
-    /** Al elegirla no se sugiere nada más hasta seguir escribiendo (p. ej., el anuncio sin color). */
-    close?: boolean;
     /** Muestra de color (los colores de los anuncios). */
     swatch?: string;
-    /** Imágenes de la categoría en cada plataforma. */
+    /** Portadas de la categoría en cada plataforma. */
     images?: { platform: Platform; url: string }[];
     /** Un usuario del chat de una plataforma (su foto, con el borde del color de la plataforma). */
     user?: Chatter;
@@ -39,45 +38,10 @@ export interface Chatter {
     avatar?: string;
 }
 
-/** El anuncio y su primer argumento, mientras se escribe: el color. */
-const ANNOUNCEMENT_COMMAND = /^\/(announcement|announce|anuncio)\s+(\S*)$/i;
-
-/** La categoría que se escribe tras /category, o null si no es ese comando. */
-export function categoryQuery(text: string): string | null {
-    const match = /^\/(category|game|categoria)\s+(.*)$/i.exec(text);
-
-    return match ? match[2].trim() : null;
-}
-
-/** Las categorías encontradas en cada plataforma, juntas las que tienen el mismo nombre. */
-export function categorySuggestions(text: string, found: Partial<Record<Platform, StreamCategory[]>>): ChatSuggestion[] {
-    const command = /^\/\S+/.exec(text)?.[0] ?? "/category";
-    const byName = new Map<string, ChatSuggestion>();
-
-    for (const [platform, categories] of Object.entries(found) as [Platform, StreamCategory[]][]) {
-        for (const category of categories) {
-            const key = category.name.toLowerCase();
-            const suggestion = byName.get(key) ?? {
-                key: `category-${key}`,
-                label: category.name,
-                apply: `${command} ${category.name}`,
-                close: true,
-                images: []
-            };
-
-            if (category.imageUrl) suggestion.images?.push({ platform, url: category.imageUrl });
-            byName.set(key, suggestion);
-        }
-    }
-
-    return [...byName.values()].slice(0, MAX_USERS);
-}
-
-const MAX_USERS = 8;
+const MAX_SUGGESTIONS = 8;
 
 /** Comandos cuyo primer argumento es un usuario o un canal. */
 const USER_COMMAND_NAMES = "ban|timeout|to|unban|untimeout|warn|vip|unvip|mod|unmod|so|shoutout|raid";
-const USER_COMMAND = new RegExp(`^\\/(${USER_COMMAND_NAMES})\\s+(@?)(\\S*)$`, "i");
 
 /** El usuario al que va un comando (/ban @pepe ...), o null si el comando no es sobre un usuario. */
 export function commandUser(text: string): string | null {
@@ -109,7 +73,7 @@ export function commandPlatforms<T extends Platform>(
     return platform ? [platform] : [...targets];
 }
 
-/** Lo que se sugiere para lo escrito: los comandos al empezar por "/" y los usuarios al escribir "@" o tras /ban, /vip... */
+/** Lo que se sugiere para lo escrito: los comandos al empezar por "/" y los usuarios al escribir "@". */
 export function getSuggestions(text: string, chatters: readonly Chatter[]): ChatSuggestion[] {
     const commands = suggestCommands(text);
 
@@ -117,62 +81,110 @@ export function getSuggestions(text: string, chatters: readonly Chatter[]): Chat
         return commands.map(command => ({
             key: `/${command.name}`,
             label: `/${command.name}`,
-            usage: command.usage,
+            params: commandParams(command),
             description: command.description,
             apply: `/${command.name} `
         }));
     }
 
-    const announcement = ANNOUNCEMENT_COMMAND.exec(text);
+    const mention = /(^|\s)@(\S*)$/.exec(text);
+    if (!mention) return [];
 
-    if (announcement) {
-        const typed = announcement[2].toLowerCase();
-        const start = `/${announcement[1]} `;
-        const colors = ANNOUNCEMENT_COLORS.filter(({ color }) => color !== "primary")
-            .filter(({ color }) => color.startsWith(typed) && color !== typed)
-            .map(({ color, label, value }) => ({
-                key: `color-${color}`,
-                label: color,
-                description: label,
-                swatch: value,
-                apply: `${start}${color} `
-            }));
+    const start = text.length - mention[2].length;
 
-        if (typed !== "") return colors;
+    return userSuggestions(mention[2], chatters).map(suggestion => ({
+        ...suggestion,
+        apply: `${text.slice(0, start)}${suggestion.apply} `
+    }));
+}
 
-        const primary = ANNOUNCEMENT_COLORS.find(({ color }) => color === "primary");
-
-        return [
-            {
-                key: "color-none",
-                label: "Sin color",
-                description: "El color del canal",
-                swatch: primary?.value,
-                apply: start,
-                close: true
-            },
-            ...colors
-        ];
-    }
-
-    const command = USER_COMMAND.exec(text);
-    const mention = command ? null : /(^|\s)@(\S*)$/.exec(text);
-    const typed = command?.[3] ?? mention?.[2];
-
-    if (typed === undefined) return [];
-
-    const prefix = typed.toLowerCase();
-    const start = text.length - typed.length;
+/** Los usuarios de los dos chats que empiezan por lo escrito: con el mismo nombre en Twitch y Kick, uno de cada. */
+function userSuggestions(typed: string, chatters: readonly Chatter[]): ChatSuggestion[] {
+    const prefix = typed.replace(/^@/, "").toLowerCase();
 
     return chatters
         .filter(({ name }) => name.toLowerCase().startsWith(prefix) && name.toLowerCase() !== prefix)
-        .slice(0, MAX_USERS)
+        .slice(0, MAX_SUGGESTIONS)
         .map(chatter => ({
             key: `@${chatter.platform}-${chatter.name}`,
             label: `@${chatter.name}`,
-            apply: `${text.slice(0, start)}${chatter.name} `,
+            apply: chatter.name,
             user: chatter
         }));
+}
+
+/** Las categorías encontradas en cada plataforma, juntas las que tienen el mismo nombre. */
+function categorySuggestions(found: Partial<Record<Platform, StreamCategory[]>>): ChatSuggestion[] {
+    const byName = new Map<string, ChatSuggestion>();
+
+    for (const [platform, categories] of Object.entries(found) as [Platform, StreamCategory[]][]) {
+        for (const category of categories) {
+            const key = category.name.toLowerCase();
+            const suggestion = byName.get(key) ?? {
+                key: `category-${key}`,
+                label: category.name,
+                apply: category.name,
+                images: []
+            };
+
+            if (category.imageUrl) suggestion.images?.push({ platform, url: category.imageUrl });
+            byName.set(key, suggestion);
+        }
+    }
+
+    return [...byName.values()].slice(0, MAX_SUGGESTIONS);
+}
+
+/** Lo que se sugiere en un parámetro de un comando escrito en bloques; `apply` es su valor. */
+export function paramSuggestions(
+    param: CommandParam,
+    typed: string,
+    chatters: readonly Chatter[],
+    categories: Partial<Record<Platform, StreamCategory[]>>
+): ChatSuggestion[] {
+    const prefix = typed.trim().toLowerCase();
+
+    switch (param.kind) {
+        case "user":
+            return userSuggestions(typed, chatters);
+
+        case "category":
+            return prefix ? categorySuggestions(categories) : [];
+
+        case "color": {
+            const colors = ANNOUNCEMENT_COLORS.filter(({ color }) => color !== "primary")
+                .filter(({ color }) => color.startsWith(prefix) && color !== prefix)
+                .map(({ color, label, value }) => ({
+                    key: `color-${color}`,
+                    label: color,
+                    description: label,
+                    swatch: value,
+                    apply: color
+                }));
+            const primary = ANNOUNCEMENT_COLORS.find(({ color }) => color === "primary");
+
+            if (prefix) return colors;
+
+            return [
+                {
+                    key: "color-none",
+                    label: "Sin color",
+                    description: "El color del canal",
+                    swatch: primary?.value,
+                    apply: ""
+                },
+                ...colors
+            ];
+        }
+
+        case "choice":
+            return (param.options ?? [])
+                .filter(option => option.startsWith(prefix) && option !== prefix)
+                .map(option => ({ key: `option-${option}`, label: option, apply: option }));
+
+        default:
+            return [];
+    }
 }
 
 /** Los mensajes y comandos enviados, para repetirlos con ↑ y ↓. Se mantiene al cambiar de página. */

@@ -8,24 +8,30 @@ import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
 import { useToast } from "@/components/Toast/ToastContext";
 
 import { apiRequest } from "@/lib/api";
-import { runChatCommand } from "@/services/ChatCommandService";
-import { SEND_MAX_LENGTH, SEND_PLATFORMS, sendChatMessage, type SendPlatform } from "@/services/ChatSendService";
-
 import {
     ANNOUNCEMENT_COLORS,
     type ChatSuggestion,
     type Chatter,
-    categoryQuery,
-    categorySuggestions,
     commandPlatforms,
     getSuggestions,
+    paramSuggestions,
     rememberSent,
     sentBefore
 } from "@/lib/chat/chatSuggestions";
-import { type AnnouncementColor, type CommandResult, isCommand } from "@/shared/ChatCommands";
+import { buildCommand, commandParams, findCommand, missingParam, typedCommand } from "@/lib/chat/slashCommands";
+
+import { runChatCommand } from "@/services/ChatCommandService";
+import { SEND_MAX_LENGTH, SEND_PLATFORMS, sendChatMessage, type SendPlatform } from "@/services/ChatSendService";
+
+import {
+    type AnnouncementColor,
+    type ChatCommandInfo as ChatCommand,
+    type CommandResult,
+    isCommand
+} from "@/shared/ChatCommands";
 import { Platform } from "@/shared/Platform";
-import type { StreamCategory } from "@/shared/StreamInfo";
 import type { Channels } from "@/shared/Profile";
+import type { StreamCategory } from "@/shared/StreamInfo";
 
 /** Abre en una ventana aparte la página de la plataforma. */
 function openPage(link: string) {
@@ -58,14 +64,26 @@ interface Props {
     onCommandResult?: (command: string, results: CommandResult[]) => void;
 }
 
+/** Un comando escrito en bloques, como en Discord: su nombre y un recuadro por parámetro. */
+interface SlashState {
+    command: ChatCommand;
+    values: string[];
+}
+
 /** Quita los saltos de línea: el mensaje se envía en una sola línea. */
 function singleLine(value: string) {
     return value.replace(/[\r\n]+/g, " ");
 }
 
+/** El color de una plataforma, para el borde de las fotos y portadas. */
+function platformColor(platform: Platform) {
+    return PLATFORM_INFO[platform as SendPlatform]?.color;
+}
+
 /**
  * Campo fijo bajo el chat para enviar un mensaje a los chats seleccionados.
- * Enter envía; no se permiten saltos de línea. Lo que empieza por / es un comando (/title, /slow...).
+ * Enter envía; no se permiten saltos de línea. Lo que empieza por / es un comando (/title, /slow...): al elegirlo, se
+ * escribe en bloques, con un recuadro para cada parámetro.
  */
 export default function ChatComposer({ channels, isAvailable, onPin, chatters = [], onCommandResult }: Readonly<Props>) {
     const toast = useToast();
@@ -85,19 +103,29 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
     // Posiciones atrás en lo enviado al recorrerlo con ↑ y ↓; 0, escribiendo.
     const [historyBack, setHistoryBack] = useState(0);
 
+    // El comando que se escribe en bloques y el parámetro en el que se está
+    const [slash, setSlash] = useState<SlashState | null>(null);
+    const [activeParam, setActiveParam] = useState(0);
     // El usuario elegido de la lista: un comando sobre él va solo a su plataforma
     const [pickedUser, setPickedUser] = useState<Chatter | null>(null);
-    // Las categorías de /category en cada chat seleccionado
+    // Las categorías encontradas en cada chat seleccionado
     const [categories, setCategories] = useState<Partial<Record<Platform, StreamCategory[]>>>({});
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const paramRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     const targets = SEND_PLATFORMS.filter(platform => selected[platform] && isAvailable(platform));
-    const category = suggestionsClosed || announcing ? null : categoryQuery(text);
+
+    const params = slash ? commandParams(slash.command) : [];
+    const param = slash ? params[activeParam] : undefined;
+    const paramValue = slash?.values[activeParam] ?? "";
+
+    // Las categorías, mientras se escribe en el parámetro de la categoría
+    const categoryQuery = param?.kind === "category" && !suggestionsClosed ? paramValue.trim() : "";
     const categoryTargets = targets.join(",");
 
     useEffect(() => {
-        if (!category) {
+        if (!categoryQuery) {
             setCategories({});
             return;
         }
@@ -109,7 +137,7 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
             void Promise.all(
                 platforms.map(platform =>
                     apiRequest<{ categories: StreamCategory[] }>(
-                        `/api/stream-info/categories?platform=${platform}&q=${encodeURIComponent(category)}`
+                        `/api/stream-info/categories?platform=${platform}&q=${encodeURIComponent(categoryQuery)}`
                     ).then(
                         ({ categories: found }) => [platform, found] as const,
                         () => [platform, []] as const
@@ -124,15 +152,19 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
             cancelled = true;
             window.clearTimeout(timer);
         };
-    }, [category, categoryTargets]);
+    }, [categoryQuery, categoryTargets]);
 
-    const suggestions =
+    const suggestions: ChatSuggestion[] =
         suggestionsClosed || announcing
             ? []
-            : category !== null
-              ? categorySuggestions(text, categories)
-              : getSuggestions(text, chatters);
-    const canSend = !sending && text.trim().length > 0 && targets.length > 0;
+            : param
+              ? paramSuggestions(param, paramValue, chatters, categories)
+              : slash
+                ? []
+                : getSuggestions(text, chatters);
+
+    const slashReady = slash !== null && missingParam(params, slash.values) === -1;
+    const canSend = !sending && targets.length > 0 && (slash ? slashReady : text.trim().length > 0);
 
     // El campo crece con el texto hasta MAX_HEIGHT.
     useLayoutEffect(() => {
@@ -141,15 +173,66 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
 
         textarea.style.height = "auto";
         textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_HEIGHT)}px`;
-    }, [text]);
+    }, [text, slash]);
 
     // Al terminar de enviar, se devuelve el foco al campo.
     useEffect(() => {
-        if (!sending) textareaRef.current?.focus({ preventScroll: true });
+        if (sending) return;
+
+        if (slash) paramRefs.current[activeParam]?.focus({ preventScroll: true });
+        else textareaRef.current?.focus({ preventScroll: true });
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al terminar de enviar
     }, [sending]);
+
+    /** Pasa a escribir el comando en bloques, en su primer parámetro. */
+    function startSlash(command: ChatCommand) {
+        setSlash({ command, values: commandParams(command).map(() => "") });
+        setText("");
+        setHighlighted(0);
+        setSuggestionsClosed(false);
+        focusParam(0);
+    }
+
+    /** Vuelve al texto normal; con `keep`, con el nombre del comando escrito. */
+    function exitSlash(keep: boolean) {
+        if (slash && keep) setText(`/${slash.command.name}`);
+        setSlash(null);
+        setActiveParam(0);
+        setPickedUser(null);
+        setSuggestionsClosed(false);
+        requestAnimationFrame(() => textareaRef.current?.focus());
+    }
+
+    function focusParam(index: number) {
+        setActiveParam(index);
+        setHighlighted(0);
+        requestAnimationFrame(() => {
+            const input = paramRefs.current[index];
+            input?.focus();
+            input?.setSelectionRange(input.value.length, input.value.length);
+        });
+    }
+
+    function setParam(index: number, value: string) {
+        setSlash(current =>
+            current ? { ...current, values: current.values.map((v, i) => (i === index ? value : v)) } : current
+        );
+    }
 
     async function send() {
         if (!canSend) return;
+
+        if (slash) {
+            const missing = missingParam(params, slash.values);
+            if (missing !== -1) {
+                focusParam(missing);
+                return;
+            }
+
+            setSending(true);
+            await runCommand(buildCommand(slash.command, slash.values));
+            return;
+        }
 
         const message = text.trim();
 
@@ -202,6 +285,9 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
                 if (!announcing) rememberSent(command);
                 setText("");
                 setHistoryBack(0);
+                setSlash(null);
+                setActiveParam(0);
+                setPickedUser(null);
             }
 
             if (onCommandResult) {
@@ -249,37 +335,59 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
     }
 
     function complete(suggestion: ChatSuggestion) {
+        // Un comando de la lista: se escribe en bloques
+        const command = !slash && suggestion.key.startsWith("/") ? findCommand(suggestion.key.slice(1)) : undefined;
+        if (command) {
+            startSlash(command);
+            return;
+        }
+
+        if (slash) {
+            setParam(activeParam, suggestion.apply);
+            if (suggestion.user) setPickedUser(suggestion.user);
+
+            // Al siguiente parámetro; en el último, no se sugiere más hasta seguir escribiendo
+            if (activeParam < params.length - 1) focusParam(activeParam + 1);
+            else setSuggestionsClosed(true);
+            return;
+        }
+
         setText(suggestion.apply);
         if (suggestion.user) setPickedUser(suggestion.user);
-        // Tras el comando, se sugiere su argumento (el usuario, el color...)
-        setSuggestionsClosed(Boolean(suggestion.close));
-        setHighlighted(0);
+        setSuggestionsClosed(true);
         textareaRef.current?.focus();
     }
 
-    function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-        if (suggestions.length > 0) {
-            const current = suggestions[Math.min(highlighted, suggestions.length - 1)];
+    /** Las flechas, Tab, Enter y Escape en la lista de sugerencias. true si la tecla era suya. */
+    function handleSuggestionKeys(event: KeyboardEvent, value: string) {
+        if (suggestions.length === 0) return false;
 
-            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                event.preventDefault();
-                const step = event.key === "ArrowDown" ? 1 : -1;
-                setHighlighted(index => (index + step + suggestions.length) % suggestions.length);
-                return;
-            }
+        const current = suggestions[Math.min(highlighted, suggestions.length - 1)];
 
-            if (event.key === "Tab" || (event.key === "Enter" && current.apply.trim() !== text.trim())) {
-                event.preventDefault();
-                complete(current);
-                return;
-            }
-
-            if (event.key === "Escape") {
-                event.preventDefault();
-                setSuggestionsClosed(true);
-                return;
-            }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const step = event.key === "ArrowDown" ? 1 : -1;
+            setHighlighted(index => (index + step + suggestions.length) % suggestions.length);
+            return true;
         }
+
+        if (event.key === "Tab" || (event.key === "Enter" && current.apply.trim() !== value.trim())) {
+            event.preventDefault();
+            complete(current);
+            return true;
+        }
+
+        if (event.key === "Escape") {
+            event.preventDefault();
+            setSuggestionsClosed(true);
+            return true;
+        }
+
+        return false;
+    }
+
+    function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+        if (handleSuggestionKeys(event, text)) return;
 
         // ↑ y ↓ recorren lo enviado, con el campo vacío o mientras se recorre.
         if ((event.key === "ArrowUp" || event.key === "ArrowDown") && (text === "" || historyBack > 0)) {
@@ -296,6 +404,49 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
         }
 
         // Enter (con o sin Shift) nunca inserta un salto de línea.
+        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            void send();
+        }
+    }
+
+    function handleParamKeyDown(event: KeyboardEvent<HTMLInputElement>, index: number) {
+        const value = slash?.values[index] ?? "";
+        const input = event.currentTarget;
+
+        if (handleSuggestionKeys(event, value)) return;
+
+        // Tab y Shift+Tab, de un parámetro a otro
+        if (event.key === "Tab") {
+            const next = index + (event.shiftKey ? -1 : 1);
+            if (next >= 0 && next < params.length) {
+                event.preventDefault();
+                focusParam(next);
+            }
+            return;
+        }
+
+        // Un espacio al final de un parámetro de una palabra pasa al siguiente
+        if (event.key === " " && !params[index]?.rest && value.trim() && input.selectionStart === value.length) {
+            event.preventDefault();
+            if (index < params.length - 1) focusParam(index + 1);
+            return;
+        }
+
+        // Borrar con el parámetro vacío vuelve al anterior; en el primero, deshace los bloques
+        if (event.key === "Backspace" && input.selectionStart === 0 && input.selectionEnd === 0) {
+            event.preventDefault();
+            if (index > 0) focusParam(index - 1);
+            else exitSlash(true);
+            return;
+        }
+
+        if (event.key === "Escape") {
+            event.preventDefault();
+            exitSlash(false);
+            return;
+        }
+
         if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault();
             void send();
@@ -349,10 +500,7 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
                                         <span
                                             className="multi-chat-panel__command-avatar"
                                             style={
-                                                {
-                                                    "--platform-color":
-                                                        PLATFORM_INFO[suggestion.user.platform as SendPlatform]?.color
-                                                } as CSSProperties
+                                                { "--platform-color": platformColor(suggestion.user.platform) } as CSSProperties
                                             }
                                             title={PLATFORM_INFO[suggestion.user.platform as SendPlatform]?.label}
                                         >
@@ -367,18 +515,28 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
                                         </span>
                                     )}
                                     {suggestion.images?.map(image => (
-                                        <img
+                                        <span
                                             key={image.platform}
                                             className="multi-chat-panel__command-image"
-                                            src={image.url}
-                                            alt=""
+                                            style={{ "--platform-color": platformColor(image.platform) } as CSSProperties}
                                             title={PLATFORM_INFO[image.platform as SendPlatform]?.label}
-                                        />
+                                        >
+                                            <img
+                                                src={image.url}
+                                                alt=""
+                                            />
+                                        </span>
                                     ))}
                                     {suggestion.label}
-                                    {suggestion.usage && (
-                                        <span className="multi-chat-panel__command-usage"> {suggestion.usage}</span>
-                                    )}
+                                    {suggestion.params?.map(commandParam => (
+                                        <span
+                                            key={commandParam.name}
+                                            className={`multi-chat-panel__command-param${commandParam.optional ? " multi-chat-panel__command-param--optional" : ""}`}
+                                            title={commandParam.optional ? "Opcional" : undefined}
+                                        >
+                                            {commandParam.name}
+                                        </span>
+                                    ))}
                                 </span>
                                 {suggestion.description && (
                                     <span className="multi-chat-panel__command-description">{suggestion.description}</span>
@@ -462,6 +620,7 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
                 title={announcing ? "Enviar como mensaje normal" : "Enviar como anuncio"}
                 disabled={sending}
                 onClick={() => {
+                    if (slash) exitSlash(false);
                     setAnnouncing(current => !current);
                     textareaRef.current?.focus();
                 }}
@@ -477,30 +636,90 @@ export default function ChatComposer({ channels, isAvailable, onPin, chatters = 
                     title="Enviar un mensaje nuevo al chat de Twitch y fijarlo"
                     disabled={sending}
                     onClick={() => {
-                        onPin(isCommand(text) ? "" : text.trim());
+                        onPin(isCommand(text) || slash ? "" : text.trim());
                         setText("");
+                        if (slash) exitSlash(false);
                     }}
                 >
                     <Pin size={14} />
                 </button>
             )}
 
-            <textarea
-                ref={textareaRef}
-                className="panel-input multi-chat-panel__composer-input"
-                rows={1}
-                value={text}
-                maxLength={SEND_MAX_LENGTH}
-                placeholder={placeholder}
-                disabled={sending}
-                onChange={event => {
-                    setText(singleLine(event.target.value));
-                    setHighlighted(0);
-                    setSuggestionsClosed(false);
-                    setHistoryBack(0);
-                }}
-                onKeyDown={handleKeyDown}
-            />
+            {slash ? (
+                <div
+                    className="panel-input multi-chat-panel__composer-input multi-chat-panel__slash"
+                    onClick={event => {
+                        if (event.target === event.currentTarget) paramRefs.current[activeParam]?.focus();
+                    }}
+                >
+                    <span
+                        className="multi-chat-panel__slash-name"
+                        title={slash.command.description}
+                    >
+                        /{slash.command.name}
+                    </span>
+
+                    {params.map((commandParam, index) => (
+                        <label
+                            key={commandParam.name}
+                            className={`multi-chat-panel__slash-param${commandParam.rest ? " multi-chat-panel__slash-param--rest" : ""}${index === activeParam ? " multi-chat-panel__slash-param--active" : ""}`}
+                        >
+                            <span className="multi-chat-panel__slash-label">{commandParam.name}</span>
+                            <input
+                                ref={element => {
+                                    paramRefs.current[index] = element;
+                                }}
+                                value={slash.values[index] ?? ""}
+                                size={commandParam.rest ? undefined : Math.max((slash.values[index] ?? "").length, 3)}
+                                placeholder={commandParam.optional ? "opcional" : undefined}
+                                maxLength={SEND_MAX_LENGTH}
+                                disabled={sending}
+                                aria-label={commandParam.name}
+                                onFocus={() => {
+                                    if (activeParam !== index) {
+                                        setActiveParam(index);
+                                        setHighlighted(0);
+                                    }
+                                }}
+                                onChange={event => {
+                                    setParam(index, singleLine(event.target.value));
+                                    setHighlighted(0);
+                                    setSuggestionsClosed(false);
+                                }}
+                                onKeyDown={event => handleParamKeyDown(event, index)}
+                            />
+                        </label>
+                    ))}
+
+                    {params.length === 0 && <span className="multi-chat-panel__slash-hint">{slash.command.description}</span>}
+                </div>
+            ) : (
+                <textarea
+                    ref={textareaRef}
+                    className="panel-input multi-chat-panel__composer-input"
+                    rows={1}
+                    value={text}
+                    maxLength={SEND_MAX_LENGTH}
+                    placeholder={placeholder}
+                    disabled={sending}
+                    onChange={event => {
+                        const value = singleLine(event.target.value);
+
+                        // "/ban " (el comando y un espacio): se pasa a escribir en bloques
+                        const command = announcing ? undefined : typedCommand(value);
+                        if (command) {
+                            startSlash(command);
+                            return;
+                        }
+
+                        setText(value);
+                        setHighlighted(0);
+                        setSuggestionsClosed(false);
+                        setHistoryBack(0);
+                    }}
+                    onKeyDown={handleKeyDown}
+                />
+            )}
 
             <button
                 type="submit"
