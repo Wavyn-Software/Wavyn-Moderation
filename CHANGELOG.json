@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.20",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.20\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): /timeout sugiere las mismas duraciones que los botones de moderación (de 1s a 14d), y en la web también se ofrecen todas para Kick, ajustadas a su rango (1 minuto a 7 días) como en la app\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.19",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.19\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): en las encuestas y predicciones de la web, la duración con el desplegable de Wavyn, los votos extra con un interruptor y sus puntos, y el botón de empezar destacado, como en la app\n",
