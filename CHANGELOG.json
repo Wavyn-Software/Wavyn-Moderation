@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.17",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.17\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(ui): confirmación en un tooltip junto al botón en lugar del confirm del navegador, para borrar las recompensas de Kick\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.16",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.16\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): la información del directo solo muestra los campos de las plataformas donde se puede cambiar; en un canal que se modera, lo que tiene y el enlace a su página\n",
