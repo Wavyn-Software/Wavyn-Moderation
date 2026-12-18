@@ -195,6 +195,11 @@
     align-items: center;
     gap: 8px;
 
+    // El botón de la cabecera (editar los grupos), a la derecha
+    .channel-section__action {
+      margin-left: auto;
+    }
+
     > span {
       display: flex;
       color: var(--platform-color);

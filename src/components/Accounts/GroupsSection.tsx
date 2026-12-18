@@ -1,7 +1,7 @@
 // src/components/Accounts/GroupsSection.tsx
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import GroupForm from "@/components/Accounts/GroupForm";
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
@@ -25,6 +25,12 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
     const [editing, setEditing] = useState<string | null>(null);
     const [removing, setRemoving] = useState<ChannelGroup | null>(null);
     const [saving, setSaving] = useState(false);
+
+    // Desde «Editar grupos» del inicio (/profile#grupos), se baja hasta aquí
+    const sectionRef = useRef<HTMLElement>(null);
+    useEffect(() => {
+        if (window.location.hash === "#grupos") sectionRef.current?.scrollIntoView({ block: "start" });
+    }, []);
 
     async function send(method: "POST" | "PUT" | "DELETE", body: unknown, errorTitle: string) {
         setSaving(true);
@@ -61,7 +67,11 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
     const canCreate = MODERATED_PLATFORMS.some(platform => profile.channels[platform]);
 
     return (
-        <section className="home-pages">
+        <section
+            ref={sectionRef}
+            id="grupos"
+            className="home-pages"
+        >
             <div className="home-pages-header home-pages-header--actions">
                 <div>
                     <h2>Grupos</h2>

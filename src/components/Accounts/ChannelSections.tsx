@@ -1,5 +1,6 @@
 // src/components/Accounts/ChannelSections.tsx
 
+import { Pencil } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -50,12 +51,21 @@ function Row({ to, name, avatarUrl, live, own, children }: Readonly<RowProps>) {
     );
 }
 
-function Section({ title, icon, children }: Readonly<{ title: string; icon?: ReactNode; children: ReactNode }>) {
+interface SectionProps {
+    title: string;
+    icon?: ReactNode;
+    /** A la derecha del título. */
+    action?: ReactNode;
+    children: ReactNode;
+}
+
+function Section({ title, icon, action, children }: Readonly<SectionProps>) {
     return (
         <section className="home-pages">
             <div className="home-pages-header channel-section__header">
                 {icon}
                 <h2>{title}</h2>
+                {action && <div className="channel-section__action">{action}</div>}
             </div>
 
             {children}
@@ -126,7 +136,18 @@ function PlatformSection({ profile, targets, platform }: Readonly<Props & { plat
 export default function ChannelSections({ profile, targets }: Readonly<Props>) {
     return (
         <div className="channel-sections">
-            <Section title="Grupos">
+            <Section
+                title="Grupos"
+                action={
+                    <Link
+                        to="/profile#grupos"
+                        className="panel-button"
+                    >
+                        <Pencil size={14} />
+                        Editar grupos
+                    </Link>
+                }
+            >
                 {profile.groups.length === 0 && (
                     <p className="group-empty">
                         Todavía no tienes ningún grupo. <Link to="/profile">Créalo en tu perfil</Link>.
