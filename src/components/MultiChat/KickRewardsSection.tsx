@@ -4,6 +4,7 @@ import { ExternalLink, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import PanelSection from "@/components/Panel/PanelSection";
+import ConfirmButton from "@/components/ui/ConfirmButton";
 import { useToast } from "@/components/Toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 import type { KickReward, KickRewards } from "@/shared/KickReward";
@@ -153,19 +154,15 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                                 >
                                     <Pencil size={13} />
                                 </button>
-                                <button
-                                    type="button"
+                                <ConfirmButton
                                     className="kick-rewards__button kick-rewards__button--danger"
                                     title="Borrar"
                                     disabled={busy}
-                                    onClick={() => {
-                                        if (window.confirm(`¿Borrar la recompensa «${reward.title}»?`)) {
-                                            void send("DELETE", { id: reward.id }, "Recompensa borrada");
-                                        }
-                                    }}
+                                    message={`¿Borrar la recompensa «${reward.title}»?`}
+                                    onConfirm={() => void send("DELETE", { id: reward.id }, "Recompensa borrada")}
                                 >
                                     <Trash2 size={13} />
-                                </button>
+                                </ConfirmButton>
                             </li>
                         ))}
                     </ul>
