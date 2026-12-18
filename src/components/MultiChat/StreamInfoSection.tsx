@@ -5,7 +5,6 @@ import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import PanelSection from "@/components/Panel/PanelSection";
 import { useToast } from "@/components/Toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
@@ -355,32 +354,60 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
         return <p className="stream-info__notice">Cargando la información del directo...</p>;
     }
 
-    return (
-        <>
-            <PanelSection
-                title="Título del directo"
-                description="Se cambia a la vez en las plataformas marcadas."
-            >
-                <div className="stream-info__title">
-                    <input
-                        className="panel-input panel-text"
-                        type="text"
-                        value={title}
-                        disabled={saving || targets.length === 0}
-                        placeholder="Título del directo"
-                        aria-label="Título del directo"
-                        onChange={event => setTitle(event.target.value)}
+    // Una columna por plataforma y otra, la de todas, con el título común y el botón de guardar
+    const all = (
+        <section className="stream-info__platform stream-info__all">
+            <h3>
+                {platforms.map(platform => (
+                    <SimpleIconComponent
+                        key={platform}
+                        icon={ICONS[platform]}
+                        color={`#${ICONS[platform].hex}`}
+                        size={14}
                     />
+                ))}
+                Todas
+            </h3>
 
-                    {Number.isFinite(limit) && (
-                        <small className={tooLong ? "stream-info__count stream-info__count--over" : "stream-info__count"}>
-                            {title.trim().length}/{limit}
-                        </small>
-                    )}
-                </div>
-            </PanelSection>
+            <p className="stream-info__hint">
+                El título se cambia a la vez en las plataformas con «Cambiar el título aquí» activado.
+            </p>
 
-            <div className="stream-info__platforms">
+            <div className="stream-info__title">
+                <input
+                    className="panel-input panel-text"
+                    type="text"
+                    value={title}
+                    disabled={saving || targets.length === 0}
+                    placeholder="Título del directo"
+                    aria-label="Título del directo"
+                    onChange={event => setTitle(event.target.value)}
+                />
+
+                {Number.isFinite(limit) && (
+                    <small className={tooLong ? "stream-info__count stream-info__count--over" : "stream-info__count"}>
+                        {title.trim().length}/{limit}
+                    </small>
+                )}
+            </div>
+
+            <button
+                type="button"
+                className="panel-button stream-info__save"
+                disabled={saving || tooLong || (!changesTitle && !changesCategory)}
+                onClick={() => void save()}
+            >
+                {saving ? "Guardando..." : "Guardar cambios"}
+            </button>
+        </section>
+    );
+
+    return (
+        <div className="stream-info__wrap">
+            <div
+                className="stream-info__layout"
+                style={{ "--platform-count": platforms.length } as CSSProperties}
+            >
                 {platforms.map(platform => {
                     const value = loaded[platform];
                     const info = infoOf(platform);
@@ -488,18 +515,9 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
                         </section>
                     );
                 })}
-            </div>
 
-            <div className="stream-info__actions">
-                <button
-                    type="button"
-                    className="panel-button"
-                    disabled={saving || tooLong || (!changesTitle && !changesCategory)}
-                    onClick={() => void save()}
-                >
-                    {saving ? "Guardando..." : "Guardar cambios"}
-                </button>
+                {all}
             </div>
-        </>
+        </div>
     );
 }
