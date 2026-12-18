@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.13",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.13\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): la información del directo como los comandos: un campo para el título y otro para la categoría (con autocompletado y las portadas de Twitch y Kick), con los interruptores de cada plataforma a su izquierda\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.12",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.12\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): módulo «Información del directo» en la página de moderación (título, categoría y etiquetas, en columnas por plataforma)\n",
