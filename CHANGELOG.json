@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.5",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.5\n3 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): módulos de solicitudes de desbaneo (aceptar o rechazar con respuesta) y términos bloqueados de Twitch, y etiquetas del directo de Twitch y Kick en el panel del directo\n- feat(multi-chat): encuestas y predicciones de Twitch en el panel del directo del canal propio; en los que se moderan se abre su chat de Twitch, y las de Kick, en el suyo\n- feat(multi-chat): más comandos de Twitch (/clip, /marker, /shoutout, /raid, /unraid, /commercial, /warn, /vip, /unvip, /mod, /unmod; en Kick abren su chat, y lo que solo puede el dueño del canal abre su gestor del directo), autocompletado de @usuario y ↑/↓ para repetir lo enviado; permisos de Twitch para los paneles que vienen\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.4",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.4\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): comandos en el campo del chat (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /announcement, /pin, /timeout, /ban, /unban) con sugerencias al escribir /; botón de anuncio con su color y el de fijar mensaje a su lado (fuera de la cabecera); y botón del directo para cambiar el título y la categoría del canal propio en Twitch y Kick (en los que se moderan, se abre su página)\n",
