@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.12",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.12\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): módulo «Información del directo» en la página de moderación (título, categoría y etiquetas, en columnas por plataforma)\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.11",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.11\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): la información del directo en columnas, una por plataforma y otra, la de todas, con el título común y el botón de guardar (en estrecho, una debajo de otra)\n",
