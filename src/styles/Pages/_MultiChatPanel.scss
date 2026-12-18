@@ -1767,6 +1767,58 @@ button.multi-chat-panel__author-name {
     }
   }
 
+  // Una duración, con el desplegable
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  &__label {
+    color: $text-muted;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  // Votos extra con puntos del canal: el interruptor y, activado, los puntos
+  &__extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-height: 32px;
+  }
+
+  &__switch-label {
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &__points {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $text-muted;
+    font-size: 12px;
+
+    input {
+      width: 110px;
+    }
+  }
+
+  &__submit {
+    @include button-primary;
+
+    align-self: flex-end;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
   &__results {
     display: flex;
     flex-direction: column;

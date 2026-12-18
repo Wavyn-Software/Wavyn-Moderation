@@ -4,6 +4,7 @@ import { ExternalLink, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import PanelSection from "@/components/Panel/PanelSection";
+import Select from "@/components/ui/Select";
 import { useToast } from "@/components/Toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 import type { Poll, Polls, Prediction } from "@/shared/Polls";
@@ -33,6 +34,37 @@ const PREDICTION_WINDOWS = [
 const errorText = (error: unknown) => (error instanceof Error ? error.message : "No se pudo completar la acción.");
 
 /** Segundos que quedan desde `startedAt`, o null si ya ha pasado. */
+/** Una duración, con el desplegable de Wavyn (las mismas que en la app). */
+function DurationChoice({
+    label,
+    options,
+    value,
+    disabled,
+    onChange
+}: Readonly<{
+    label: string;
+    options: readonly { label: string; seconds: number }[];
+    value: number;
+    disabled: boolean;
+    onChange: (seconds: number) => void;
+}>) {
+    return (
+        <div className="polls__field">
+            <span className="polls__label">{label}</span>
+            <Select
+                label={label}
+                value={value}
+                options={options.map(option => ({ value: option.seconds, label: option.label }))}
+                disabled={disabled}
+                onChange={onChange}
+            />
+        </div>
+    );
+}
+
+/** Puntos del canal que cuesta cada voto extra, al activarlos. */
+const DEFAULT_EXTRA_POINTS = 100;
+
 function remaining(startedAt: string | null, seconds: number, now: number) {
     if (!startedAt) return null;
 
@@ -425,43 +457,47 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
                                     onChange={setChoices}
                                 />
 
-                                <div className="polls__row">
-                                    <label>
-                                        Duración
-                                        <select
-                                            className="panel-input"
-                                            value={duration}
+                                <DurationChoice
+                                    label="Duración"
+                                    options={POLL_DURATIONS}
+                                    value={duration}
+                                    disabled={busy}
+                                    onChange={setDuration}
+                                />
+
+                                <div className="polls__extra">
+                                    <label className={`panel-switch ${busy ? "panel-switch--disabled" : ""}`}>
+                                        <input
+                                            type="checkbox"
+                                            role="switch"
+                                            checked={points > 0}
                                             disabled={busy}
-                                            onChange={event => setDuration(Number(event.target.value))}
-                                        >
-                                            {POLL_DURATIONS.map(option => (
-                                                <option
-                                                    key={option.seconds}
-                                                    value={option.seconds}
-                                                >
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            onChange={({ target }) => setPoints(target.checked ? DEFAULT_EXTRA_POINTS : 0)}
+                                        />
+                                        <span className="panel-switch__track" />
+                                        <span className="polls__switch-label">Votos extra con puntos del canal</span>
                                     </label>
 
-                                    <label title="Votos extra con puntos del canal; 0, sin votos extra">
-                                        Puntos por voto extra
-                                        <input
-                                            className="panel-input"
-                                            type="number"
-                                            min={0}
-                                            step={10}
-                                            value={points}
-                                            disabled={busy}
-                                            onChange={event => setPoints(Math.max(0, Number(event.target.value) || 0))}
-                                        />
-                                    </label>
+                                    {points > 0 && (
+                                        <label className="polls__points">
+                                            <input
+                                                className="panel-input"
+                                                type="number"
+                                                min={1}
+                                                step={10}
+                                                value={points}
+                                                disabled={busy}
+                                                aria-label="Puntos por voto extra"
+                                                onChange={event => setPoints(Math.max(1, Number(event.target.value) || 1))}
+                                            />
+                                            <span>puntos por voto</span>
+                                        </label>
+                                    )}
                                 </div>
 
                                 <button
                                     type="submit"
-                                    className="panel-button"
+                                    className="panel-button polls__submit"
                                     disabled={busy || !pollTitle.trim() || choices.filter(choice => choice.trim()).length < 2}
                                 >
                                     Empezar encuesta
@@ -510,30 +546,17 @@ export default function PollsSection({ extra, blocked, kickLink, openLink }: Rea
                                     onChange={setOutcomes}
                                 />
 
-                                <div className="polls__row">
-                                    <label>
-                                        Apuestas abiertas
-                                        <select
-                                            className="panel-input"
-                                            value={predictionWindow}
-                                            disabled={busy}
-                                            onChange={event => setPredictionWindow(Number(event.target.value))}
-                                        >
-                                            {PREDICTION_WINDOWS.map(option => (
-                                                <option
-                                                    key={option.seconds}
-                                                    value={option.seconds}
-                                                >
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                </div>
+                                <DurationChoice
+                                    label="Apuestas abiertas"
+                                    options={PREDICTION_WINDOWS}
+                                    value={predictionWindow}
+                                    disabled={busy}
+                                    onChange={setPredictionWindow}
+                                />
 
                                 <button
                                     type="submit"
-                                    className="panel-button"
+                                    className="panel-button polls__submit"
                                     disabled={
                                         busy || !predictionTitle.trim() || outcomes.filter(outcome => outcome.trim()).length < 2
                                     }
