@@ -235,7 +235,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                                         disabled={busy}
                                         onChange={event => setDraft({ ...draft, userInput: event.target.checked })}
                                     />
-                                    Pide un texto al canjearla
+                                    Pide un texto al reclamarla
                                 </label>
                                 <label>
                                     <input
@@ -244,7 +244,7 @@ export default function KickRewardsSection({ extra, twitchLink, openLink }: Read
                                         disabled={busy}
                                         onChange={event => setDraft({ ...draft, skipQueue: event.target.checked })}
                                     />
-                                    Completar los canjes sola
+                                    Se completa sola al reclamarla
                                 </label>
                             </div>
 
