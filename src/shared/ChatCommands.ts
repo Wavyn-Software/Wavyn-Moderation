@@ -19,7 +19,17 @@ export type ChatCommand =
     | { kind: "pin"; seconds?: number; text: string }
     | { kind: "ban"; user: string; reason?: string }
     | { kind: "timeout"; user: string; seconds: number; reason?: string }
-    | { kind: "unban"; user: string };
+    | { kind: "unban"; user: string }
+    | { kind: "warn"; user: string; reason: string }
+    | { kind: "shoutout"; channel: string }
+    | { kind: "marker"; note?: string }
+    /** Segundos de la pausa publicitaria. */
+    | { kind: "commercial"; length: number }
+    | { kind: "raid"; channel: string }
+    | { kind: "unraid" }
+    | { kind: "vip"; user: string; on: boolean }
+    | { kind: "mod"; user: string; on: boolean }
+    | { kind: "clip" };
 
 export interface ChatCommandInfo {
     /** Nombre sin la barra. */
@@ -59,6 +69,22 @@ export const CHAT_COMMANDS: readonly ChatCommandInfo[] = [
         description: "Envía y fija un mensaje; sin duración, hasta el final del directo (Twitch)",
         aliases: ["fijar"]
     },
+    { name: "clip", description: "Crea un clip de los últimos segundos (Twitch)" },
+    { name: "marker", usage: "[nota]", description: "Marca este momento del directo (Twitch)" },
+    { name: "shoutout", usage: "<canal>", description: "Recomienda otro canal (Twitch)", aliases: ["so"] },
+    { name: "raid", usage: "<canal>", description: "Prepara una raid a otro canal (Twitch)" },
+    { name: "unraid", description: "Cancela la raid (Twitch)" },
+    {
+        name: "commercial",
+        usage: "[30 | 60 | 90 | 120 | 150 | 180]",
+        description: "Pausa publicitaria (Twitch)",
+        aliases: ["ad"]
+    },
+    { name: "warn", usage: "<usuario> <motivo>", description: "Advierte a un usuario (Twitch)" },
+    { name: "vip", usage: "<usuario>", description: "Hace VIP a un usuario (Twitch)" },
+    { name: "unvip", usage: "<usuario>", description: "Quita el VIP (Twitch)" },
+    { name: "mod", usage: "<usuario>", description: "Hace moderador a un usuario (Twitch)" },
+    { name: "unmod", usage: "<usuario>", description: "Quita el moderador (Twitch)" },
     {
         name: "timeout",
         usage: "<usuario> [duración] [motivo]",
@@ -296,6 +322,37 @@ function readCommand(input: string): ChatCommand {
                 ? { kind: "timeout", user, seconds: DEFAULT_TIMEOUT, reason: more }
                 : { kind: "timeout", user, seconds, reason: reason || undefined };
         }
+        case "warn": {
+            const [user, reason] = userAndRest(rest, "/warn <usuario> <motivo>");
+            if (!reason) throw new UsageError("Uso: /warn <usuario> <motivo>");
+            return { kind: "warn", user, reason };
+        }
+        case "shoutout":
+        case "so":
+            return { kind: "shoutout", channel: userAndRest(rest, "/shoutout <canal>")[0] };
+        case "marker":
+        case "marcador":
+            return { kind: "marker", note: rest || undefined };
+        case "commercial":
+        case "ad":
+        case "ads": {
+            const length = rest ? parseDuration(rest, 1) : 30;
+            if (length === null) throw new UsageError("Uso: /commercial [30, 60, 90, 120, 150 o 180]");
+            return { kind: "commercial", length };
+        }
+        case "raid":
+            return { kind: "raid", channel: userAndRest(rest, "/raid <canal>")[0] };
+        case "unraid":
+            return { kind: "unraid" };
+        case "vip":
+        case "unvip":
+            return { kind: "vip", user: userAndRest(rest, `/${name} <usuario>`)[0], on: name === "vip" };
+        case "mod":
+        case "unmod":
+            return { kind: "mod", user: userAndRest(rest, `/${name} <usuario>`)[0], on: name === "mod" };
+        case "clip":
+            return { kind: "clip" };
+
         case "unban":
         case "untimeout": {
             const [user] = userAndRest(rest, "/unban <usuario>");

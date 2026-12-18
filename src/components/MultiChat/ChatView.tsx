@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, Check, MessageSquareText, Pause, Pin, PinOff, X } from "lucide-react";
+import { useMemo } from "react";
 
 import ChatComposer from "@/components/MultiChat/ChatComposer";
 import { PinModal, ReasonModal, TimeoutModal } from "@/components/MultiChat/ModerationModals";
@@ -107,6 +108,16 @@ export default function ChatView({
     onDeleted
 }: Readonly<Props>) {
     const { messages, heldMessages, resolveHeld, remove, removeByUserId } = chat;
+
+    // Quienes han escrito, el más reciente primero: se sugieren al escribir @ en el campo.
+    const chatters = useMemo(() => {
+        const names = new Set<string>();
+        for (let index = messages.length - 1; index >= 0; index--) {
+            const name = messages[index].user?.username;
+            if (name) names.add(name);
+        }
+        return [...names];
+    }, [messages]);
 
     const tooltip = useTooltip();
 
@@ -292,6 +303,7 @@ export default function ChatView({
                 <ChatComposer
                     channels={channels}
                     isAvailable={isConnected}
+                    chatters={chatters}
                     onPin={canPinTwitch ? text => pin.setPinModal({ text }) : undefined}
                 />
             )}

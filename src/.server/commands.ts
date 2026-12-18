@@ -132,6 +132,47 @@ async function runOn(user: string, target: CommandTarget, command: ChatCommand):
             return done("Mensaje enviado y fijado.");
         }
 
+        case "warn": {
+            if (kick) return kickChat(login, "advertir a usuarios");
+            const id = await userId(user, target, command.user);
+            await Twitch.warnUser(user, channelId, id, command.reason);
+            return done(`Advertencia enviada a ${command.user}.`);
+        }
+
+        case "shoutout": {
+            if (kick) return kickChat(login, "recomendar otros canales");
+            const id = await userId(user, target, command.channel);
+            await Twitch.shoutout(user, channelId, id);
+            return done(`Recomendación de ${command.channel} enviada.`);
+        }
+
+        case "clip": {
+            if (kick) return kickChat(login, "crear clips");
+            return { ...done("Clip creado."), link: await Twitch.createClip(user, channelId) };
+        }
+
+        case "marker":
+        case "commercial":
+        case "raid":
+        case "unraid":
+        case "vip":
+        case "mod": {
+            if (kick) return kickChat(login, "hacerlo");
+            // Twitch solo los deja al dueño del canal (y los marcadores, pausas y raids a sus editores, en su gestor).
+            if (!(await isOwn(user, target))) {
+                const manager = ["marker", "commercial", "raid", "unraid"].includes(command.kind);
+                return {
+                    platform,
+                    success: false,
+                    error: manager
+                        ? "Twitch solo deja hacerlo al dueño del canal desde otras aplicaciones: se abre su gestor del directo."
+                        : "Twitch solo deja hacerlo al dueño del canal.",
+                    link: manager ? Twitch.streamManagerUrl(login) : undefined
+                };
+            }
+            return done(await runOwnTwitch(user, target, command));
+        }
+
         case "ban": {
             const id = await userId(user, target, command.user);
             await (kick ? Kick : Twitch).banUser(user, channelId, id, undefined, command.reason);
@@ -151,6 +192,34 @@ async function runOn(user: string, target: CommandTarget, command: ChatCommand):
             await (kick ? Kick : Twitch).unbanUser(user, channelId, id);
             return done(`Sanción de ${command.user} quitada.`);
         }
+    }
+}
+
+/** Lo que en Twitch solo puede hacer el dueño del canal: el mensaje si ha ido bien. */
+async function runOwnTwitch(user: string, target: CommandTarget, command: ChatCommand): Promise<string> {
+    const { channelId } = target;
+
+    switch (command.kind) {
+        case "marker":
+            await Twitch.createMarker(user, channelId, command.note);
+            return "Marcador creado.";
+        case "commercial":
+            await Twitch.startCommercial(user, channelId, command.length);
+            return `Pausa publicitaria de ${command.length} s.`;
+        case "raid":
+            await Twitch.startRaid(user, channelId, await userId(user, target, command.channel));
+            return `Raid a ${command.channel} preparada: sale en 90 s o al confirmarla en Twitch.`;
+        case "unraid":
+            await Twitch.cancelRaid(user, channelId);
+            return "Raid cancelada.";
+        case "vip":
+            await Twitch.setVip(user, channelId, await userId(user, target, command.user), command.on);
+            return command.on ? `${command.user} ahora es VIP.` : `${command.user} ya no es VIP.`;
+        case "mod":
+            await Twitch.setModerator(user, channelId, await userId(user, target, command.user), command.on);
+            return command.on ? `${command.user} ahora es moderador.` : `${command.user} ya no es moderador.`;
+        default:
+            throw new HttpError(400, "Ese comando no es de los del dueño del canal.");
     }
 }
 

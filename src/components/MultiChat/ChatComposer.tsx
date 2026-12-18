@@ -10,7 +10,8 @@ import { useToast } from "@/components/Toast/ToastContext";
 import { runChatCommand } from "@/services/ChatCommandService";
 import { SEND_MAX_LENGTH, SEND_PLATFORMS, sendChatMessage, type SendPlatform } from "@/services/ChatSendService";
 
-import { type AnnouncementColor, type ChatCommandInfo, isCommand, suggestCommands } from "@/shared/ChatCommands";
+import { type ChatSuggestion, getSuggestions, rememberSent, sentBefore } from "@/lib/chat/chatSuggestions";
+import { type AnnouncementColor, isCommand } from "@/shared/ChatCommands";
 import { Platform } from "@/shared/Platform";
 import type { Channels } from "@/shared/Profile";
 
@@ -42,6 +43,8 @@ interface Props {
     isAvailable: (platform: SendPlatform) => boolean;
     /** Abre el modal para fijar un mensaje nuevo con lo escrito (solo con Twitch conectado). */
     onPin?: (text: string) => void;
+    /** Nombres de quienes han escrito en el chat, el más reciente primero: se sugieren al escribir @. */
+    chatters?: readonly string[];
 }
 
 /** Quita los saltos de línea: el mensaje se envía en una sola línea. */
@@ -53,7 +56,7 @@ function singleLine(value: string) {
  * Campo fijo bajo el chat para enviar un mensaje a los chats seleccionados.
  * Enter envía; no se permiten saltos de línea. Lo que empieza por / es un comando (/title, /slow...).
  */
-export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<Props>) {
+export default function ChatComposer({ channels, isAvailable, onPin, chatters = [] }: Readonly<Props>) {
     const toast = useToast();
 
     const [text, setText] = useState("");
@@ -68,10 +71,12 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
     // Modo anuncio (botón del megáfono): el texto se envía como /announcement con el color elegido
     const [announcing, setAnnouncing] = useState(false);
     const [announcementColor, setAnnouncementColor] = useState<AnnouncementColor>("primary");
+    // Posiciones atrás en lo enviado al recorrerlo con ↑ y ↓; 0, escribiendo.
+    const [historyBack, setHistoryBack] = useState(0);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-    const suggestions = suggestionsClosed || announcing ? [] : suggestCommands(text);
+    const suggestions = suggestionsClosed || announcing ? [] : getSuggestions(text, chatters);
 
     const targets = SEND_PLATFORMS.filter(platform => selected[platform] && isAvailable(platform));
     const canSend = !sending && text.trim().length > 0 && targets.length > 0;
@@ -113,7 +118,9 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
             const failed = results.filter(result => !result.success);
 
             if (failed.length < results.length) {
+                rememberSent(message);
                 setText("");
+                setHistoryBack(0);
             }
 
             for (const result of failed) {
@@ -138,14 +145,25 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
             const results = await runChatCommand(channels, targets, command);
 
             if (results.some(result => result.success)) {
+                if (!announcing) rememberSent(command);
                 setText("");
+                setHistoryBack(0);
             }
 
             for (const result of results) {
                 const label = PLATFORM_INFO[result.platform as SendPlatform]?.label ?? result.platform;
                 const link = result.link;
 
-                if (result.success) {
+                if (result.success && link) {
+                    // Lo creado tiene su página (un clip)
+                    toast.success({
+                        title: label,
+                        message: result.message ?? "Hecho.",
+                        actionLabel: "Abrir",
+                        duration: 10_000,
+                        onClick: () => window.open(link, "_blank", "noopener")
+                    });
+                } else if (result.success) {
                     toast.success({ title: label, message: result.message ?? "Hecho." });
                 } else if (link) {
                     // Lo que la plataforma no deja hacer desde aquí se hace en su página. El navegador solo deja abrir
@@ -171,8 +189,8 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
         }
     }
 
-    function complete(command: ChatCommandInfo) {
-        setText(`/${command.name} `);
+    function complete(suggestion: ChatSuggestion) {
+        setText(suggestion.apply);
         setSuggestionsClosed(true);
         textareaRef.current?.focus();
     }
@@ -188,7 +206,7 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
                 return;
             }
 
-            if (event.key === "Tab" || (event.key === "Enter" && `/${current.name}` !== text.trim().toLowerCase())) {
+            if (event.key === "Tab" || (event.key === "Enter" && current.apply.trim() !== text.trim())) {
                 event.preventDefault();
                 complete(current);
                 return;
@@ -199,6 +217,20 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
                 setSuggestionsClosed(true);
                 return;
             }
+        }
+
+        // ↑ y ↓ recorren lo enviado, con el campo vacío o mientras se recorre.
+        if ((event.key === "ArrowUp" || event.key === "ArrowDown") && (text === "" || historyBack > 0)) {
+            const back = historyBack + (event.key === "ArrowUp" ? 1 : -1);
+            const previous = back > 0 ? sentBefore(back) : "";
+
+            if (previous !== undefined) {
+                event.preventDefault();
+                setHistoryBack(back);
+                setText(previous);
+                setSuggestionsClosed(true);
+            }
+            return;
         }
 
         // Enter (con o sin Shift) nunca inserta un salto de línea.
@@ -229,11 +261,11 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
                 <ul
                     className="multi-chat-panel__commands"
                     role="listbox"
-                    aria-label="Comandos"
+                    aria-label="Sugerencias"
                 >
-                    {suggestions.map((command, index) => (
+                    {suggestions.map((suggestion, index) => (
                         <li
-                            key={command.name}
+                            key={suggestion.key}
                             role="option"
                             aria-selected={index === highlighted}
                         >
@@ -242,13 +274,17 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
                                 className={`multi-chat-panel__command${index === highlighted ? " multi-chat-panel__command--active" : ""}`}
                                 onMouseDown={event => event.preventDefault()}
                                 onMouseEnter={() => setHighlighted(index)}
-                                onClick={() => complete(command)}
+                                onClick={() => complete(suggestion)}
                             >
                                 <span className="multi-chat-panel__command-name">
-                                    /{command.name}
-                                    {command.usage && <span className="multi-chat-panel__command-usage"> {command.usage}</span>}
+                                    {suggestion.label}
+                                    {suggestion.usage && (
+                                        <span className="multi-chat-panel__command-usage"> {suggestion.usage}</span>
+                                    )}
                                 </span>
-                                <span className="multi-chat-panel__command-description">{command.description}</span>
+                                {suggestion.description && (
+                                    <span className="multi-chat-panel__command-description">{suggestion.description}</span>
+                                )}
                             </button>
                         </li>
                     ))}
@@ -363,6 +399,7 @@ export default function ChatComposer({ channels, isAvailable, onPin }: Readonly<
                     setText(singleLine(event.target.value));
                     setHighlighted(0);
                     setSuggestionsClosed(false);
+                    setHistoryBack(0);
                 }}
                 onKeyDown={handleKeyDown}
             />

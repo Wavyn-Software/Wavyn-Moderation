@@ -64,8 +64,9 @@ export const OAUTH: Record<Provider, ProviderConfig> = {
         // Los avisos de todas las acciones de moderación, para el historial, piden además poder ver los términos bloqueados,
         // las solicitudes de desbaneo, los moderadores y los VIP.
         // channel:read:redemptions: las recompensas reclamadas en el canal de la cuenta.
-        // moderator:manage:announcements: los anuncios del chat; channel:manage:broadcast: el título y la categoría del
-        // canal propio.
+        // moderator:manage:announcements: los anuncios del chat; channel:manage:broadcast: el título, la categoría y los
+        // marcadores del canal propio. El resto, para los comandos y paneles del Multi Chat (shoutouts, raids, VIP,
+        // moderadores, encuestas, predicciones, clips, solicitudes de desbaneo y términos bloqueados).
         scopes: [
             "moderator:manage:chat_messages",
             "moderator:manage:banned_users",
@@ -83,7 +84,17 @@ export const OAUTH: Record<Provider, ProviderConfig> = {
             "user:read:chat",
             "user:write:chat",
             "moderator:manage:announcements",
-            "channel:manage:broadcast"
+            "channel:manage:broadcast",
+            "moderator:manage:shoutouts",
+            "moderator:manage:unban_requests",
+            "moderator:manage:blocked_terms",
+            "channel:edit:commercial",
+            "channel:manage:raids",
+            "channel:manage:vips",
+            "channel:manage:moderators",
+            "channel:manage:polls",
+            "channel:manage:predictions",
+            "clips:edit"
         ],
         // Twitch no admite PKCE.
         options: { pkce: false },

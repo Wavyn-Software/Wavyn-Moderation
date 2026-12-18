@@ -486,3 +486,65 @@ export async function searchCategories(userId: string, query: string) {
         imageUrl: box_art_url?.replace("52x72", "104x144") || undefined
     }));
 }
+
+/** Recomienda otro canal en el chat (un shoutout). Twitch deja uno cada 2 minutos. */
+export async function shoutout(userId: string, channelId: string, targetId: string) {
+    const { accountId } = await getCredentials(userId, Platform.Twitch);
+
+    await request(userId, "/chat/shoutouts", {
+        method: "POST",
+        query: { from_broadcaster_id: channelId, to_broadcaster_id: targetId, moderator_id: accountId }
+    });
+}
+
+/** Marca el momento actual del directo. */
+export async function createMarker(userId: string, channelId: string, description?: string) {
+    if (description && description.length > 140)
+        throw new HttpError(400, "La nota del marcador no puede superar los 140 caracteres.");
+
+    await request(userId, "/streams/markers", { method: "POST", body: { user_id: channelId, description } });
+}
+
+/** Las duraciones de una pausa publicitaria que acepta Twitch. */
+export const COMMERCIAL_LENGTHS = [30, 60, 90, 120, 150, 180];
+
+export async function startCommercial(userId: string, channelId: string, length: number) {
+    if (!COMMERCIAL_LENGTHS.includes(length)) {
+        throw new HttpError(400, "La pausa publicitaria debe durar 30, 60, 90, 120, 150 o 180 segundos.");
+    }
+
+    await request(userId, "/channels/commercial", { method: "POST", body: { broadcaster_id: channelId, length } });
+}
+
+/** Prepara una raid: Twitch envía a los espectadores a los 90 segundos o al confirmarla en Twitch. */
+export async function startRaid(userId: string, channelId: string, targetId: string) {
+    await request(userId, "/raids", { method: "POST", query: { from_broadcaster_id: channelId, to_broadcaster_id: targetId } });
+}
+
+export async function cancelRaid(userId: string, channelId: string) {
+    await request(userId, "/raids", { method: "DELETE", query: { broadcaster_id: channelId } });
+}
+
+export async function setVip(userId: string, channelId: string, targetId: string, vip: boolean) {
+    await request(userId, "/channels/vips", {
+        method: vip ? "POST" : "DELETE",
+        query: { broadcaster_id: channelId, user_id: targetId }
+    });
+}
+
+export async function setModerator(userId: string, channelId: string, targetId: string, moderator: boolean) {
+    await request(userId, "/moderation/moderators", {
+        method: moderator ? "POST" : "DELETE",
+        query: { broadcaster_id: channelId, user_id: targetId }
+    });
+}
+
+/** Crea un clip de los últimos segundos del directo: su dirección. */
+export async function createClip(userId: string, channelId: string): Promise<string> {
+    const { data } = await request<{ id: string }>(userId, "/clips", { method: "POST", query: { broadcaster_id: channelId } });
+    const id = data[0]?.id;
+
+    if (!id) throw new HttpError(502, "Twitch no ha creado el clip.");
+
+    return `https://clips.twitch.tv/${id}`;
+}
