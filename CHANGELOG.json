@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.14",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.14\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): los comandos que solo puede hacer el dueño del canal (título, categoría, raids, VIP...) se marcan en la lista si no es el de ningún chat seleccionado\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.13",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.13\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): la información del directo como los comandos: un campo para el título y otro para la categoría (con autocompletado y las portadas de Twitch y Kick), con los interruptores de cada plataforma a su izquierda\n",
