@@ -5,6 +5,7 @@ import { authorizedFetch, getCredentials } from "@/.server/tokens";
 import type { AnnouncementColor } from "@/shared/ChatCommands";
 import type { ChatModes } from "@/shared/ChatModes";
 import type { LiveStream } from "@/shared/Live";
+import type { Polls } from "@/shared/Polls";
 import { Platform } from "@/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 import type { TwitchEvents } from "@/shared/TwitchEvents";
@@ -547,4 +548,137 @@ export async function createClip(userId: string, channelId: string): Promise<str
     if (!id) throw new HttpError(502, "Twitch no ha creado el clip.");
 
     return `https://clips.twitch.tv/${id}`;
+}
+
+/** La última encuesta y la última predicción del canal. */
+export async function getPolls(userId: string, channelId: string): Promise<Polls> {
+    interface HelixPoll {
+        id: string;
+        title: string;
+        status: string;
+        started_at?: string;
+        duration: number;
+        choices?: { id: string; title: string; votes?: number }[];
+    }
+    interface HelixPrediction {
+        id: string;
+        title: string;
+        status: string;
+        created_at?: string;
+        prediction_window: number;
+        winning_outcome_id?: string | null;
+        outcomes?: { id: string; title: string; users?: number; channel_points?: number; color?: string }[];
+    }
+
+    const [polls, predictions] = await Promise.all([
+        request<HelixPoll>(userId, "/polls", { query: { broadcaster_id: channelId, first: 1 } }),
+        request<HelixPrediction>(userId, "/predictions", { query: { broadcaster_id: channelId, first: 1 } })
+    ]);
+    const poll = polls.data[0];
+    const prediction = predictions.data[0];
+
+    return {
+        poll: poll && {
+            id: poll.id,
+            title: poll.title,
+            status: poll.status,
+            startedAt: poll.started_at ?? null,
+            duration: poll.duration,
+            choices: (poll.choices ?? []).map(({ id, title, votes }) => ({ id, title, votes: votes ?? 0 }))
+        },
+        prediction: prediction && {
+            id: prediction.id,
+            title: prediction.title,
+            status: prediction.status,
+            startedAt: prediction.created_at ?? null,
+            window: prediction.prediction_window,
+            winnerId: prediction.winning_outcome_id ?? null,
+            outcomes: (prediction.outcomes ?? []).map(({ id, title, users, channel_points, color }) => ({
+                id,
+                title,
+                users: users ?? 0,
+                points: channel_points ?? 0,
+                color: color ?? ""
+            }))
+        }
+    };
+}
+
+/** Las opciones de una encuesta o predicción: de `min` a `max`, de 25 caracteres como mucho. */
+function pollOptions(value: unknown, min: number, max: number, what: string) {
+    const list = (Array.isArray(value) ? value : []).map(item => (typeof item === "string" ? item.trim() : "")).filter(Boolean);
+
+    if (list.length < min || list.length > max) throw new HttpError(400, `${what} debe tener entre ${min} y ${max} opciones.`);
+    if (list.some(item => item.length > 25)) throw new HttpError(400, "Cada opción puede tener como mucho 25 caracteres.");
+
+    return list.map(title => ({ title }));
+}
+
+function pollTitle(value: unknown, max: number) {
+    const title = typeof value === "string" ? value.trim() : "";
+
+    if (!title) throw new HttpError(400, "Escribe la pregunta.");
+    if (title.length > max) throw new HttpError(400, `La pregunta puede tener como mucho ${max} caracteres.`);
+
+    return title;
+}
+
+/** Empieza una encuesta de `duration` segundos (15 s a 30 min); `points`, los puntos del canal por voto extra. */
+export async function createPoll(userId: string, channelId: string, body: Record<string, unknown>) {
+    const duration = Number(body.duration);
+    const points = Number(body.points) || 0;
+
+    if (!Number.isInteger(duration) || duration < 15 || duration > 1800) {
+        throw new HttpError(400, "La encuesta debe durar entre 15 segundos y 30 minutos.");
+    }
+
+    await request(userId, "/polls", {
+        method: "POST",
+        body: {
+            broadcaster_id: channelId,
+            title: pollTitle(body.title, 60),
+            choices: pollOptions(body.choices, 2, 5, "La encuesta"),
+            duration,
+            ...(points > 0 && { channel_points_voting_enabled: true, channel_points_per_vote: Math.min(points, 1_000_000) })
+        }
+    });
+}
+
+/** Termina la encuesta: TERMINATED muestra el resultado en el chat; ARCHIVED, no. */
+export async function endPoll(userId: string, channelId: string, id: string, status: unknown) {
+    if (status !== "TERMINATED" && status !== "ARCHIVED") throw new HttpError(400, "Esa acción de la encuesta no existe.");
+
+    await request(userId, "/polls", { method: "PATCH", body: { broadcaster_id: channelId, id, status } });
+}
+
+/** Empieza una predicción con las apuestas abiertas `window` segundos (30 s a 30 min). */
+export async function createPrediction(userId: string, channelId: string, body: Record<string, unknown>) {
+    const openFor = Number(body.window);
+
+    if (!Number.isInteger(openFor) || openFor < 30 || openFor > 1800) {
+        throw new HttpError(400, "Las apuestas deben estar abiertas entre 30 segundos y 30 minutos.");
+    }
+
+    await request(userId, "/predictions", {
+        method: "POST",
+        body: {
+            broadcaster_id: channelId,
+            title: pollTitle(body.title, 45),
+            outcomes: pollOptions(body.outcomes, 2, 10, "La predicción"),
+            prediction_window: openFor
+        }
+    });
+}
+
+/** LOCKED cierra las apuestas; RESOLVED da los puntos a `winner`; CANCELED los devuelve. */
+export async function updatePrediction(userId: string, channelId: string, id: string, status: unknown, winner: unknown) {
+    if (status !== "LOCKED" && status !== "RESOLVED" && status !== "CANCELED") {
+        throw new HttpError(400, "Esa acción de la predicción no existe.");
+    }
+    if (status === "RESOLVED" && (typeof winner !== "string" || !winner)) throw new HttpError(400, "Elige el resultado ganador.");
+
+    await request(userId, "/predictions", {
+        method: "PATCH",
+        body: { broadcaster_id: channelId, id, status, winning_outcome_id: status === "RESOLVED" ? winner : undefined }
+    });
 }

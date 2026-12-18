@@ -36,6 +36,7 @@ export default [
             route("chat-modes", "./routes/api/twitch/chat-modes.ts"),
             route("events", "./routes/api/twitch/events.ts"),
             route("pin", "./routes/api/twitch/pin.ts"),
+            route("polls", "./routes/api/twitch/polls.ts"),
             route("users", "./routes/api/twitch/users.ts")
         ]),
 

@@ -7,6 +7,7 @@ import ChannelList from "@/components/Accounts/ChannelList";
 import PageHeader from "@/components/Layout/PageHeader";
 import ChatView from "@/components/MultiChat/ChatView";
 import PlatformToggles, { STATE_LABELS } from "@/components/MultiChat/PlatformToggles";
+import PollsSection from "@/components/MultiChat/PollsSection";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import HeaderToggle from "@/components/Panel/HeaderToggle";
@@ -107,6 +108,26 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
             {showStream && (
                 <div className="panel__body panel__body--collapsible">
                     <StreamInfoSection channels={channels} />
+
+                    {(channels.twitch || channels.kick) && (
+                        <PollsSection
+                            extra={channels.twitch ? { channelId: channels.twitch.id } : undefined}
+                            blocked={
+                                !channels.twitch
+                                    ? { reason: "Elige un canal de Twitch para hacer encuestas y predicciones." }
+                                    : channels.twitch.own
+                                      ? null
+                                      : {
+                                            reason: "Twitch solo deja hacer encuestas y predicciones desde otras aplicaciones al dueño del canal. Sus moderadores pueden hacerlas desde su chat.",
+                                            link: `https://www.twitch.tv/popout/${encodeURIComponent(channels.twitch.login)}/chat`
+                                        }
+                            }
+                            kickLink={
+                                channels.kick ? `https://kick.com/popout/${encodeURIComponent(channels.kick.login)}/chat` : null
+                            }
+                            openLink={url => window.open(url, "_blank", "noopener")}
+                        />
+                    )}
                 </div>
             )}
 
