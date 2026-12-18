@@ -3,9 +3,10 @@
 import { Check, ExternalLink, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import PanelSection from "@/components/Panel/PanelSection";
+import { ColumnTitle } from "@/components/Moderation/ChatModesModule";
 import { useToast } from "@/components/Toast/ToastContext";
 import { apiRequest } from "@/lib/api";
+import { Platform } from "@/shared/Platform";
 import type { UnbanRequest } from "@/shared/UnbanRequest";
 
 const ENDPOINT = "/api/twitch/unban-requests";
@@ -78,84 +79,90 @@ export default function UnbanRequestsSection({ extra, kickLink, openLink, onCoun
     }
 
     return (
-        <PanelSection
-            title="Solicitudes de desbaneo"
-            description="Twitch. Al aceptar una, se quita el baneo."
-        >
-            {error && <p className="moderation-tools__notice">{error}</p>}
-            {needsReconnect && (
-                <p className="moderation-tools__notice">
-                    Vuelve a conectar la cuenta de Twitch para ver las solicitudes de desbaneo.
-                </p>
-            )}
-            {requests && !needsReconnect && requests.length === 0 && (
-                <p className="moderation-tools__notice">No hay solicitudes pendientes.</p>
-            )}
-            {!requests && !error && <p className="moderation-tools__notice">Cargando...</p>}
+        <div className="moderation-modes">
+            <section>
+                {kickLink && <ColumnTitle platform={Platform.Twitch} />}
 
-            {requests && requests.length > 0 && (
-                <ul className="moderation-tools__list">
-                    {requests.map(request => (
-                        <li
-                            key={request.id}
-                            className="moderation-tools__item"
-                        >
-                            <div className="moderation-tools__head">
-                                <strong>{request.userName}</strong>
-                                {request.createdAt && <small>{new Date(request.createdAt).toLocaleString("es-ES")}</small>}
-                            </div>
+                <p className="moderation-tools__notice">Twitch. Al aceptar una, se quita el baneo.</p>
 
-                            <p className="moderation-tools__text">{request.text || "Sin mensaje."}</p>
+                {error && <p className="moderation-tools__notice">{error}</p>}
+                {needsReconnect && (
+                    <p className="moderation-tools__notice">
+                        Vuelve a conectar la cuenta de Twitch para ver las solicitudes de desbaneo.
+                    </p>
+                )}
+                {requests && !needsReconnect && requests.length === 0 && (
+                    <p className="moderation-tools__notice">No hay solicitudes pendientes.</p>
+                )}
+                {!requests && !error && <p className="moderation-tools__notice">Cargando...</p>}
 
-                            <input
-                                className="panel-input panel-text"
-                                type="text"
-                                maxLength={500}
-                                value={answers[request.id] ?? ""}
-                                disabled={busy === request.id}
-                                placeholder="Respuesta para el usuario (opcional)"
-                                aria-label={`Respuesta para ${request.userName}`}
-                                onChange={event => setAnswers(current => ({ ...current, [request.id]: event.target.value }))}
-                            />
+                {requests && requests.length > 0 && (
+                    <ul className="moderation-tools__list">
+                        {requests.map(request => (
+                            <li
+                                key={request.id}
+                                className="moderation-tools__item"
+                            >
+                                <div className="moderation-tools__head">
+                                    <strong>{request.userName}</strong>
+                                    {request.createdAt && <small>{new Date(request.createdAt).toLocaleString("es-ES")}</small>}
+                                </div>
 
-                            <div className="moderation-tools__actions">
-                                <button
-                                    type="button"
-                                    className="panel-button"
+                                <p className="moderation-tools__text">{request.text || "Sin mensaje."}</p>
+
+                                <input
+                                    className="panel-input panel-text"
+                                    type="text"
+                                    maxLength={500}
+                                    value={answers[request.id] ?? ""}
                                     disabled={busy === request.id}
-                                    onClick={() => void resolve(request, true)}
-                                >
-                                    <Check size={13} />
-                                    Aceptar y desbanear
-                                </button>
-                                <button
-                                    type="button"
-                                    className="panel-button"
-                                    disabled={busy === request.id}
-                                    onClick={() => void resolve(request, false)}
-                                >
-                                    <X size={13} />
-                                    Rechazar
-                                </button>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            )}
+                                    placeholder="Respuesta para el usuario (opcional)"
+                                    aria-label={`Respuesta para ${request.userName}`}
+                                    onChange={event => setAnswers(current => ({ ...current, [request.id]: event.target.value }))}
+                                />
+
+                                <div className="moderation-tools__actions">
+                                    <button
+                                        type="button"
+                                        className="panel-button"
+                                        disabled={busy === request.id}
+                                        onClick={() => void resolve(request, true)}
+                                    >
+                                        <Check size={13} />
+                                        Aceptar y desbanear
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="panel-button"
+                                        disabled={busy === request.id}
+                                        onClick={() => void resolve(request, false)}
+                                    >
+                                        <X size={13} />
+                                        Rechazar
+                                    </button>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </section>
 
             {kickLink && (
-                <div className="moderation-tools__links">
+                <section>
+                    <ColumnTitle platform={Platform.Kick} />
+
+                    <p>Kick no tiene solicitudes de desbaneo en su API: se gestionan en su chat.</p>
+
                     <button
                         type="button"
                         className="panel-button"
-                        title="Kick no tiene solicitudes de desbaneo en su API"
                         onClick={() => openLink(kickLink)}
                     >
                         Abrir el chat de Kick
                         <ExternalLink size={13} />
                     </button>
-                </div>
+                </section>
             )}
-        </PanelSection>
+        </div>
     );
 }

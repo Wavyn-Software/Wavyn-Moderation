@@ -1828,3 +1828,8 @@ button.multi-chat-panel__author-name {
     }
   }
 }
+
+// En los módulos de la página de moderación, la columna de Twitch ocupa el espacio que deja la de Kick.
+.moderation-tools .moderation-modes > section:first-child {
+  gap: 8px;
+}

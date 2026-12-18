@@ -3,9 +3,10 @@
 import { ExternalLink, Plus, Search, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import PanelSection from "@/components/Panel/PanelSection";
+import { ColumnTitle } from "@/components/Moderation/ChatModesModule";
 import { useToast } from "@/components/Toast/ToastContext";
 import { apiRequest } from "@/lib/api";
+import { Platform } from "@/shared/Platform";
 import type { BlockedTerm } from "@/shared/UnbanRequest";
 
 const ENDPOINT = "/api/twitch/blocked-terms";
@@ -71,108 +72,116 @@ export default function BlockedTermsSection({ extra, kickLink, openLink }: Reado
     const shown = (terms ?? []).filter(term => term.text.toLowerCase().includes(filter));
 
     return (
-        <PanelSection
-            title="Términos bloqueados"
-            description="Twitch borra los mensajes que los contienen. Usa * como comodín."
-        >
-            {error && <p className="moderation-tools__notice">{error}</p>}
-            {needsReconnect && (
-                <p className="moderation-tools__notice">
-                    Vuelve a conectar la cuenta de Twitch para ver los términos bloqueados.
-                </p>
-            )}
+        <div className="moderation-modes">
+            <section>
+                {kickLink && <ColumnTitle platform={Platform.Twitch} />}
 
-            {terms && !needsReconnect && (
-                <>
-                    <form
-                        className="moderation-tools__row"
-                        onSubmit={event => {
-                            event.preventDefault();
-                            void change("POST", { text: newTerm.trim() }, "Término bloqueado").then(ok => {
-                                if (ok) setNewTerm("");
-                            });
-                        }}
-                    >
-                        <input
-                            className="panel-input panel-text"
-                            type="text"
-                            maxLength={500}
-                            value={newTerm}
-                            disabled={busy}
-                            placeholder="Término que bloquear"
-                            aria-label="Término que bloquear"
-                            onChange={event => setNewTerm(event.target.value)}
-                        />
-                        <button
-                            type="submit"
-                            className="panel-button"
-                            disabled={busy || newTerm.trim().length < 2}
+                <p className="moderation-tools__notice">Twitch borra los mensajes que los contienen. Usa * como comodín.</p>
+
+                {error && <p className="moderation-tools__notice">{error}</p>}
+                {needsReconnect && (
+                    <p className="moderation-tools__notice">
+                        Vuelve a conectar la cuenta de Twitch para ver los términos bloqueados.
+                    </p>
+                )}
+
+                {terms && !needsReconnect && (
+                    <>
+                        <form
+                            className="moderation-tools__row"
+                            onSubmit={event => {
+                                event.preventDefault();
+                                void change("POST", { text: newTerm.trim() }, "Término bloqueado").then(ok => {
+                                    if (ok) setNewTerm("");
+                                });
+                            }}
                         >
-                            <Plus size={13} />
-                            Bloquear
-                        </button>
-                    </form>
-
-                    {terms.length > 8 && (
-                        <div className="moderation-tools__search">
-                            <Search size={14} />
                             <input
                                 className="panel-input panel-text"
-                                type="search"
-                                value={search}
-                                placeholder={`Buscar entre ${terms.length} términos...`}
-                                aria-label="Buscar un término"
-                                onChange={event => setSearch(event.target.value)}
+                                type="text"
+                                maxLength={500}
+                                value={newTerm}
+                                disabled={busy}
+                                placeholder="Término que bloquear"
+                                aria-label="Término que bloquear"
+                                onChange={event => setNewTerm(event.target.value)}
                             />
-                        </div>
-                    )}
+                            <button
+                                type="submit"
+                                className="panel-button"
+                                disabled={busy || newTerm.trim().length < 2}
+                            >
+                                <Plus size={13} />
+                                Bloquear
+                            </button>
+                        </form>
 
-                    {terms.length === 0 ? (
-                        <p className="moderation-tools__notice">No hay términos bloqueados.</p>
-                    ) : (
-                        <ul className="moderation-tools__terms">
-                            {shown.map(term => (
-                                <li key={term.id}>
-                                    <span
-                                        title={
-                                            term.expiresAt
-                                                ? `Caduca: ${new Date(term.expiresAt).toLocaleString("es-ES")}`
-                                                : undefined
-                                        }
-                                    >
-                                        {term.text}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        title="Quitar el término"
-                                        aria-label={`Quitar ${term.text}`}
-                                        disabled={busy}
-                                        onClick={() => void change("DELETE", { id: term.id, text: term.text }, "Término quitado")}
-                                    >
-                                        <Trash2 size={12} />
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </>
-            )}
+                        {terms.length > 8 && (
+                            <div className="moderation-tools__search">
+                                <Search size={14} />
+                                <input
+                                    className="panel-input panel-text"
+                                    type="search"
+                                    value={search}
+                                    placeholder={`Buscar entre ${terms.length} términos...`}
+                                    aria-label="Buscar un término"
+                                    onChange={event => setSearch(event.target.value)}
+                                />
+                            </div>
+                        )}
 
-            {!terms && !error && <p className="moderation-tools__notice">Cargando...</p>}
+                        {terms.length === 0 ? (
+                            <p className="moderation-tools__notice">No hay términos bloqueados.</p>
+                        ) : (
+                            <ul className="moderation-tools__terms">
+                                {shown.map(term => (
+                                    <li key={term.id}>
+                                        <span
+                                            title={
+                                                term.expiresAt
+                                                    ? `Caduca: ${new Date(term.expiresAt).toLocaleString("es-ES")}`
+                                                    : undefined
+                                            }
+                                        >
+                                            {term.text}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            title="Quitar el término"
+                                            aria-label={`Quitar ${term.text}`}
+                                            disabled={busy}
+                                            onClick={() =>
+                                                void change("DELETE", { id: term.id, text: term.text }, "Término quitado")
+                                            }
+                                        >
+                                            <Trash2 size={12} />
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </>
+                )}
+
+                {!terms && !error && <p className="moderation-tools__notice">Cargando...</p>}
+            </section>
 
             {kickLink && (
-                <div className="moderation-tools__links">
+                <section>
+                    <ColumnTitle platform={Platform.Kick} />
+
+                    <p>Kick no tiene términos bloqueados en su API: se gestionan en su chat.</p>
+
                     <button
                         type="button"
                         className="panel-button"
-                        title="Kick no tiene términos bloqueados en su API"
                         onClick={() => openLink(kickLink)}
                     >
                         Abrir el chat de Kick
                         <ExternalLink size={13} />
                     </button>
-                </div>
+                </section>
             )}
-        </PanelSection>
+        </div>
     );
 }

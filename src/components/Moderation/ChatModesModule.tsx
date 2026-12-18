@@ -77,7 +77,8 @@ function Mode({ label, hint, active, disabled, onToggle, limit }: Readonly<ModeP
     );
 }
 
-function ColumnTitle({ platform }: Readonly<{ platform: ModeratedPlatform }>) {
+/** El título de la columna de una plataforma (también en los módulos de desbaneos y términos bloqueados). */
+export function ColumnTitle({ platform }: Readonly<{ platform: ModeratedPlatform }>) {
     return (
         <h3 style={providerStyle(platform)}>
             <SimpleIconComponent
