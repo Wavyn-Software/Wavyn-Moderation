@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.21",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.21\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): en el bloque de /timeout la duración va en segundos, con su equivalencia (10 min, 1 h...) en cada sugerencia\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.20",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.20\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): /timeout sugiere las mismas duraciones que los botones de moderación (de 1s a 14d), y en la web también se ofrecen todas para Kick, ajustadas a su rango (1 minuto a 7 días) como en la app\n",
