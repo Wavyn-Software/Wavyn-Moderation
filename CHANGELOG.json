@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.15",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.15\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(multi-chat): los comandos que solo puede hacer el dueño del canal se ven, pero no se eligen (ni con clic, Tab o Enter) ni se pasan a bloques si no es el de ningún chat seleccionado\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.14",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.14\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): los comandos que solo puede hacer el dueño del canal (título, categoría, raids, VIP...) se marcan en la lista si no es el de ningún chat seleccionado\n",
