@@ -5,6 +5,7 @@ import {
     Award,
     History,
     MessageSquareText,
+    Radio,
     ShieldAlert,
     ShieldOff,
     SlidersHorizontal,
@@ -28,6 +29,7 @@ import StreamPlayer from "@/components/Moderation/StreamPlayer";
 import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
 import ChatView from "@/components/MultiChat/ChatView";
 import PlatformToggles from "@/components/MultiChat/PlatformToggles";
+import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import useChatScrollPause from "@/hooks/useChatScrollPause";
 import type { EnabledPlatforms } from "@/hooks/useEnabledPlatforms";
@@ -242,6 +244,15 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                         log={rewards}
                         twitchRewards={events.available?.rewards}
                     />
+                </div>
+            )
+        },
+        info: {
+            title: "Información del directo",
+            icon: Radio,
+            content: (
+                <div className="moderation-scroll">
+                    <StreamInfoSection channels={channels} />
                 </div>
             )
         },
