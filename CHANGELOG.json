@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.7",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.7\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(moderate): sin repetir «Twitch» bajo el título de su columna\n",
+    "date": "2026-12-18"
+  },
+  {
     "version": "0.2.6",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.6\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): recompensas de Kick del canal propio en el panel del directo (crearlas, editarlas, pausarlas, desactivarlas y borrarlas) y enlace a las de Twitch; Kick pide ahora los permisos de recompensas\n- feat(multi-chat): el título del directo de YouTube en el panel del directo (en emisión o el siguiente programado); la categoría, en YouTube Studio\n",
