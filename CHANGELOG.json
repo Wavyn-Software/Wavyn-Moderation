@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.23",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.23\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): las encuestas y predicciones en una columna por plataforma: Twitch con la encuesta y la predicción, y Kick con su explicación y el enlace a su chat\n",
+    "date": "2026-12-21"
+  },
+  {
     "version": "0.2.22",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.22\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): en las sugerencias de /timeout, la duración legible en negrita a la izquierda y los segundos a la derecha\n",
