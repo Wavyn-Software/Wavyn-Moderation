@@ -1,6 +1,6 @@
 // src/.server/backend.ts
 
-const BACKEND_URL = process.env.WAVYN_BACKEND_URL || "https://bcknd.xtomanuel.dev";
+export const BACKEND_URL = process.env.WAVYN_BACKEND_URL || "https://bcknd.xtomanuel.dev";
 
 /** Pide al backend que reciba el chat de un canal de Kick. Devuelve el canal de Redis donde lo publica. */
 export async function activateKickChat(accessToken: string, broadcasterUserId: number) {

@@ -5,6 +5,7 @@ import type { GenericOAuthConfig } from "better-auth/plugins/generic-oauth";
 import { PLATFORM_LABELS, type Platform } from "@/shared/Platform";
 import type { Provider } from "@/shared/Profile";
 import type { AuthErrorCode } from "@/shared/authErrors";
+import { BACKEND_URL } from "@/.server/backend";
 
 /** Quién es la cuenta con la que se ha iniciado sesión, o por qué no vale. */
 export interface Identity {
@@ -214,36 +215,33 @@ export async function fetchIdentity(provider: Provider, accessToken = "", scopes
 /** La plataforma ha rechazado el refresh token: hay que volver a conectar la cuenta. */
 export class InvalidRefreshTokenError extends Error {}
 
+/**
+ * Renueva los tokens de una cuenta con el backend (POST /<plataforma>-oauth/refresh), el mismo que usa Wavyn - APP:
+ * la renovación de las tres plataformas está en un solo sitio (server-backend, src/integrations/oauth/refreshTokens.ts).
+ */
 export async function refreshTokens(platform: Platform, refreshToken: string) {
-    const { clientId = "", clientSecret = "", tokenUrl } = OAUTH[platform];
-
-    const response = await fetch(tokenUrl, {
+    const response = await fetch(`${BACKEND_URL}/${platform}-oauth/refresh`, {
         method: "POST",
-        body: new URLSearchParams({
-            grant_type: "refresh_token",
-            refresh_token: refreshToken,
-            client_id: clientId,
-            client_secret: clientSecret
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken }),
         cache: "no-store",
-        signal: AbortSignal.timeout(15_000)
+        signal: AbortSignal.timeout(20_000)
     });
+
+    // 401: la plataforma ha rechazado el refresh token. Lo demás (el backend o la plataforma caídos) se reintenta.
+    if (response.status === 401) throw new InvalidRefreshTokenError();
 
     if (!response.ok) {
         const details = (await response.text()).slice(0, 300);
 
-        // Con las credenciales de la aplicación mal puestas responden lo mismo, y eso no se arregla reconectando la cuenta.
-        if ([400, 401].includes(response.status) && !/client/i.test(details)) throw new InvalidRefreshTokenError();
-
         throw new Error(`${PLATFORM_LABELS[platform]} no ha renovado el token (HTTP ${response.status}): ${details}`);
     }
 
-    const data = (await response.json()) as { access_token: string; refresh_token?: string; expires_in: number };
+    const data = (await response.json()) as { accessToken: string; refreshToken?: string; expiresAt: number };
 
     return {
-        accessToken: data.access_token,
-        // Google no lo cambia al renovar.
-        refreshToken: data.refresh_token ?? refreshToken,
-        expiresAt: new Date(Date.now() + data.expires_in * 1000)
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken ?? refreshToken,
+        expiresAt: new Date(data.expiresAt)
     };
 }
