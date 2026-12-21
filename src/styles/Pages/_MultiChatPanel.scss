@@ -1767,6 +1767,49 @@ button.multi-chat-panel__author-name {
     }
   }
 
+  // Una columna por plataforma: Twitch (la encuesta y la predicción) y Kick (su chat), lado a lado si caben
+  &__columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  // Twitch, el doble de ancho; si no caben, cada una en su fila
+  &__column {
+    flex: 2 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-top: 2px solid var(--platform-color);
+    border-radius: 10px;
+    background: rgba(#fff, 0.015);
+
+    & + & {
+      flex: 1 1 220px;
+    }
+  }
+
+  &__platform {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  // La encuesta y la predicción, en la columna de Twitch
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    align-items: start;
+    gap: 10px;
+  }
+
   // Una duración, con el desplegable
   &__field {
     display: flex;
