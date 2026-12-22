@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.28",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.28\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderación): cambiar el tamaño de las secciones con un directo abierto ya no va a saltos. Mientras se arrastra, el vídeo se queda con su tamaño y solo se escala, y toma el nuevo al soltar; y el tamaño cambia a lo sumo una vez por fotograma\n",
+    "date": "2026-12-22"
+  },
+  {
     "version": "0.2.27",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.27\n4 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderación): las pestañas se vuelven a sacar arrastrándolas, con el candado abierto: un clic la abre y, dejándola pulsada un momento o moviendo el puntero, se arrastra; soltada donde se pulsó, no cambia nada. Sin el botón «Separar»\n- fix(moderación): el texto de las pestañas no se selecciona, para que al pulsarlas el navegador no lo arrastre\n- fix(moderación): las pestañas de las secciones que comparten sitio solo cambian de una a otra, también con el candado abierto. La que se ve se saca con su asa, con las flechas o con el nuevo botón «Separar», que la pone a su derecha\n- fix(moderación): con el candado abierto, un clic en una pestaña la abre; una sección solo empieza a arrastrarse al mover el puntero unos píxeles, no al pulsar\n",
