@@ -85,7 +85,9 @@ const MIN_WIDTHS: Record<ModuleId, number> = {
     modes: 220,
     unban: 240,
     terms: 220,
-    info: 280
+    info: 280,
+    polls: 260,
+    predictions: 260
 };
 const MIN_HEIGHTS: Record<ModuleId, number> = {
     stream: 226,
@@ -97,7 +99,9 @@ const MIN_HEIGHTS: Record<ModuleId, number> = {
     modes: 160,
     unban: 180,
     terms: 160,
-    info: 200
+    info: 200,
+    polls: 200,
+    predictions: 200
 };
 
 /** Soltado en el centro de otro, en esta parte de su ancho y su alto, comparte sitio con él. */

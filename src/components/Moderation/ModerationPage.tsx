@@ -9,8 +9,10 @@ import {
     ShieldAlert,
     ShieldOff,
     SlidersHorizontal,
+    Trophy,
     Tv,
-    UserCheck
+    UserCheck,
+    Vote
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -28,6 +30,7 @@ import RewardsModule from "@/components/Moderation/RewardsModule";
 import StreamPlayer from "@/components/Moderation/StreamPlayer";
 import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
 import ChatView from "@/components/MultiChat/ChatView";
+import PollsSection from "@/components/MultiChat/PollsSection";
 import PlatformToggles from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -152,6 +155,19 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
 
     const kickLink = channels.kick ? `https://kick.com/popout/${encodeURIComponent(channels.kick.login)}/chat` : null;
     const openLink = (url: string) => window.open(url, "wavyn-platform", "popup,width=460,height=760");
+
+    /** Twitch solo deja hacerlas desde otras aplicaciones al dueño del canal. */
+    const pollsProps = (twitch: NonNullable<Channels["twitch"]>) => ({
+        extra: { channelId: twitch.id },
+        blocked: twitch.own
+            ? null
+            : {
+                  reason: "Twitch solo deja hacer encuestas y predicciones desde otras aplicaciones al dueño del canal. Sus moderadores pueden hacerlas desde su chat.",
+                  link: `https://www.twitch.tv/popout/${encodeURIComponent(twitch.login)}/chat`
+              },
+        kickLink,
+        openLink
+    });
 
     const modules: Partial<Record<ModuleId, Module>> = {
         stream: {
@@ -302,6 +318,30 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                             extra={{ channelId: channels.twitch.id }}
                             kickLink={kickLink}
                             openLink={openLink}
+                        />
+                    </div>
+                )
+            },
+            polls: {
+                title: "Encuestas",
+                icon: Vote,
+                content: (
+                    <div className="moderation-scroll">
+                        <PollsSection
+                            only="poll"
+                            {...pollsProps(channels.twitch)}
+                        />
+                    </div>
+                )
+            },
+            predictions: {
+                title: "Predicciones",
+                icon: Trophy,
+                content: (
+                    <div className="moderation-scroll">
+                        <PollsSection
+                            only="prediction"
+                            {...pollsProps(channels.twitch)}
                         />
                     </div>
                 )

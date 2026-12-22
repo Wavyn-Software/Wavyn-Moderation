@@ -10,7 +10,9 @@ export const MODULE_IDS = [
     "modes",
     "unban",
     "terms",
-    "info"
+    "info",
+    "polls",
+    "predictions"
 ] as const;
 
 export type ModuleId = (typeof MODULE_IDS)[number];
