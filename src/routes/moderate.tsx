@@ -10,7 +10,7 @@ import { getSessionUser } from "@/.server/session";
 import ModerationPage from "@/components/Moderation/ModerationPage";
 
 export const meta: Route.MetaFunction = ({ loaderData }) => [
-    { title: `${(loaderData as { name?: string } | undefined)?.name ?? "Moderación"} · Wavyn - Web` }
+    { title: `${(loaderData as { name?: string } | undefined)?.name ?? "Moderación"} · Wavyn - Moderation` }
 ];
 
 export async function loader({ request, params }: Route.LoaderArgs) {

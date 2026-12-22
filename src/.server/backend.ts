@@ -4,7 +4,7 @@ export const BACKEND_URL = process.env.WAVYN_BACKEND_URL || "https://bcknd.xtoma
 
 /** Pide al backend que reciba el chat de un canal de Kick. Devuelve el canal de Redis donde lo publica. */
 export async function activateKickChat(accessToken: string, broadcasterUserId: number) {
-    const response = await fetch(`${BACKEND_URL}/wavyn-web/kick/chat`, {
+    const response = await fetch(`${BACKEND_URL}/wavyn-moderation/kick/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify({ broadcasterUserId }),

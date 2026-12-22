@@ -7,7 +7,7 @@ import { getProfile } from "@/.server/profile";
 import { getSessionUser } from "@/.server/session";
 import MultiChatPanel from "@/components/MultiChat/MultiChatPanel";
 
-export const meta: Route.MetaFunction = () => [{ title: "Multi Chat · Wavyn - Web" }];
+export const meta: Route.MetaFunction = () => [{ title: "Multi Chat · Wavyn - Moderation" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
     const user = await getSessionUser(request);

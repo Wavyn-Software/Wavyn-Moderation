@@ -13,7 +13,7 @@ import { ToastProvider } from "@/components/Toast/ToastContext";
 export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
 
 export const meta: Route.MetaFunction = () => [
-    { title: "Wavyn - Web" },
+    { title: "Wavyn - Moderation" },
     { name: "description", content: "Modera los chats de Twitch, Kick y YouTube desde un solo sitio." }
 ];
 

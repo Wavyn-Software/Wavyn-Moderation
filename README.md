@@ -1,6 +1,6 @@
 <div align="center">
 
-[![pull-request](https://img.shields.io/badge/Pull_Request-Deploy_to_Production-green?style=for-the-badge&logo=github)](https://github.com/XtoManuel/Wavyn-Web/compare/main...XtoManuel:Wavyn-Web:dev?quick_pull=1&title=Deploy%20to%20Production&body=Deploy%20current%20version%20to%20production)
+[![pull-request](https://img.shields.io/badge/Pull_Request-Deploy_to_Production-green?style=for-the-badge&logo=github)](https://github.com/XtoManuel/Wavyn-Moderation/compare/main...XtoManuel:Wavyn-Moderation:dev?quick_pull=1&title=Deploy%20to%20Production&body=Deploy%20current%20version%20to%20production)
 
 </div>
 
@@ -10,7 +10,7 @@
 
 </div>
 
-# Wavyn - Web
+# Wavyn - Moderation
 
 Moderación de los directos de Twitch, Kick y YouTube desde el navegador, con el diseño de Wavyn - APP.
 

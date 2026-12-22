@@ -44,7 +44,7 @@ export default function HomePage({ initialProfile }: Readonly<{ initialProfile: 
                         alt=""
                     />
                     <div>
-                        <h1>Wavyn - Web</h1>
+                        <h1>Wavyn - Moderation</h1>
                         <p>Moderación de tus directos.</p>
                     </div>
                 </div>

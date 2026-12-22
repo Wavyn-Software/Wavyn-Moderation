@@ -8,7 +8,7 @@ import { getSessionUser } from "@/.server/session";
 import ProfilePage from "@/components/Accounts/ProfilePage";
 import { getLinkNotice } from "@/shared/linkNotice";
 
-export const meta: Route.MetaFunction = () => [{ title: "Perfil · Wavyn - Web" }];
+export const meta: Route.MetaFunction = () => [{ title: "Perfil · Wavyn - Moderation" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
     const user = await getSessionUser(request);

@@ -66,7 +66,7 @@ function getProviders() {
 
 async function createAuth() {
     return betterAuth({
-        appName: "Wavyn - Web",
+        appName: "Wavyn - Moderation",
         baseURL: process.env.BETTER_AUTH_URL || "http://localhost:5190",
         secret: process.env.BETTER_AUTH_SECRET,
         database: mongodbAdapter(await getDb()),
