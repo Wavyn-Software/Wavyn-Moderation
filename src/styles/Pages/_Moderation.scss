@@ -450,6 +450,8 @@
     gap: 2px;
     overflow-x: auto;
     scrollbar-width: none;
+    // Sin seleccionar el texto: al pulsar, el navegador lo arrastraría.
+    user-select: none;
 
     button {
       min-width: 0;
