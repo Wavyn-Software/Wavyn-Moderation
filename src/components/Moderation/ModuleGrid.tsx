@@ -42,6 +42,9 @@ interface Props {
     onChange: (layout: LayoutNode) => void;
 }
 
+/** Lo que se mueve el puntero antes de que empiece a arrastrar. */
+const DRAG_DISTANCE = 6;
+
 const toStyle = ({ left, top, width, height }: Rect) => ({ left, top, width, height });
 
 /**
@@ -80,21 +83,32 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
         return { x: clientX - left, y: clientY - top };
     }
 
-    function startDrag(event: PointerEvent<HTMLButtonElement>, id: ModuleId) {
-        const rect = grid?.modules[id];
-        if (!rect || event.button !== 0) return;
+    /** Lo pulsado, hasta que se mueve lo bastante para arrastrarlo: si no, es un clic (en una pestaña, cambiarla). */
+    const pressRef = useRef<{ id: ModuleId; x: number; y: number } | null>(null);
 
-        const { left, top } = rect;
-        const point = getPoint(event);
+    function startDrag(event: PointerEvent<HTMLButtonElement>, id: ModuleId) {
+        if (!grid?.modules[id] || event.button !== 0) return;
 
         event.currentTarget.setPointerCapture(event.pointerId);
-        setDrag({ id, left, top, grab: { x: point.x - left, y: point.y - top }, drop: null });
+        pressRef.current = { id, ...getPoint(event) };
     }
 
     function moveDrag(event: PointerEvent) {
-        if (!drag || !grid) return;
+        if (!grid) return;
 
         const point = getPoint(event);
+        const press = pressRef.current;
+
+        if (!drag) {
+            const rect = press && grid.modules[press.id];
+            if (!press || !rect || Math.hypot(point.x - press.x, point.y - press.y) < DRAG_DISTANCE) return;
+
+            const { left, top } = rect;
+            const grab = { x: press.x - left, y: press.y - top };
+
+            setDrag({ id: press.id, left: point.x - grab.x, top: point.y - grab.y, grab, drop: grid.drop(press.id, point) });
+            return;
+        }
 
         setDrag({
             ...drag,
@@ -108,8 +122,14 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
     const droppedRef = useRef(false);
 
     function endDrag() {
-        droppedRef.current = Boolean(drag?.drop);
+        pressRef.current = null;
+        droppedRef.current = drag !== null;
         if (drag?.drop) onChange(drag.drop.layout);
+        setDrag(null);
+    }
+
+    function cancelDrag() {
+        pressRef.current = null;
         setDrag(null);
     }
 
@@ -179,7 +199,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                             onPointerDown: event => startDrag(event, tab),
                                             onPointerMove: moveDrag,
                                             onPointerUp: endDrag,
-                                            onPointerCancel: () => setDrag(null),
+                                            onPointerCancel: cancelDrag,
                                             onKeyDown: event => {
                                                 const next = drag ? null : grid?.move(tab, event.key);
                                                 if (!next) return;
@@ -225,7 +245,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                         onPointerDown={event => startDrag(event, id)}
                                         onPointerMove={moveDrag}
                                         onPointerUp={endDrag}
-                                        onPointerCancel={() => setDrag(null)}
+                                        onPointerCancel={cancelDrag}
                                         onKeyDown={event => {
                                             const next = drag ? null : grid?.move(id, event.key);
                                             if (!next) return;
