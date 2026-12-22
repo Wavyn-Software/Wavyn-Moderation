@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.25",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.25\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(chat): los cheers de Twitch (Cheer20 y los demás) se ven en el Multi Chat como el bit animado de su nivel con el número al lado, en vez del texto\n",
+    "date": "2026-12-22"
+  },
+  {
     "version": "0.2.24",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.24\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- refactor(oauth): los tokens de Twitch, Kick y YouTube se renuevan con el backend, el mismo que usa Wavyn - APP, en vez de pedirlos aquí a cada plataforma\n",
