@@ -1,6 +1,6 @@
 // src/components/Moderation/ModuleGrid.tsx
 
-import { GripVertical, type LucideIcon, X } from "lucide-react";
+import { GripVertical, type LucideIcon, SquareSplitHorizontal, X } from "lucide-react";
 import { type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { createGrid, type Drop, type Rect, type Size } from "@/components/Moderation/gridGeometry";
@@ -118,12 +118,8 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
         });
     }
 
-    /** Si se acaba de soltar en otro sitio: el clic que viene detrás no es para cambiar de pestaña. */
-    const droppedRef = useRef(false);
-
     function endDrag() {
         pressRef.current = null;
-        droppedRef.current = drag !== null;
         if (drag?.drop) onChange(drag.drop.layout);
         setDrag(null);
     }
@@ -185,29 +181,10 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                         type="button"
                                         role="tab"
                                         aria-selected={tab === id}
-                                        className={editing ? "moderation-module__tab--draggable" : undefined}
-                                        title={
-                                            editing
-                                                ? `${other.title}: arrastra para sacarla de aquí, o usa las flechas del teclado`
-                                                : other.title
-                                        }
+                                        title={other.title}
                                         onClick={() => {
-                                            if (droppedRef.current) droppedRef.current = false;
-                                            else if (tab !== id) onChange(showModule(layout, tab));
+                                            if (tab !== id) onChange(showModule(layout, tab));
                                         }}
-                                        {...(editing && {
-                                            onPointerDown: event => startDrag(event, tab),
-                                            onPointerMove: moveDrag,
-                                            onPointerUp: endDrag,
-                                            onPointerCancel: cancelDrag,
-                                            onKeyDown: event => {
-                                                const next = drag ? null : grid?.move(tab, event.key);
-                                                if (!next) return;
-
-                                                event.preventDefault();
-                                                onChange(next);
-                                            }
-                                        })}
                                     >
                                         <TabIcon size={14} />
                                         <span>{other.title}</span>
@@ -241,7 +218,11 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                         type="button"
                                         className={`moderation-module__title moderation-module__handle ${tabs ? "moderation-module__handle--grip" : ""}`}
                                         aria-label={`Mover ${title}`}
-                                        title="Arrastra para mover, o usa las flechas del teclado. En el centro de otra sección, comparten sitio"
+                                        title={
+                                            tabs
+                                                ? `Arrastra para sacar ${title} de aquí, o usa las flechas del teclado`
+                                                : "Arrastra para mover, o usa las flechas del teclado. En el centro de otra sección, comparten sitio"
+                                        }
                                         onPointerDown={event => startDrag(event, id)}
                                         onPointerMove={moveDrag}
                                         onPointerUp={endDrag}
@@ -275,6 +256,21 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
 
                                 <div className="moderation-module__actions">
                                     {actions}
+
+                                    {editing && tabs && (
+                                        <button
+                                            type="button"
+                                            className="panel-button"
+                                            title={`Sacar ${title} de aquí y ponerla a su derecha`}
+                                            aria-label={`Separar ${title}`}
+                                            onClick={() => {
+                                                const next = grid?.move(id, "ArrowRight");
+                                                if (next) onChange(next);
+                                            }}
+                                        >
+                                            <SquareSplitHorizontal size={14} />
+                                        </button>
+                                    )}
 
                                     {editing && isRemovable(id) && (
                                         <button
