@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="utf-8">
+	<style>
+		/* The bar of the window (window.rs): only there, not in the pages nor in the panels of OBS. Colors of the app
+	   (src/styles/_variables.scss). */
+		:root {
+			--bar: #0e1623;
+			--border: #202d40;
+			--field: #080d16;
+			--hover: #182437;
+			--text: #edf2fa;
+			--text-secondary: #a5b0c2;
+			--text-muted: #69778d;
+			--focus: #3978f6;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+		}
+
+		html,
+		body {
+			height: 100%;
+			overflow: hidden;
+		}
+
+		body {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			padding: 0 8px;
+			background: var(--bar);
+			border-bottom: 1px solid var(--border);
+			color: var(--text);
+			font: 13px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+			user-select: none;
+		}
+
+		button {
+			display: grid;
+			place-items: center;
+			width: 30px;
+			height: 28px;
+			padding: 0;
+			border: 0;
+			border-radius: 7px;
+			background: transparent;
+			color: var(--text-secondary);
+			cursor: pointer;
+		}
+
+		button:hover:not(:disabled) {
+			background: var(--hover);
+			color: var(--text);
+		}
+
+		/* Disabled, the events go to its box (its tooltip) */
+		button:disabled {
+			color: var(--text-muted);
+			opacity: 0.5;
+			cursor: default;
+			pointer-events: none;
+		}
+
+		.tip {
+			display: flex;
+		}
+
+		button:focus-visible,
+		input:focus {
+			outline: none;
+			border-color: var(--focus);
+		}
+
+		button:focus-visible {
+			box-shadow: 0 0 0 1px var(--focus);
+		}
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+
+		input {
+			flex: 1;
+			min-width: 0;
+			height: 28px;
+			margin-left: 4px;
+			padding: 0 10px;
+			border: 1px solid var(--border);
+			border-radius: 7px;
+			background: var(--field);
+			color: var(--text);
+			font: inherit;
+			user-select: text;
+		}
+	</style>
+</head>
+
+<body>
+	<span class="tip" data-tooltip="Inicio"><button id="home" aria-label="Inicio">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+				stroke-linejoin="round">
+				<path d="M3 10.5 12 3l9 7.5" />
+				<path d="M5 9.5V21h14V9.5" />
+				<path d="M10 21v-6h4v6" />
+			</svg>
+		</button></span>
+	<span class="tip" data-tooltip="Atrás (Alt+←)"><button id="back" aria-label="Atrás" disabled>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+				stroke-linejoin="round">
+				<path d="M19 12H5" />
+				<path d="m12 19-7-7 7-7" />
+			</svg>
+		</button></span>
+	<span class="tip" data-tooltip="Adelante (Alt+→)"><button id="forward" aria-label="Adelante" disabled>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+				stroke-linejoin="round">
+				<path d="M5 12h14" />
+				<path d="m12 5 7 7-7 7" />
+			</svg>
+		</button></span>
+	<span class="tip" data-tooltip="Recargar (F5)"><button id="reload" aria-label="Recargar">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+				stroke-linejoin="round">
+				<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+				<path d="M21 3v5h-5" />
+			</svg>
+		</button></span>
+	<input id="path" spellcheck="false" autocomplete="off" aria-label="Ruta">
+	<script>
+		// The origins of the app (only their path is shown) and the parameters of the address that aren't shown.
+		const CONFIG = __CONFIG__;
+		const $ = (id) => document.getElementById(id);
+		const send = (message) => window.ipc.postMessage(message);
+		let shown = "";
+
+		function display(href) {
+			try {
+				const url = new URL(href);
+				for (const name of CONFIG.hiddenParams) url.searchParams.delete(name);
+				const path = url.pathname + url.search + url.hash;
+				return CONFIG.ownOrigins.includes(url.origin) ? path : url.host + path;
+			} catch {
+				return href;
+			}
+		}
+
+		/** Called by the app (window.rs) whenever the page changes. */
+		window.setLocation = (href, canGoBack, canGoForward) => {
+			shown = display(href);
+			if (document.activeElement !== $("path")) $("path").value = shown;
+			$("back").disabled = !canGoBack;
+			$("forward").disabled = !canGoForward;
+		};
+
+		$("home").addEventListener("click", () => send("home"));
+		$("back").addEventListener("click", () => send("back"));
+		$("forward").addEventListener("click", () => send("forward"));
+		$("reload").addEventListener("click", () => send("reload"));
+		// F5 or Ctrl+R with the focus on the bar, as in a browser
+		window.addEventListener("keydown", (event) => {
+			if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r")) {
+				event.preventDefault();
+				send("reload");
+			}
+		});
+		$("path").addEventListener("focus", () => $("path").select());
+		$("path").addEventListener("blur", () => { $("path").value = shown; });
+		$("path").addEventListener("keydown", (event) => {
+			if (event.key === "Enter") {
+				const typed = $("path").value.trim();
+				const path = typed.startsWith("/") ? typed : "/" + typed;
+				if (typed) send("go:" + path);
+			} else if (event.key === "Escape") {
+				$("path").value = shown;
+				send("focus");
+			}
+		});
+
+		// Tooltips instead of title: the bar is only as high as itself, so the app draws them on the page, just below it
+		// (window.rs). They show after a moment, as the ones of the app, and only for buttons that can be used.
+		const TOOLTIP_DELAY_MS = 350;
+		let tooltipTimer = null;
+		let tooltipShown = false;
+
+		function hideTooltip() {
+			clearTimeout(tooltipTimer);
+			if (tooltipShown) send("tooltip:hide");
+			tooltipShown = false;
+		}
+
+		for (const box of document.querySelectorAll("[data-tooltip]")) {
+			box.addEventListener("mouseenter", () => {
+				clearTimeout(tooltipTimer);
+				tooltipTimer = setTimeout(() => {
+					const button = box.querySelector("button");
+					if (!button || button.disabled) return;
+					const rect = button.getBoundingClientRect();
+					tooltipShown = true;
+					send("tooltip:" + Math.round(rect.left + rect.width / 2) + ":" + box.dataset.tooltip);
+				}, TOOLTIP_DELAY_MS);
+			});
+			box.addEventListener("mouseleave", hideTooltip);
+			box.addEventListener("mousedown", hideTooltip);
+		}
+		window.addEventListener("blur", hideTooltip);
+
+		send("ready");
+	</script>
+</body>
+
+</html>

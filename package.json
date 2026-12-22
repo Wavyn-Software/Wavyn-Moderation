@@ -12,7 +12,10 @@
         "dev": "react-router dev",
         "build": "react-router build",
         "start": "node --env-file-if-exists=.env node_modules/@react-router/serve/bin.cjs build/server/index.js",
-        "typecheck": "react-router typegen && tsc --noEmit"
+        "typecheck": "react-router typegen && tsc --noEmit",
+        "desktop:dev": "node scripts/desktop-dev.mjs",
+        "desktop:package": "node scripts/package-desktop.mjs",
+        "desktop:dist": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && node scripts/package-desktop.mjs && node scripts/dist-new-version.mjs"
     },
     "dependencies": {
         "@infisical/sdk": "^5.2.0",
@@ -34,10 +37,13 @@
         "@types/node": "^24.19.2",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
+        "dotenv": "^18.0.10",
         "sass": "^1.108.2",
+        "ssh2-sftp-client": "^13.0.1",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
-        "vite": "^8.4.3"
+        "vite": "^8.4.3",
+        "ws": "^8.23.4"
     },
     "packageManager": "pnpm@12.30.1"
 }

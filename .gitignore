@@ -12,3 +12,7 @@ build
 
 # git
 .git-credentials
+
+# aplicación de escritorio
+desktop/target
+release
