@@ -71,7 +71,7 @@ export interface ChannelGroup {
 }
 
 /** El id del grupo «Mis canales» (no se guarda: sale de las cuentas vinculadas). */
-export const OWN_GROUP_ID = "mis-canales";
+export const OWN_GROUP_ID = "my-channels";
 
 export const MAX_GROUP_NAME = 40;
 
