@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.26",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.26\n9 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderación): de las secciones que comparten sitio, cada pestaña se saca arrastrándola o con las flechas del teclado, con el candado abierto; antes solo se podía la que se veía, por el asa\n- feat(moderación): las encuestas y las predicciones, cada una en su sección de la página de moderación (solo con Twitch), en vez de juntas en el Multi Chat\n- feat(web): nuevo diseño de la página de error. El 404 muestra un número grande con un brillo azul, un icono, la dirección que no existe y los botones «Volver atrás» e «Ir al inicio»; si algo falla, en rojo y con «Reintentar»\n- feat(moderación): varias secciones pueden compartir sitio. Con el candado abierto, al soltar una en el centro de otra se ponen juntas y se cambia de una a otra con las pestañas de su cabecera, también con el candado echado; para separarlas, se arrastra la que se ve fuera o se mueve con las flechas. Las de detrás siguen montadas, sin perder lo que tienen; el directo no comparte sitio\n- fix(grupos): «Mis canales» se abre en /moderate/my-channels\n- fix(inicio): en la lista de grupos, los canales de cada grupo van uno debajo del otro en todos, en vez de unos en fila y otros no según el ancho\n- feat(inicio): «Mis canales» lleva también su píldora de «Por defecto» en la lista de grupos del inicio\n- feat(grupos): «Mis canales» lleva una píldora azul de «Por defecto» junto al nombre\n- feat(grupos): el grupo «Mis canales», con los canales de las cuentas de Twitch y Kick vinculadas, siempre el primero; se crea solo, se actualiza al vincular o quitar una cuenta y no se puede editar ni eliminar. Sus directos salen juntos en el inicio\n",
+    "date": "2026-12-22"
+  },
+  {
     "version": "0.2.25",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.25\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(chat): los cheers de Twitch (Cheer20 y los demás) se ven en el Multi Chat como el bit animado de su nivel con el número al lado, en vez del texto\n",
