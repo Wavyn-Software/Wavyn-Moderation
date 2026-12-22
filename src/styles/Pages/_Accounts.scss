@@ -327,6 +327,13 @@
     min-width: 0;
     display: grid;
     gap: 6px;
+  }
+
+  &__title {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 
     > strong {
       overflow: hidden;
@@ -335,6 +342,17 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+  }
+
+  // «Mis canales»: el grupo por defecto
+  &__pill {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba($primary, 0.16);
+    color: $primary-hover;
+    font-size: 11px;
+    font-weight: 650;
   }
 
   // «Mis canales»: se crea solo, sin editar ni eliminar

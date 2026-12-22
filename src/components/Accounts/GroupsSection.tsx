@@ -108,7 +108,10 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
                         ) : (
                             <>
                                 <div className="group__info">
-                                    <strong>{group.name}</strong>
+                                    <div className="group__title">
+                                        <strong>{group.name}</strong>
+                                        {group.own && <span className="group__pill">Por defecto</span>}
+                                    </div>
                                     {group.own && (
                                         <span className="group__note">Con tus cuentas vinculadas. Se actualiza solo.</span>
                                     )}
