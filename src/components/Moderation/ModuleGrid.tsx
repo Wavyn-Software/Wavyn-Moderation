@@ -1,6 +1,6 @@
 // src/components/Moderation/ModuleGrid.tsx
 
-import { GripVertical, type LucideIcon, SquareSplitHorizontal, X } from "lucide-react";
+import { GripVertical, type LucideIcon, X } from "lucide-react";
 import { type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { createGrid, type Drop, type Rect, type Size } from "@/components/Moderation/gridGeometry";
@@ -29,6 +29,8 @@ interface Drag {
     top: number;
     /** Por dónde se ha cogido el módulo, desde su esquina. */
     grab: { x: number; y: number };
+    /** Dónde se pulsó: soltado ahí, no cambia nada. */
+    origin: { x: number; y: number };
     /** Lo que pasa al soltarlo ahí; null si se queda donde estaba. */
     drop: Drop | null;
 }
@@ -42,8 +44,9 @@ interface Props {
     onChange: (layout: LayoutNode) => void;
 }
 
-/** Lo que se mueve el puntero antes de que empiece a arrastrar. */
+/** Lo que se mueve el puntero, o lo que se deja pulsado, antes de que empiece a arrastrar. */
 const DRAG_DISTANCE = 6;
+const HOLD_MS = 300;
 
 const toStyle = ({ left, top, width, height }: Rect) => ({ left, top, width, height });
 
@@ -83,14 +86,59 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
         return { x: clientX - left, y: clientY - top };
     }
 
-    /** Lo pulsado, hasta que se mueve lo bastante para arrastrarlo: si no, es un clic (en una pestaña, cambiarla). */
-    const pressRef = useRef<{ id: ModuleId; x: number; y: number } | null>(null);
+    /**
+     * Lo pulsado, hasta que se mueve lo bastante o se deja pulsado un momento: entonces se arrastra. Si no, es un clic (en
+     * una pestaña, abrirla).
+     */
+    const pressRef = useRef<{ id: ModuleId; x: number; y: number; timer: number } | null>(null);
+    /** Si se acaba de arrastrar: el clic que viene detrás no es para abrir la pestaña. */
+    const draggedRef = useRef(false);
+
+    /** Lo que pasa al soltar en `point`; nada si sigue donde se pulsó. */
+    function getDrop(id: ModuleId, origin: { x: number; y: number }, point: { x: number; y: number }) {
+        if (!grid || Math.hypot(point.x - origin.x, point.y - origin.y) < DRAG_DISTANCE) return null;
+
+        return grid.drop(id, point);
+    }
+
+    function clearPress() {
+        if (pressRef.current) clearTimeout(pressRef.current.timer);
+        pressRef.current = null;
+    }
+
+    /** Empieza a arrastrar lo pulsado, con el puntero en `point`. */
+    function beginDrag(point: { x: number; y: number }) {
+        const press = pressRef.current;
+        const rect = press && grid?.modules[press.id];
+        if (!press || !rect || !grid) return;
+
+        clearTimeout(press.timer);
+
+        const grab = { x: press.x - rect.left, y: press.y - rect.top };
+
+        const origin = { x: press.x, y: press.y };
+
+        setDrag({
+            id: press.id,
+            left: point.x - grab.x,
+            top: point.y - grab.y,
+            grab,
+            origin,
+            drop: getDrop(press.id, origin, point)
+        });
+    }
 
     function startDrag(event: PointerEvent<HTMLButtonElement>, id: ModuleId) {
         if (!grid?.modules[id] || event.button !== 0) return;
 
         event.currentTarget.setPointerCapture(event.pointerId);
-        pressRef.current = { id, ...getPoint(event) };
+        clearPress();
+        draggedRef.current = false;
+
+        const point = getPoint(event);
+        const timer = window.setTimeout(() => beginDrag(point), HOLD_MS);
+
+        pressRef.current = { id, ...point, timer };
     }
 
     function moveDrag(event: PointerEvent) {
@@ -100,13 +148,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
         const press = pressRef.current;
 
         if (!drag) {
-            const rect = press && grid.modules[press.id];
-            if (!press || !rect || Math.hypot(point.x - press.x, point.y - press.y) < DRAG_DISTANCE) return;
-
-            const { left, top } = rect;
-            const grab = { x: press.x - left, y: press.y - top };
-
-            setDrag({ id: press.id, left: point.x - grab.x, top: point.y - grab.y, grab, drop: grid.drop(press.id, point) });
+            if (press && Math.hypot(point.x - press.x, point.y - press.y) >= DRAG_DISTANCE) beginDrag(point);
             return;
         }
 
@@ -114,18 +156,19 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
             ...drag,
             left: point.x - drag.grab.x,
             top: point.y - drag.grab.y,
-            drop: grid.drop(drag.id, point)
+            drop: getDrop(drag.id, drag.origin, point)
         });
     }
 
     function endDrag() {
-        pressRef.current = null;
+        clearPress();
+        draggedRef.current = drag !== null;
         if (drag?.drop) onChange(drag.drop.layout);
         setDrag(null);
     }
 
     function cancelDrag() {
-        pressRef.current = null;
+        clearPress();
         setDrag(null);
     }
 
@@ -181,10 +224,21 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                         type="button"
                                         role="tab"
                                         aria-selected={tab === id}
-                                        title={other.title}
+                                        title={
+                                            editing
+                                                ? `${other.title}: déjala pulsada o arrástrala para sacarla de aquí`
+                                                : other.title
+                                        }
                                         onClick={() => {
-                                            if (tab !== id) onChange(showModule(layout, tab));
+                                            if (draggedRef.current) draggedRef.current = false;
+                                            else if (tab !== id) onChange(showModule(layout, tab));
                                         }}
+                                        {...(editing && {
+                                            onPointerDown: event => startDrag(event, tab),
+                                            onPointerMove: moveDrag,
+                                            onPointerUp: endDrag,
+                                            onPointerCancel: cancelDrag
+                                        })}
                                     >
                                         <TabIcon size={14} />
                                         <span>{other.title}</span>
@@ -256,21 +310,6 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
 
                                 <div className="moderation-module__actions">
                                     {actions}
-
-                                    {editing && tabs && (
-                                        <button
-                                            type="button"
-                                            className="panel-button"
-                                            title={`Sacar ${title} de aquí y ponerla a su derecha`}
-                                            aria-label={`Separar ${title}`}
-                                            onClick={() => {
-                                                const next = grid?.move(id, "ArrowRight");
-                                                if (next) onChange(next);
-                                            }}
-                                        >
-                                            <SquareSplitHorizontal size={14} />
-                                        </button>
-                                    )}
 
                                     {editing && isRemovable(id) && (
                                         <button
