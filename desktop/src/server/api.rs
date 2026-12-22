@@ -24,6 +24,40 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/update/install", post(update_install))
         .route("/api/update/status", get(update_status))
         .route("/api/update/version", get(update_version))
+        .merge(super::routes::router())
+        .layer(axum::middleware::from_fn(same_origin))
+}
+
+/// The actions are only accepted from the page of the app itself: any web open in the browser could send requests to
+/// localhost.
+async fn same_origin(request: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    let method = request.method();
+    if method == axum::http::Method::GET || method == axum::http::Method::HEAD {
+        return next.run(request).await;
+    }
+    let headers = request.headers();
+    let host = headers.get(header::HOST).and_then(|h| h.to_str().ok());
+    let origin = headers
+        .get(header::ORIGIN)
+        .and_then(|o| o.to_str().ok())
+        .and_then(|o| reqwest::Url::parse(o).ok());
+    let same = match (origin, host) {
+        (Some(origin), Some(host)) => {
+            let origin_host = match origin.port() {
+                Some(port) => format!("{}:{port}", origin.host_str().unwrap_or_default()),
+                None => origin.host_str().unwrap_or_default().to_string(),
+            };
+            origin_host.eq_ignore_ascii_case(host)
+        }
+        _ => false,
+    };
+    if !same {
+        return reply(
+            StatusCode::FORBIDDEN,
+            json!({ "error": "Petición no permitida." }),
+        );
+    }
+    next.run(request).await
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -34,6 +68,21 @@ pub(super) fn reply(status: StatusCode, body: Value) -> Response {
 
 pub(super) fn json_ok(body: Value) -> Response {
     reply(StatusCode::OK, body)
+}
+
+/// The answer of a route: its JSON (no-store), or `{ error }` with the status of a `UserError` (500 with a generic
+/// message otherwise).
+pub(super) async fn respond(work: impl Future<Output = anyhow::Result<Value>>) -> Response {
+    match work.await {
+        Ok(value) => no_store(json_ok(value)),
+        Err(e) => {
+            let (status, message) = super::error_parts(&e);
+            if status == 500 {
+                tracing::error!("[API] {e:#}");
+            }
+            no_store(reply(status_code(status), json!({ "error": message })))
+        }
+    }
 }
 
 fn status_code(code: u16) -> StatusCode {

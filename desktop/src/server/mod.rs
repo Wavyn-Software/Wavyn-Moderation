@@ -1,10 +1,20 @@
 //! The server of the app, in this process: the database (the accounts connected and the settings), the API (/api, in
 //! the router of web.rs) and the updates. What the moderators share (profile, groups, history) is in server-backend.
 
+pub mod accounts;
 pub mod api;
+pub mod auth;
+pub mod backend;
+pub mod commands;
 pub mod db;
+pub mod kick;
+pub mod live;
+pub mod platform;
+pub mod routes;
 pub mod settings;
+pub mod twitch;
 pub mod update;
+pub mod youtube;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -26,8 +36,19 @@ pub static BACKEND: LazyLock<String> = LazyLock::new(|| {
         .unwrap_or_else(|| "https://bcknd.xtomanuel.dev".into())
 });
 
-pub fn is_platform(platform: &str) -> bool {
-    PLATFORMS.contains(&platform)
+/// The platform of the list with that name (its `&'static str`).
+pub fn platform_of(name: &str) -> Option<&'static str> {
+    PLATFORMS.into_iter().find(|platform| *platform == name)
+}
+
+/// The visible name of a platform.
+pub fn label(platform: &str) -> &'static str {
+    match platform {
+        TWITCH => "Twitch",
+        KICK => "Kick",
+        YOUTUBE => "YouTube",
+        _ => "la plataforma",
+    }
 }
 
 /// The folders of the data (%APPDATA%\Wavyn-Moderation).
@@ -62,6 +83,17 @@ impl std::fmt::Display for UserError {
 }
 
 impl std::error::Error for UserError {}
+
+/// The status and the message of an error for the API: the ones of a `UserError`, or 500 with a generic message.
+pub fn error_parts(error: &anyhow::Error) -> (u16, String) {
+    match error.downcast_ref::<UserError>() {
+        Some(e) => (e.status, e.message.clone()),
+        None => (
+            500,
+            "Ha ocurrido un error inesperado. Inténtalo de nuevo.".into(),
+        ),
+    }
+}
 
 pub fn user_error(status: u16, message: impl Into<String>) -> anyhow::Error {
     anyhow::Error::new(UserError {
