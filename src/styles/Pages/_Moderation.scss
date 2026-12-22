@@ -1,0 +1,1015 @@
+// src/styles/Pages/_Moderation.scss
+//
+// Directos del inicio y página de moderación (/moderate).
+
+@use "../variables" as *;
+@use "../mixins" as *;
+
+// ============================================================
+// Inicio: canales en directo
+// ============================================================
+
+.live-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+  }
+}
+
+.live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 14px;
+}
+
+.live-empty {
+  @include card;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 18px;
+  color: $text-muted;
+  font-size: 12px;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.live-card {
+  @include card;
+
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    $transition,
+    transform 0.15s ease;
+
+  &:hover {
+    border-color: rgba($primary, 0.45);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &__thumbnail {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: $surface;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__live,
+  &__viewers {
+    position: absolute;
+    bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: rgba(3, 6, 12, 0.8);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__live {
+    left: 8px;
+    background: #c9303c;
+  }
+
+  &__viewers {
+    right: 8px;
+  }
+
+  &__info {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+
+    > img {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+
+  &__text {
+    min-width: 0;
+    flex: 1 1 auto;
+
+    p,
+    small {
+      display: block;
+      margin: 3px 0 0;
+      overflow: hidden;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    p {
+      color: $text-secondary;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    strong {
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__own {
+    @include pill($primary);
+  }
+
+  &__platforms {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 4px;
+  }
+}
+
+// ============================================================
+// Inicio: grupos y canales de cada plataforma
+// ============================================================
+
+.channel-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .group-empty {
+    line-height: 1.5;
+
+    a {
+      color: $primary-hover;
+      font-weight: 650;
+    }
+  }
+}
+
+.channel-section {
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    // El botón de la cabecera (editar los grupos), a la derecha
+    .channel-section__action {
+      margin-left: auto;
+    }
+
+    > span {
+      display: flex;
+      color: var(--platform-color);
+    }
+  }
+
+  // Los canales, uno al lado de otro mientras quepan.
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+.channel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border-radius: $radius-sm;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.12s ease;
+
+  &:hover {
+    background: rgba($text, 0.03);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: -2px;
+  }
+
+  img,
+  &__initial {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 50%;
+  }
+
+  img {
+    object-fit: cover;
+  }
+
+  &__initial {
+    display: grid;
+    place-items: center;
+    background: $surface-hover;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__text {
+    min-width: 0;
+    flex: 1 1 auto;
+
+    strong {
+      display: block;
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // Un canal debajo de otro, igual en todos los grupos
+  &__platforms {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    margin-top: 3px;
+    color: $text-muted;
+    font-size: 11px;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    svg {
+      color: var(--platform-color);
+    }
+  }
+
+  &__own {
+    @include pill($primary);
+  }
+
+  &__live {
+    @include pill($danger);
+  }
+}
+
+// ============================================================
+// Módulos
+// ============================================================
+
+// La cabecera, a todo el ancho como los módulos.
+.moderation-page .panel__page-header {
+  padding: 12px;
+}
+
+// Los módulos llenan lo que queda de la ventana y nunca se pasan: la página no se desplaza.
+.moderation-modules {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.moderation-grid {
+  position: relative;
+  height: 100%;
+
+  &--dragging,
+  &--resizing {
+    user-select: none;
+
+    // El vídeo se quedaría con los movimientos del ratón.
+    iframe {
+      pointer-events: none;
+    }
+  }
+
+  // De dónde sale el módulo que se arrastra.
+  &__source {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px dashed $border-hover;
+    border-radius: $radius;
+  }
+
+  // Dónde va a caer.
+  &__target {
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    border: 1px solid $primary;
+    border-radius: $radius-sm;
+    background: rgba($primary, 0.3);
+    pointer-events: none;
+  }
+}
+
+// Sin z-index ni transform si no se arrastra: los modales del chat se abren desde dentro y deben quedar encima de todo.
+.moderation-module {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid $glass-border;
+  border-radius: $radius;
+  background: $surface;
+
+  // 44px en total: HEADER_HEIGHT de moduleLayout.ts.
+  &__header {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px 0 4px;
+    box-sizing: border-box;
+    border-bottom: 1px solid $border-soft;
+  }
+
+  &__title {
+    min-width: 0;
+    flex: 1 1 auto;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 8px;
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 650;
+    user-select: none;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // El título, con el candado abierto.
+  &__handle {
+    padding: 0 4px;
+    border: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    font-family: inherit;
+    cursor: grab;
+    // En el móvil, arrastra en vez de desplazar la página.
+    touch-action: none;
+
+    svg:first-child {
+      color: $text-muted;
+    }
+
+    &:hover {
+      color: $text;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: -4px;
+    }
+  }
+
+  // Con pestañas, solo el asa: las pestañas ocupan el resto.
+  &__handle--grip {
+    flex: 0 0 auto;
+  }
+
+  // Las secciones que comparten sitio: la que se ve, con su nombre; las demás, solo el icono si no caben.
+  &__tabs {
+    min-width: 0;
+    flex: 1 1 auto;
+    align-self: stretch;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    // Sin seleccionar el texto: al pulsar, el navegador lo arrastraría.
+    user-select: none;
+
+    button {
+      min-width: 0;
+      flex: 0 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: $text-muted;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        color 0.15s ease,
+        border-color 0.15s ease;
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      &:hover {
+        color: $text;
+      }
+
+      &[aria-selected="true"] {
+        flex-shrink: 0;
+        border-bottom-color: $primary;
+        color: $text;
+      }
+
+      &[aria-selected="false"] span {
+        max-width: 140px;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: -4px;
+      }
+    }
+  }
+
+  &__actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__body {
+    position: relative;
+    min-height: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// Detrás de una pestaña: sigue montado, para no perder lo que tiene.
+.moderation-module--hidden {
+  visibility: hidden;
+}
+
+// El que se arrastra sigue al puntero.
+.moderation-module--dragging {
+  z-index: 2;
+  border-color: rgba($primary, 0.6);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  opacity: 0.85;
+  transform: scale(0.4);
+}
+
+// El hueco entre dos módulos: una línea que se ve al pasar por encima.
+.moderation-resize {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  // En el móvil, cambia el tamaño en vez de desplazar la página.
+  touch-action: none;
+
+  &::after {
+    content: "";
+    border-radius: 2px;
+    background: $border-hover;
+    opacity: 0;
+    transition:
+      opacity 0.15s ease,
+      background 0.15s ease;
+  }
+
+  &--vertical {
+    cursor: col-resize;
+
+    &::after {
+      width: 4px;
+      height: min(100%, 64px);
+    }
+  }
+
+  &--horizontal {
+    cursor: row-resize;
+
+    &::after {
+      width: min(100%, 64px);
+      height: 4px;
+    }
+  }
+
+  &:hover::after {
+    opacity: 1;
+  }
+
+  &:active::after,
+  &:focus-visible::after {
+    background: $primary;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  // Sin ratón no hay nada que pasar por encima: siempre a la vista.
+  @media (hover: none) {
+    &::after {
+      opacity: 0.7;
+    }
+  }
+}
+
+// Si falta alto, el vídeo encoge sin dejar de ser 16:9, con los lados en negro.
+.moderation-module--stream .moderation-module__body {
+  container-type: size;
+  background: #000;
+}
+
+// Mientras se cambia el tamaño, el vídeo no cambia el suyo: se escala, centrado (ModuleGrid.tsx).
+.moderation-grid--resizing .moderation-module--stream .moderation-player {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--player-frozen-width, 100%);
+  margin: 0;
+  transform: translate(-50%, -50%) scale(var(--player-scale, 1));
+}
+
+.moderation-player {
+  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  display: block;
+  margin: auto;
+  border: 0;
+  background: #000;
+}
+
+.moderation-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  button {
+    @include button(28px);
+
+    &[aria-pressed="true"] {
+      border-color: rgba($primary, 0.55);
+      background: rgba($primary, 0.14);
+      color: $text;
+    }
+  }
+}
+
+// Las plataformas del directo, cada una con su color.
+.moderation-platforms button {
+  svg {
+    color: var(--platform-color);
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--platform-color);
+    background: color-mix(in srgb, var(--platform-color) 16%, transparent);
+  }
+}
+
+// Las secciones de la página, con el candado abierto.
+.moderation-sections {
+  flex-wrap: wrap;
+
+  &__icon {
+    display: none;
+  }
+
+  // Solo los iconos: con los nombres harían otra fila, y los módulos se moverían al abrir el candado.
+  @media (min-width: 701px) and (max-width: 1800px) {
+    flex-wrap: nowrap;
+
+    span {
+      display: none;
+    }
+
+    .moderation-sections__icon {
+      display: block;
+    }
+  }
+
+  button[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  // En su propia fila, debajo del candado.
+  @media (max-width: 700px) {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+.moderation-lock {
+  &[aria-pressed="false"] {
+    border-color: rgba($primary, 0.55);
+    background: rgba($primary, 0.14);
+    color: $text;
+  }
+
+  @media (max-width: 700px) {
+    order: -1;
+  }
+}
+
+.moderation-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $danger;
+}
+
+.moderation-scroll {
+  @include thin-scrollbar;
+
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  box-sizing: border-box;
+  overflow: hidden auto;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.moderation-empty {
+  margin: auto;
+  padding: 8px;
+  color: $text-muted;
+  font-size: 12px;
+  text-align: center;
+}
+
+.moderation-hint {
+  margin: 0;
+  color: $text-muted;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.moderation-notice {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba($warning, 0.3);
+  border-radius: $radius-sm;
+  background: rgba($warning, 0.08);
+  color: $text-secondary;
+  font-size: 12px;
+  line-height: 1.45;
+
+  a {
+    color: $text;
+    font-weight: 650;
+  }
+}
+
+// ============================================================
+// Actividad y recompensas
+// ============================================================
+
+.moderation-activity {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+
+  &__item {
+    --activity-color: #{$text-secondary};
+
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 6px;
+    border-radius: $radius-sm;
+    font-size: 12px;
+    line-height: 1.45;
+
+    &:hover {
+      background: rgba($text, 0.03);
+    }
+
+    &--follow,
+    &--gift,
+    &--community-gift {
+      --activity-color: #f472b6;
+    }
+
+    &--subscription,
+    &--resubscription {
+      --activity-color: #a77bff;
+    }
+
+    &--raid {
+      --activity-color: #f59e0b;
+    }
+
+    &--bits {
+      --activity-color: #2dd4bf;
+    }
+
+    &--kicks {
+      --activity-color: #53fc18;
+    }
+
+    &--redemption {
+      --activity-color: #38bdf8;
+    }
+
+    &--announcement {
+      --activity-color: #548cff;
+    }
+
+    &--timeout {
+      --activity-color: #{$warning};
+    }
+
+    &--unban,
+    &--untimeout,
+    &--approve_unban_request,
+    &--automod_allow {
+      --activity-color: #{$success};
+    }
+
+    &--warn {
+      --activity-color: #{$warning};
+    }
+
+    &--delete,
+    &--clear,
+    &--automod_deny,
+    &--deny_unban_request,
+    &--ban {
+      --activity-color: #{$danger};
+    }
+
+    time {
+      flex: 0 0 auto;
+      color: $text-muted;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      line-height: 18px;
+    }
+  }
+
+  &__icon {
+    height: 18px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    color: var(--activity-color);
+  }
+
+  &__text {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+
+    small {
+      display: block;
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+}
+
+.moderation-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  &__queue {
+    flex: 1 1 130px;
+    justify-content: center;
+
+    svg:first-child {
+      color: var(--platform-color);
+    }
+  }
+}
+
+.moderation-redemption-status {
+  width: fit-content;
+  margin-top: 4px;
+
+  &--pending {
+    @include pill($warning);
+
+    display: flex;
+  }
+
+  &--accepted {
+    @include pill($success);
+
+    display: flex;
+  }
+
+  &--rejected {
+    @include pill($danger);
+
+    display: flex;
+  }
+}
+
+// ============================================================
+// Historial, AutoMod y modos del chat
+// ============================================================
+
+.moderation-more {
+  align-self: center;
+}
+
+.moderation-held {
+  padding: 10px;
+  border: 1px solid rgba($warning, 0.25);
+  border-radius: $radius-sm;
+  background: rgba($warning, 0.05);
+  font-size: 12px;
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  p {
+    margin: 6px 0 0;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  time {
+    margin-left: auto;
+    color: $text-muted;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__category {
+    @include pill($warning);
+  }
+}
+
+// Una columna por plataforma; si no caben, una debajo de otra.
+.moderation-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 14px;
+
+  section {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px;
+    padding: 0 6px 8px;
+    border-bottom: 1px solid $border-soft;
+    font-size: 12px;
+    font-weight: 650;
+
+    svg {
+      color: var(--platform-color);
+    }
+  }
+
+  p {
+    margin: 4px 6px 8px;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  section > button {
+    align-self: flex-start;
+    margin-left: 6px;
+  }
+}
+
+.moderation-mode {
+  min-height: 42px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+
+  .panel-switch {
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+
+  // Debajo del texto, si no cabe al lado.
+  .form-select-trigger {
+    margin-left: auto;
+  }
+
+  &__text {
+    min-width: 0;
+
+    strong {
+      display: block;
+      color: $text;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+  }
+}

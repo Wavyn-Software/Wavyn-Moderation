@@ -1,8 +1,12 @@
 import type { Config } from "@react-router/dev/config";
 
-/** Con servidor: las rutas de /api (src/routes/api) llevan el inicio de sesión y las llamadas a las plataformas. */
+/**
+ * Solo la página (SPA): la aplicación de escritorio (desktop/, en Rust) sirve build/client y la API (/api,
+ * desktop/src/server). El documento se genera en el build, sin datos: los pide cada página al cargarse.
+ */
 export default {
     appDirectory: "src",
     buildDirectory: "build",
-    ssr: true
+    ssr: false,
+    routeDiscovery: { mode: "initial" }
 } satisfies Config;

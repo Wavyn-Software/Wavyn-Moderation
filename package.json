@@ -1,28 +1,24 @@
 {
-    "name": "wavyn-web",
-    "description": "Moderación de los directos de Twitch, Kick y YouTube desde el navegador.",
+    "name": "wavyn-moderation",
+    "description": "Moderación de los directos de Twitch, Kick y YouTube: aplicación de escritorio para los moderadores.",
     "author": {
         "name": "XtoManuel",
         "url": "https://github.com/XtoManuel"
     },
-    "version": "0.1.0",
+    "version": "0.2.30",
     "private": true,
     "type": "module",
     "scripts": {
         "dev": "react-router dev",
         "build": "react-router build",
-        "start": "node --env-file-if-exists=.env node_modules/@react-router/serve/bin.cjs build/server/index.js",
-        "typecheck": "react-router typegen && tsc --noEmit"
+        "typecheck": "react-router typegen && tsc --noEmit",
+        "desktop:dev": "node scripts/desktop-dev.mjs",
+        "desktop:package": "node scripts/package-desktop.mjs",
+        "desktop:dist": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && node scripts/package-desktop.mjs && node scripts/dist-new-version.mjs"
     },
     "dependencies": {
-        "@infisical/sdk": "^5.2.0",
-        "@react-router/node": "8.5.2",
-        "@react-router/serve": "8.5.2",
-        "better-auth": "^1.7.30",
         "framer-motion": "^15.0.0",
-        "isbot": "^5.2.5",
         "lucide-react": "^1.87.0",
-        "mongodb": "^7.10.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "react-router": "8.5.2",
@@ -34,10 +30,13 @@
         "@types/node": "^24.19.2",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
+        "dotenv": "^18.0.10",
         "sass": "^1.108.2",
+        "ssh2-sftp-client": "^13.0.1",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
-        "vite": "^8.4.3"
+        "vite": "^8.4.3",
+        "ws": "^8.23.4"
     },
-    "packageManager": "pnpm@12.29.0"
+    "packageManager": "pnpm@12.30.1"
 }

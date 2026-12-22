@@ -55,7 +55,7 @@ export interface ChatMessage {
     isEmoteType?: boolean;
 
     /**
-     * Canal de origen del mensaje en un chat compartido de Twitch (Stream Together).
+     * Canal de origen del mensaje durante un chat compartido de Twitch (Stream Together), también en las demás plataformas.
      * No existe fuera de un chat compartido.
      */
     source?: {

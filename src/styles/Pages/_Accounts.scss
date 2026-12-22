@@ -3,13 +3,24 @@
 @use "../variables" as *;
 @use "../mixins" as *;
 
-// Perfil, en la cabecera del inicio.
+// Enlace al perfil, en la cabecera del inicio.
 .home-user {
   min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  border-radius: $radius-sm;
+  color: inherit;
   font-size: 13px;
+  text-decoration: none;
+
+  &:hover {
+    color: $primary-hover;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
 
   img {
     width: 30px;
@@ -86,10 +97,6 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-
-    &--channel {
-      width: 340px;
-    }
   }
 
   // Debajo de la fila, con todo el ancho.
@@ -124,12 +131,6 @@
     &__info > span {
       white-space: normal;
     }
-
-    &__actions--channel {
-      grid-column: 1 / -1;
-      width: 100%;
-      margin-top: 6px;
-    }
   }
 
   @media (max-width: 480px) {
@@ -141,19 +142,425 @@
   }
 }
 
+// Los canales de una plataforma, debajo de su fila.
 .channel-picker {
-  width: 100%;
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+
+  &__list {
+    @include thin-scrollbar;
+
+    max-height: 232px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    // Sin ancho propio, para que el botón siga a su lado.
+    .panel-input {
+      width: auto;
+      min-width: 0;
+      flex: 1 1 0;
+    }
+
+    // Igual de alto que el campo.
+    .panel-button {
+      height: $control-height;
+      flex-shrink: 0;
+      padding: 0 14px;
+      font-size: 12px;
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    color: $text-muted;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+.channel-option {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
+  background: $surface;
 
-  .panel-input {
-    min-width: 0;
-    flex: 1 1 auto;
+  &:hover {
+    border-color: $border-hover;
   }
+
+  &--active,
+  &--active:hover {
+    border-color: color-mix(in srgb, var(--platform-color) 60%, transparent);
+    background: color-mix(in srgb, var(--platform-color) 12%, transparent);
+  }
+
+  button {
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+
+  &__select {
+    min-width: 0;
+    min-height: 38px;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 9px;
+    font-size: 12px;
+    text-align: left;
+
+    small {
+      flex-shrink: 0;
+      margin-left: auto;
+      color: $text-muted;
+      font-size: 10px;
+    }
+  }
+
+  img,
+  &__initial {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 50%;
+  }
+
+  &__initial {
+    display: grid;
+    place-items: center;
+    background: $surface-hover;
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__remove {
+    width: 30px;
+    height: 38px;
+    flex: 0 0 30px;
+    display: grid;
+    place-items: center;
+
+    &,
+    &:disabled {
+      color: $text-muted;
+    }
+
+    &:hover:not(:disabled) {
+      color: $danger;
+    }
+  }
+}
+
+// Grupos de canales.
+.home-pages-header--actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 
   .panel-button {
     flex-shrink: 0;
+  }
+}
+
+.group-empty {
+  margin: 0;
+  padding: 16px 18px;
+  color: $text-muted;
+  font-size: 12px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+
+  & + & {
+    border-top: 1px solid $border-soft;
+  }
+
+  // Al editarlo, el formulario ocupa toda la fila.
+  &:has(> .group-form) {
+    display: block;
+    padding: 0;
+  }
+
+  &__info {
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  &__title {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    > strong {
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // «Mis canales»: el grupo por defecto
+  &__pill {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba($primary, 0.16);
+    color: $primary-hover;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  // «Mis canales»: se crea solo, sin editar ni eliminar
+  &__note {
+    color: $text-muted;
+    font-size: 12px;
+  }
+
+  &__channels {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border: 1px solid color-mix(in srgb, var(--platform-color) 35%, transparent);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--platform-color) 10%, transparent);
+      font-size: 11px;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__actions {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+  }
+
+  // En el móvil, solo los iconos.
+  @media (max-width: 560px) {
+    padding: 12px 14px;
+
+    &__actions .panel-button {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+
+      span {
+        display: none;
+      }
+    }
+  }
+}
+
+.group-form {
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px 16px;
+  border-bottom: 1px solid $border-soft;
+  background: rgba($text, 0.015);
+
+  .group > & {
+    border-bottom: 0;
+  }
+
+  > label,
+  legend {
+    padding: 0;
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  &__platform {
+    min-width: 0;
+    display: grid;
+    gap: 8px;
+    margin: 6px 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 560px) {
+    padding: 14px;
+  }
+}
+
+// Canales encontrados mientras se escribe, en su propia línea debajo del campo y del botón.
+.channel-search {
+  @include thin-scrollbar;
+
+  order: 1;
+  flex: 1 0 100%;
+  min-width: 0;
+  max-height: 288px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid $border-hover;
+  border-radius: $radius-md;
+  background: $bg;
+  list-style: none;
+
+  &__message {
+    order: 1;
+    flex: 1 0 100%;
+    margin: 0;
+    color: $text-muted;
+    font-size: 11px;
+  }
+
+  &__option {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: $radius-sm;
+    cursor: pointer;
+
+    &[aria-selected="true"] {
+      background: $surface-hover;
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+      opacity: 0.55;
+    }
+  }
+
+  img,
+  &__initial {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__initial {
+    display: grid;
+    place-items: center;
+    background: $surface-hover;
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__text {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: grid;
+    gap: 1px;
+
+    strong,
+    small {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    strong {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__status {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: $surface-hover;
+    color: $text-secondary;
+    font-size: 10px;
+    font-weight: 700;
+
+    &--live {
+      background: rgba($danger, 0.15);
+      color: $danger;
+    }
   }
 }
 

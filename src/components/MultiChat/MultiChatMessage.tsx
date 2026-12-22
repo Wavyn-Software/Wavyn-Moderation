@@ -2,17 +2,10 @@
 
 import { motion } from "framer-motion";
 import { memo } from "react";
-import {
-    AlertTriangle,
-    Ban,
-    Clock,
-    CornerUpLeft,
-    type LucideIcon,
-    Pin,
-    Trash2
-} from "lucide-react";
+import { AlertTriangle, Ban, Clock, CornerUpLeft, type LucideIcon, Pin, Trash2 } from "lucide-react";
 
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import SourceLogo from "@/components/MultiChat/SourceLogo";
 import { CHAT_EVENT_ICONS } from "@/lib/eventIcons";
 
 import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
@@ -31,6 +24,10 @@ const ACTIONS: { action: ModerationAction; icon: LucideIcon; label: string; user
     { action: "deleteMessage", icon: Trash2, label: "Eliminar mensaje de", userAction: false }
 ];
 
+/** Un moderador no puede actuar sobre el dueño del canal ni sobre otros moderadores. */
+export const isProtected = ({ isBroadcaster, isModerator }: ChatMessage, isOwner: boolean): boolean =>
+    Boolean(isBroadcaster || (isModerator && !isOwner));
+
 export const MESSAGE_ANIMATION = {
     layout: "position" as const,
     initial: { opacity: 0, y: 8 },
@@ -45,12 +42,18 @@ export const MESSAGE_ANIMATION = {
 
 interface Props {
     message: ChatMessage;
+    /** Con la cuenta del dueño del canal, no con la de un moderador. */
+    isOwner: boolean;
+    /** El mensaje es de la propia cuenta. */
+    isSelf: boolean;
     tooltip: (text: string) => object;
     onModerate: (action: ModerationAction, message: ChatMessage) => void;
     /** Fijar el mensaje en el chat (solo en las plataformas que lo permiten). */
     onPin?: (message: ChatMessage) => void;
     /** Responder al mensaje. */
     onReply?: (message: ChatMessage) => void;
+    /** Ver la ficha de su autor. */
+    onOpenUser: (message: ChatMessage) => void;
     onMouseEnter: (messageId: string) => void;
     onMouseLeave: (messageId: string) => void;
 }
@@ -61,10 +64,13 @@ interface Props {
  */
 function MultiChatMessage({
     message,
+    isOwner,
+    isSelf,
     tooltip,
     onModerate,
     onPin,
     onReply,
+    onOpenUser,
     onMouseEnter,
     onMouseLeave
 }: Readonly<Props>) {
@@ -78,10 +84,13 @@ function MultiChatMessage({
 
     // Los avisos con mensaje del usuario (un canje con texto, una renovación, KICKs...) se pueden moderar como un mensaje:
     // banear, timeout, advertir y eliminar (lo quita también de los overlays). No se pueden responder ni fijar.
+    // Los propios se pueden borrar siempre.
     const actions = ACTIONS.filter(({ action, userAction }) => {
         if (message.system && (!showMessage || (userAction && !message.user.id))) return false;
 
-        return (!userAction || !message.isBroadcaster) && canModerate(message.platform, action);
+        const allowed = !isProtected(message, isOwner) || (!userAction && (isOwner || isSelf));
+
+        return allowed && canModerate(message.platform, action);
     });
 
     return (
@@ -145,18 +154,11 @@ function MultiChatMessage({
                             {!message.system && <PlatformBadge platform={message.platform} />}
 
                             {message.source && (
-                                <span
-                                    className="multi-chat-panel__source"
-                                    {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}
-                                >
-                                    {message.source.profileImageUrl ? (
-                                        <img
-                                            src={message.source.profileImageUrl}
-                                            alt={message.source.displayName}
-                                        />
-                                    ) : (
-                                        message.source.displayName.charAt(0).toUpperCase()
-                                    )}
+                                <span {...tooltip(`Chat compartido: mensaje del canal de ${message.source.displayName}`)}>
+                                    <SourceLogo
+                                        platform={message.platform}
+                                        source={message.source}
+                                    />
                                 </span>
                             )}
 
@@ -173,12 +175,15 @@ function MultiChatMessage({
                                 ) : null
                             )}
 
-                            <strong
+                            <button
+                                type="button"
                                 className="multi-chat-panel__author-name"
                                 style={{ color: getAuthorColor(message.user.color ?? "#000000", PANEL_BACKGROUND) }}
+                                {...tooltip(`Ver la ficha de ${name}`)}
+                                onClick={() => onOpenUser(message)}
                             >
                                 {name}:
-                            </strong>
+                            </button>
                         </div>
 
                         <div className="multi-chat-panel__message-text">

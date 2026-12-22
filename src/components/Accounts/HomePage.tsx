@@ -1,44 +1,24 @@
 // src/components/Accounts/HomePage.tsx
 
-import { LogOut, MessageSquareText } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { LogOut } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
 
-import AccountsSection from "@/components/Accounts/AccountsSection";
-import ChannelList from "@/components/Accounts/ChannelList";
+import ChannelSections from "@/components/Accounts/ChannelSections";
+import LiveSection from "@/components/Accounts/LiveSection";
 import { useToast } from "@/components/Toast/ToastContext";
+import { APP_VERSION } from "@/config/app";
+import useLiveTargets from "@/hooks/useLiveTargets";
 import useProfile from "@/hooks/useProfile";
 import { apiRequest } from "@/lib/api";
 import type { Profile } from "@/shared/Profile";
 
-/** Resultado de vincular una cuenta, para avisar al volver de la plataforma. */
-export interface LinkNotice {
-    type: "success" | "error";
-    title: string;
-    message: string;
-}
-
-interface Props {
-    initialProfile: Profile;
-    notice: LinkNotice | null;
-}
-
-export default function HomePage({ initialProfile, notice }: Readonly<Props>) {
+export default function HomePage({ initialProfile }: Readonly<{ initialProfile: Profile }>) {
     const toast = useToast();
-    const navigate = useNavigate();
 
-    const [profile, setProfile] = useProfile(initialProfile);
+    const [profile] = useProfile(initialProfile);
+    const { targets, errors } = useLiveTargets();
     const [signingOut, setSigningOut] = useState(false);
-
-    const { showToast } = toast;
-
-    useEffect(() => {
-        if (!notice) return;
-
-        showToast(notice.type, { id: "link", title: notice.title, message: notice.message, duration: 7000 });
-        // Para que el aviso no vuelva a salir al recargar.
-        void navigate("/", { replace: true });
-    }, [notice, showToast, navigate]);
 
     async function signOut() {
         setSigningOut(true);
@@ -64,13 +44,25 @@ export default function HomePage({ initialProfile, notice }: Readonly<Props>) {
                         alt=""
                     />
                     <div>
-                        <h1>Wavyn - Web</h1>
+                        <h1>Wavyn - Moderation</h1>
                         <p>Moderación de tus directos.</p>
                     </div>
                 </div>
 
                 <div className="home-header-actions">
-                    <span className="home-user">
+                    <Link
+                        to="/update"
+                        className="home-header-version"
+                        title="Buscar actualizaciones"
+                    >
+                        v{APP_VERSION}
+                    </Link>
+
+                    <Link
+                        to="/profile"
+                        className="home-user"
+                        title="Ver tu perfil"
+                    >
                         {profile.avatarUrl && (
                             <img
                                 src={profile.avatarUrl}
@@ -79,7 +71,7 @@ export default function HomePage({ initialProfile, notice }: Readonly<Props>) {
                             />
                         )}
                         <strong>{profile.name}</strong>
-                    </span>
+                    </Link>
 
                     <button
                         type="button"
@@ -93,40 +85,15 @@ export default function HomePage({ initialProfile, notice }: Readonly<Props>) {
                 </div>
             </header>
 
-            <Link
-                to="/panel"
-                className="home-card"
-            >
-                <div className="home-card-top">
-                    <div className="home-card-icon">
-                        <MessageSquareText size={26} />
-                    </div>
-
-                    <div className="home-card-content">
-                        <h2>Multi Chat</h2>
-                        <p>Los chats de Twitch, Kick y YouTube juntos: banea, silencia, borra mensajes y responde.</p>
-                    </div>
-                </div>
-
-                <span className="home-card-link">Abrir</span>
-            </Link>
-
-            <AccountsSection
-                profile={profile}
-                onChange={setProfile}
+            <LiveSection
+                targets={targets}
+                errors={errors}
             />
 
-            <section className="home-pages">
-                <div className="home-pages-header">
-                    <h2>Canales que moderas</h2>
-                    <p>El tuyo u otro en el que seas moderador. Es el chat que se abre en el Multi Chat.</p>
-                </div>
-
-                <ChannelList
-                    profile={profile}
-                    onChange={setProfile}
-                />
-            </section>
+            <ChannelSections
+                profile={profile}
+                targets={targets}
+            />
         </main>
     );
 }

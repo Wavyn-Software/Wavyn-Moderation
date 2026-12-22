@@ -2,11 +2,15 @@
 
 import ServicesConfig from "@/config/services";
 import { ApiError, apiRequest } from "@/lib/api";
-import { type AutoModHandlers, type ChatHandlers, type Disconnect, openSocket } from "@/lib/chat/connection";
+import { type ChatHandlers, type Disconnect, openSocket, type TwitchEventHandlers } from "@/lib/chat/connection";
 import type { ChatFragments } from "@/lib/chat/fragments";
+import { parseModerate, type TwitchModerateEvent } from "@/lib/chat/moderationLog";
 import type { ChatEvent, ChatMessage } from "@/shared/ChatMessage";
+import type { ChatModes } from "@/shared/ChatModes";
+import type { ModerationLogAction, RedemptionStatus } from "@/shared/ModerationLog";
 import { Platform } from "@/shared/Platform";
 import type { Channel } from "@/shared/Profile";
+import type { TwitchEvents } from "@/shared/TwitchEvents";
 
 type Tags = Record<string, string>;
 
@@ -92,6 +96,90 @@ export function parseEmotes(text: string, emotes: string): ChatFragments {
     return fragments;
 }
 
+/** Los niveles de los bits, del más alto: cada uno con su GIF en public/bits (`<nivel>.gif`). */
+const BIT_TIERS = [100_000, 10_000, 5_000, 1_000, 100, 1];
+
+/** Los cheermotes globales de Twitch (en minúsculas): los de cada canal se reconocen porque suman los bits. */
+const CHEER_PREFIXES = new Set([
+    "cheer",
+    "doodlecheer",
+    "biblethump",
+    "cheerwhal",
+    "corgo",
+    "uni",
+    "showlove",
+    "party",
+    "seemsgood",
+    "pride",
+    "kappa",
+    "frankerz",
+    "heyguys",
+    "dansgame",
+    "elegiggle",
+    "trihard",
+    "kreygasm",
+    "4head",
+    "swiftrage",
+    "notlikethis",
+    "failfish",
+    "vohiyo",
+    "pjsalt",
+    "mrdestructoid",
+    "bday",
+    "ripcheer",
+    "shamrock",
+    "streamlabs",
+    "muxy",
+    "holidaycheer",
+    "goal",
+    "anon",
+    "charity",
+    "bitboss"
+]);
+
+/** Una palabra que puede ser un cheer: el nombre del cheermote (acaba en letra) y los bits (`Cheer100`). */
+const CHEER_TOKEN = /(?<=^|\s)([A-Za-z0-9]*[A-Za-z])(\d+)(?=\s|$)/g;
+
+/**
+ * Los cheers del mensaje (`Cheer20`) como el bit de su nivel y el número al lado. Por IRC llegan como texto: se toman
+ * los de los cheermotes conocidos y, si las palabras con número suman justo los bits del mensaje, todas (los
+ * cheermotes propios del canal). Así una palabra cualquiera acabada en número no se convierte.
+ */
+export function parseCheers(fragments: ChatFragments, bits: number): ChatFragments {
+    if (bits <= 0) return fragments;
+
+    const candidates = fragments.flatMap(fragment =>
+        fragment.type === "text" ? [...fragment.text.matchAll(CHEER_TOKEN)] : []
+    );
+    const total = candidates.reduce((sum, match) => sum + Number(match[2]), 0);
+    const isCheer = (prefix: string) => total === bits || CHEER_PREFIXES.has(prefix.toLowerCase());
+
+    return fragments.flatMap(fragment => {
+        if (fragment.type !== "text") return [fragment];
+
+        const parts: ChatFragments = [];
+        let last = 0;
+
+        for (const match of fragment.text.matchAll(CHEER_TOKEN)) {
+            const [word, prefix, amount] = match;
+            if (!isCheer(prefix)) continue;
+
+            const start = match.index ?? 0;
+            if (start > last) parts.push({ type: "text", text: fragment.text.slice(last, start) });
+
+            const value = Number(amount);
+            const tier = BIT_TIERS.find(tier => value >= tier) ?? 1;
+            parts.push({ type: "emote", id: `bits-${value}`, text: word, imageUrl: `/bits/${tier}.gif` });
+            parts.push({ type: "text", text: String(value) });
+            last = start + word.length;
+        }
+
+        if (last < fragment.text.length) parts.push({ type: "text", text: fragment.text.slice(last) });
+
+        return parts;
+    });
+}
+
 const number = (value: string | undefined) => Number(value) || 0;
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString("es-ES")} ${count === 1 ? one : many}`;
 
@@ -140,12 +228,20 @@ export function describeNotice(tags: Tags): ChatEvent {
     }
 }
 
-/** Datos del canal de origen en un chat compartido: se piden una vez por canal. */
+/** Los canales de un chat compartido: los datos de los demás se piden una vez por canal. */
 const sources = new Map<string, NonNullable<ChatMessage["source"]>>();
 
+export const toSource = ({ id, login, name, avatarUrl }: Channel) => ({
+    id,
+    login,
+    displayName: name,
+    profileImageUrl: avatarUrl
+});
+
+/** Twitch solo dice de qué canal es cada mensaje, también los del propio, durante un chat compartido. */
 function getSource(tags: Tags): ChatMessage["source"] {
     const id = tags["source-room-id"];
-    if (!id || id === tags["room-id"]) return undefined;
+    if (!id) return undefined;
 
     const known = sources.get(id);
     if (known) return known;
@@ -155,9 +251,7 @@ function getSource(tags: Tags): ChatMessage["source"] {
 
     void apiRequest<Channel | null>(`/api/twitch/users?id=${id}`)
         .then(channel => {
-            if (channel) {
-                sources.set(id, { id, login: channel.login, displayName: channel.name, profileImageUrl: channel.avatarUrl });
-            }
+            if (channel) sources.set(id, toSource(channel));
         })
         .catch(error => console.warn("[Twitch] No se pudo obtener el canal de origen:", error));
 
@@ -185,10 +279,12 @@ export function toMessage({ tags, params }: IrcMessage, badges: Record<string, s
         isModerator: tags.mod === "1",
         isBroadcaster: badgeIds.some(id => id.startsWith("broadcaster/")),
         source: getSource(tags),
-        fragments: parseEmotes(text, tags.emotes ?? "")
+        fragments: parseCheers(parseEmotes(text, tags.emotes ?? ""), bits)
     };
 
     if (bits > 0) message.event = { kind: "bits", text: `${name} ha enviado ${plural(bits, "bit", "bits")}`, amount: bits };
+    // Solo llegan por el chat los canjes de recompensas que piden un texto. No dice de cuál es.
+    else if (tags["custom-reward-id"]) message.event = { kind: "redemption", text: `${name} ha reclamado una recompensa` };
 
     return message;
 }
@@ -198,6 +294,8 @@ export function connectTwitchChat(channel: Channel, handlers: ChatHandlers): Dis
     let badges: Record<string, string> = {};
     /** Regalos a la comunidad ya anunciados: después llega un aviso por cada persona, que no se repite. */
     const communityGifts = new Set<string>();
+
+    if (channel.avatarUrl) sources.set(channel.id, toSource(channel));
 
     void apiRequest<Record<string, string>>(`/api/twitch/badges?channelId=${channel.id}`)
         .then(result => {
@@ -221,15 +319,32 @@ export function connectTwitchChat(channel: Channel, handlers: ChatHandlers): Dis
             case "ROOMSTATE":
                 connection.stable();
                 handlers.onStatus({ state: "online" });
+                handlers.onModes(parseModes(tags));
                 break;
             case "NOTICE":
                 if (tags["msg-id"] === "msg_channel_suspended") {
                     handlers.onStatus({ state: "error", error: "Este canal de Twitch no existe o está suspendido." });
                 }
                 break;
-            case "PRIVMSG":
-                handlers.onMessage(toMessage(message, badges));
+            case "PRIVMSG": {
+                const received = toMessage(message, badges);
+
+                handlers.onMessage(received);
+
+                // En un chat compartido, las recompensas de los demás canales no son de este.
+                if (received.event?.kind !== "redemption" || (received.source && received.source.id !== channel.id)) break;
+
+                handlers.onModeration({
+                    id: `redemption-${received.id}`,
+                    action: "redemption",
+                    at: received.timestamp,
+                    target: received.user.displayName,
+                    targetId: received.user.id,
+                    detail: params[1]?.trim() || undefined,
+                    ref: received.id
+                });
                 break;
+            }
             case "USERNOTICE": {
                 // En un chat compartido, los avisos de los demás canales no son de este.
                 if (tags["source-room-id"] && tags["source-room-id"] !== tags["room-id"]) break;
@@ -243,11 +358,32 @@ export function connectTwitchChat(channel: Channel, handlers: ChatHandlers): Dis
             }
             case "CLEARMSG":
                 handlers.onDelete(tags["target-msg-id"]);
+                handlers.onModeration({
+                    id: `delete-${tags["target-msg-id"]}`,
+                    action: "delete",
+                    at: number(tags["tmi-sent-ts"]) || Date.now(),
+                    target: tags.login,
+                    detail: params[1]
+                });
                 break;
-            case "CLEARCHAT":
-                if (tags["target-user-id"]) handlers.onDeleteUser(tags["target-user-id"]);
+            case "CLEARCHAT": {
+                const targetId = tags["target-user-id"];
+                const at = number(tags["tmi-sent-ts"]) || Date.now();
+                const seconds = number(tags["ban-duration"]) || undefined;
+
+                if (targetId) handlers.onDeleteUser(targetId);
                 else handlers.onClear();
+
+                handlers.onModeration({
+                    id: `clear-${targetId}-${at}`,
+                    action: !targetId ? "clear" : seconds ? "timeout" : "ban",
+                    at,
+                    target: params[1],
+                    targetId,
+                    seconds
+                });
                 break;
+            }
         }
     }
 
@@ -269,42 +405,171 @@ export function connectTwitchChat(channel: Channel, handlers: ChatHandlers): Dis
     return connection.close;
 }
 
+/** Los modos del chat de un ROOMSTATE: todos al entrar y después solo el que cambia. */
+function parseModes(tags: Record<string, string>): Partial<ChatModes> {
+    const modes: Partial<ChatModes> = {};
+
+    if (tags.slow !== undefined) modes.slow = number(tags.slow) || null;
+    if (tags["followers-only"] !== undefined) {
+        modes.followers = tags["followers-only"] === "-1" ? null : number(tags["followers-only"]);
+    }
+    if (tags["subs-only"] !== undefined) modes.subscribers = tags["subs-only"] === "1";
+    if (tags["emote-only"] !== undefined) modes.emotes = tags["emote-only"] === "1";
+    if (tags.r9k !== undefined) modes.unique = tags.r9k === "1";
+
+    return modes;
+}
+
 interface EventSubFrame {
-    metadata: { message_type: string };
+    metadata: { message_type: string; message_id: string; message_timestamp?: string };
     payload: {
         session?: { id: string; reconnect_url?: string };
         subscription?: { type: string };
-        event?: {
-            message_id: string;
-            user_id: string;
-            user_login: string;
-            user_name: string;
-            message: string | { text?: string };
-            category?: string;
-            level?: number;
-            held_at?: string;
-        };
+        event?: unknown;
     };
 }
 
+interface AutoModEvent {
+    message_id: string;
+    user_id: string;
+    user_login: string;
+    user_name: string;
+    message: string | { text?: string };
+    category?: string;
+    level?: number;
+    held_at?: string;
+    /** Solo al resolverlo: aprobado, rechazado o caducado. */
+    status?: string;
+    moderator_user_name?: string;
+}
+
+interface TwitchRedemptionEvent {
+    id: string;
+    user_id: string;
+    user_name: string;
+    user_input?: string;
+    status: string;
+    reward: { title: string; cost: number };
+    redeemed_at: string;
+}
+
+const REDEMPTION_STATUS: Record<string, RedemptionStatus | undefined> = {
+    unfulfilled: "pending",
+    fulfilled: "accepted",
+    canceled: "rejected"
+};
+
+const getText = ({ message }: AutoModEvent) => (typeof message === "string" ? message : (message?.text ?? ""));
+
+const AUTOMOD_ACTIONS: Record<string, ModerationLogAction | undefined> = { approved: "automod_allow", denied: "automod_deny" };
+
 /**
- * Mensajes retenidos por AutoMod (EventSub). El navegador abre la conexión y el servidor la suscribe con el token de la
- * cuenta, que nunca llega aquí.
+ * Lo que no llega por el chat (EventSub): mensajes retenidos por AutoMod, seguidores nuevos y acciones de moderación. El
+ * navegador abre la conexión y el servidor la suscribe con el token de la cuenta, que nunca llega aquí.
  */
-export function connectAutoMod(channel: Channel, handlers: AutoModHandlers): Disconnect {
+export function connectTwitchEvents(channel: Channel, handlers: TwitchEventHandlers): Disconnect {
     /** La nueva conexión de un session_reconnect hereda las suscripciones. */
     let moved = false;
 
     async function subscribe(sessionId: string) {
         try {
-            await apiRequest("/api/twitch/automod", { method: "POST", body: { channelId: channel.id, sessionId } });
-            connection.stable();
-        } catch (error) {
-            console.warn("[Twitch] AutoMod no está disponible en este canal:", error);
+            const events = await apiRequest<TwitchEvents>("/api/twitch/events", {
+                method: "POST",
+                body: { channelId: channel.id, sessionId }
+            });
 
-            // Sin ser moderador del canal (o sin el permiso) no hay AutoMod; el resto del chat funciona igual. Con
-            // cualquier otro fallo, Twitch cierra la conexión sin suscripciones y se vuelve a intentar.
+            connection.stable();
+            handlers.onAvailable(events);
+        } catch (error) {
+            console.warn("[Twitch] Los avisos de moderación no están disponibles en este canal:", error);
+            handlers.onAvailable(null, error instanceof Error ? error.message : "Los avisos de Twitch no están disponibles.");
+
+            // Sin ser moderador del canal (o sin el permiso) no hay avisos; el chat funciona igual. Con cualquier otro
+            // fallo, Twitch cierra la conexión sin suscripciones y se vuelve a intentar.
             if (error instanceof ApiError && [401, 403, 409].includes(error.status)) connection.close();
+        }
+    }
+
+    function handle(type: string, id: string, at: number, data: unknown) {
+        switch (type) {
+            case "automod.message.hold": {
+                const event = data as AutoModEvent;
+
+                handlers.onHeld({
+                    id: event.message_id,
+                    platform: "Twitch",
+                    user: { id: event.user_id, username: event.user_login, displayName: event.user_name },
+                    message: getText(event),
+                    heldAt: Date.parse(event.held_at ?? "") || at,
+                    level: event.level ?? 0,
+                    category: event.category
+                });
+                break;
+            }
+            case "automod.message.update": {
+                const event = data as AutoModEvent;
+                const action = AUTOMOD_ACTIONS[event.status?.toLowerCase() ?? ""];
+
+                handlers.onResolved(event.message_id);
+
+                if (action) {
+                    handlers.onModeration({
+                        id,
+                        action,
+                        at,
+                        moderator: event.moderator_user_name || undefined,
+                        target: event.user_name,
+                        targetId: event.user_id,
+                        detail: getText(event) || undefined,
+                        ref: event.message_id
+                    });
+                }
+                break;
+            }
+            case "channel.follow": {
+                const event = data as { user_name: string; followed_at?: string };
+
+                handlers.onFollow({
+                    id,
+                    kind: "follow",
+                    text: `${event.user_name} ha empezado a seguir el canal`,
+                    timestamp: Date.parse(event.followed_at ?? "") || at
+                });
+                break;
+            }
+            case "channel.moderate": {
+                const entry = parseModerate(data as TwitchModerateEvent, at);
+
+                if (entry) handlers.onModeration({ id, ...entry });
+                break;
+            }
+            case "channel.channel_points_custom_reward_redemption.add":
+            case "channel.channel_points_custom_reward_redemption.update": {
+                const event = data as TwitchRedemptionEvent;
+
+                handlers.onModeration({
+                    id: `redemption-${event.id}`,
+                    action: "redemption",
+                    at: Date.parse(event.redeemed_at) || at,
+                    target: event.user_name,
+                    targetId: event.user_id,
+                    detail: event.user_input?.trim() || undefined,
+                    ref: event.id,
+                    reward: event.reward.title,
+                    cost: event.reward.cost,
+                    status: REDEMPTION_STATUS[event.status]
+                });
+                break;
+            }
+            case "channel.shield_mode.begin":
+            case "channel.shield_mode.end": {
+                const active = type.endsWith("begin");
+                const { moderator_user_name } = data as { moderator_user_name?: string };
+
+                handlers.onShield(active);
+                handlers.onModeration({ id, action: active ? "shield" : "shieldoff", at, moderator: moderator_user_name });
+                break;
+            }
         }
     }
 
@@ -312,8 +577,8 @@ export function connectAutoMod(channel: Channel, handlers: AutoModHandlers): Dis
         url: ServicesConfig.twitch.eventSub,
         // Twitch envía un keepalive cada 10 s.
         silenceMs: 40_000,
-        onMessage: data => {
-            const { metadata, payload } = JSON.parse(data) as EventSubFrame;
+        onMessage: raw => {
+            const { metadata, payload } = JSON.parse(raw) as EventSubFrame;
             const { session, event, subscription } = payload;
 
             if (metadata.message_type === "session_welcome" && session) {
@@ -322,21 +587,10 @@ export function connectAutoMod(channel: Channel, handlers: AutoModHandlers): Dis
             } else if (metadata.message_type === "session_reconnect" && session?.reconnect_url) {
                 moved = true;
                 connection.moveTo(session.reconnect_url);
-            } else if (metadata.message_type === "notification" && event) {
-                if (subscription?.type === "automod.message.update") {
-                    handlers.onResolved(event.message_id);
-                    return;
-                }
+            } else if (metadata.message_type === "notification" && event && subscription) {
+                const at = Date.parse(metadata.message_timestamp ?? "") || Date.now();
 
-                handlers.onHeld({
-                    id: event.message_id,
-                    platform: "Twitch",
-                    user: { id: event.user_id, username: event.user_login, displayName: event.user_name },
-                    message: typeof event.message === "string" ? event.message : (event.message.text ?? ""),
-                    heldAt: Date.parse(event.held_at ?? "") || Date.now(),
-                    level: event.level ?? 0,
-                    category: event.category
-                });
+                handle(subscription.type, metadata.message_id, at, event);
             }
         },
         onClose: () => {

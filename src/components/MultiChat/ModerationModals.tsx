@@ -24,9 +24,6 @@ const TIMEOUT_OPTIONS = [
     { label: "14d", seconds: 1209600 }
 ];
 
-/** Kick cuenta en minutos, hasta 7 días. */
-const KICK_TIMEOUT_OPTIONS = TIMEOUT_OPTIONS.filter(({ seconds }) => seconds >= 60 && seconds <= 604_800);
-
 interface ModalShellProps {
     variant: "ban-modal" | "warn-modal" | "timeout-modal" | "pin-modal";
     title: string;
@@ -189,7 +186,7 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
                 className={`timeout-modal__options ${loading ? "timeout-modal__options--loading" : ""}`}
                 aria-hidden={loading}
             >
-                {(message.platform === Platform.Kick ? KICK_TIMEOUT_OPTIONS : TIMEOUT_OPTIONS).map(option => (
+                {TIMEOUT_OPTIONS.map(option => (
                     <button
                         key={option.seconds}
                         type="button"
@@ -219,6 +216,8 @@ export function TimeoutModal({ message, loading, onClose, onConfirm }: Readonly<
 interface PinModalProps {
     /** Mensaje del chat que se fija; sin él, se escribe un mensaje nuevo. */
     message?: ChatMessage;
+    /** Texto inicial del mensaje nuevo (lo escrito en el campo del chat). */
+    initialText?: string;
     loading: boolean;
     onClose: () => void;
     onConfirm: (durationSeconds: number | null, text?: string) => void;
@@ -228,8 +227,8 @@ interface PinModalProps {
  * Fija un mensaje en el chat de Twitch durante el tiempo elegido. Sin
  * `message`, permite escribir un mensaje nuevo que se envía al chat y se fija.
  */
-export function PinModal({ message, loading, onClose, onConfirm }: Readonly<PinModalProps>) {
-    const [text, setText] = useState("");
+export function PinModal({ message, initialText, loading, onClose, onConfirm }: Readonly<PinModalProps>) {
+    const [text, setText] = useState(initialText ?? "");
     const [platform, setPlatform] = useState(message?.platform ?? Platform.Twitch);
     // undefined = sin elegir; null = hasta el final del directo.
     const [duration, setDuration] = useState<number | null | undefined>(undefined);

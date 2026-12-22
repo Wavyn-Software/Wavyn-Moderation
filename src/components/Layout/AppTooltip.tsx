@@ -96,7 +96,8 @@ export default function AppTooltip() {
         };
 
         const onPointerOver = (event: PointerEvent) => {
-            if (event.pointerType === "touch") return;
+            // Con un botón pulsado se está arrastrando algo.
+            if (event.pointerType === "touch" || event.buttons !== 0) return;
 
             const element = tooltipTarget(event.target);
 

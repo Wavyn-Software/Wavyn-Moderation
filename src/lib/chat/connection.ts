@@ -1,7 +1,11 @@
 // src/lib/chat/connection.ts
 
+import type { Activity } from "@/shared/Activity";
 import type { AutoModMessage } from "@/shared/AutoModMessage";
 import type { ChatMessage } from "@/shared/ChatMessage";
+import type { ChatModes } from "@/shared/ChatModes";
+import type { ModerationEntry } from "@/shared/ModerationLog";
+import type { TwitchEvents } from "@/shared/TwitchEvents";
 
 /** `offline`: el canal de YouTube no está en directo, así que no hay chat que leer. */
 export type ChatState = "connecting" | "online" | "offline" | "error";
@@ -19,11 +23,22 @@ export interface ChatHandlers {
     onDeleteUser(userId: string): void;
     onClear(): void;
     onStatus(status: ChatStatus): void;
+    /** Lo que no es un mensaje del chat: los seguidores nuevos. */
+    onActivity(activity: Omit<Activity, "platform">): void;
+    /** Las acciones de moderación que se ven en el chat. */
+    onModeration(entry: Omit<ModerationEntry, "platform">): void;
+    /** Los modos del chat que han cambiado. */
+    onModes(modes: Partial<ChatModes>): void;
 }
 
-export interface AutoModHandlers {
+export interface TwitchEventHandlers {
     onHeld(message: AutoModMessage): void;
     onResolved(messageId: string): void;
+    onFollow(activity: Omit<Activity, "platform">): void;
+    onModeration(entry: Omit<ModerationEntry, "platform">): void;
+    onShield(active: boolean): void;
+    /** Qué avisos llegarán o, si no llega ninguno, por qué. */
+    onAvailable(events: TwitchEvents | null, error?: string): void;
 }
 
 /** Cierra la conexión. */

@@ -1,170 +1,128 @@
-import { useEffect, useRef, useState } from "react";
+// src/components/ui/Select.tsx
 
+import { Check, ChevronDown } from "lucide-react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-
-import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 
 import useDropdownPosition from "@/hooks/useDropdownPosition";
 
-interface SelectProps {
-    value: string;
-    options: {
-        value: string;
-        label: string;
-        tag?: string;
-        description?: string;
-        /** Icono delante de la etiqueta (p. ej. el tipo de alerta). */
-        icon?: LucideIcon;
-        /** Color del icono (p. ej. el del tipo de evento). */
-        iconColor?: string;
-    }[];
+interface Props<T extends string | number> {
+    /** Qué se elige, para los lectores de pantalla. */
+    label: string;
+    value: T;
+    options: { value: T; label: string }[];
     disabled?: boolean;
-    onChange(value: string): void;
+    onChange: (value: T) => void;
 }
 
-export default function Select({ value, options, disabled = false, onChange }: Readonly<SelectProps>) {
+/** Un desplegable con el diseño de Wavyn. La lista va en `body`: no la corta el módulo en el que esté. */
+export default function Select<T extends string | number>({ label, value, options, disabled, onChange }: Readonly<Props<T>>) {
     const [open, setOpen] = useState(false);
 
-    const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    const dropdownStyle = useDropdownPosition(open, triggerRef, dropdownRef);
+    const style = useDropdownPosition(open, triggerRef, dropdownRef);
+    const visible = style !== null && style.visibility !== "hidden";
+    const selected = options.find(option => option.value === value);
 
-    const selectedOption = options.find(option => option.value === value);
+    if (open && disabled) setOpen(false);
 
-    /*
-     * Cierra al pulsar fuera tanto del selector
-     * como del dropdown que está en document.body.
-     */
     useEffect(() => {
-        if (!open) {
-            return;
-        }
+        if (!open) return;
 
-        function handlePointerDown(event: PointerEvent) {
-            const target = event.target as Node;
+        const onPointerDown = ({ target }: PointerEvent) => {
+            if (!triggerRef.current?.contains(target as Node) && !dropdownRef.current?.contains(target as Node)) setOpen(false);
+        };
+        // Al pulsar en el vídeo, la página no recibe la pulsación.
+        const onBlur = () => setOpen(false);
 
-            if (containerRef.current?.contains(target) || dropdownRef.current?.contains(target)) {
-                return;
-            }
-
-            setOpen(false);
-        }
-
-        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("pointerdown", onPointerDown);
+        window.addEventListener("blur", onBlur);
 
         return () => {
-            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("pointerdown", onPointerDown);
+            window.removeEventListener("blur", onBlur);
         };
     }, [open]);
 
-    /*
-     * Si el componente se deshabilita mientras está abierto,
-     * cerramos el dropdown.
-     */
+    // Oculta no puede tener el foco: se espera a que esté colocada.
     useEffect(() => {
-        if (disabled && open) {
-            setOpen(false);
-        }
-    }, [disabled, open]);
+        if (visible) dropdownRef.current?.querySelector<HTMLElement>("[aria-selected=true]")?.focus();
+    }, [visible]);
 
-    function selectOption(optionValue: string) {
-        onChange(optionValue);
+    function close() {
         setOpen(false);
+        triggerRef.current?.focus();
     }
 
-    const dropdown =
-        open && dropdownStyle && typeof document !== "undefined"
-            ? createPortal(
-                  <div
-                      ref={dropdownRef}
-                      className="form-select-dropdown"
-                      style={dropdownStyle}
-                  >
-                      <div
-                          className="form-select-options"
-                          role="listbox"
-                      >
-                          {options.map(option => {
-                              const selected = option.value === value;
+    function onKeyDown(event: KeyboardEvent) {
+        const items = [...(dropdownRef.current?.querySelectorAll<HTMLElement>("[role=option]") ?? [])];
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 }[event.key];
 
-                              return (
-                                  <button
-                                      key={option.value}
-                                      type="button"
-                                      role="option"
-                                      aria-selected={selected}
-                                      className={`form-select-option ${selected ? "form-select-option--selected" : ""}`}
-                                      onClick={() => selectOption(option.value)}
-                                  >
-                                      <span className="form-select-option-content">
-                                          <span className="form-select-option-header">
-                                              {option.icon && (
-                                                  <option.icon
-                                                      size={14}
-                                                      className="form-select-option-icon"
-                                                      style={option.iconColor ? { color: option.iconColor } : undefined}
-                                                  />
-                                              )}
+        if (next !== undefined) items[Math.max(0, Math.min(next, items.length - 1))]?.focus();
+        else if (event.key === "Escape" || event.key === "Tab") close();
+        else return;
 
-                                              <span className="form-select-option-label">{option.label}</span>
-
-                                              {option.tag && <small className="form-select-option-tag">{option.tag}</small>}
-                                          </span>
-
-                                          {option.description && (
-                                              <span className="form-select-option-description">{option.description}</span>
-                                          )}
-                                      </span>
-
-                                      {selected && <Check size={14} />}
-                                  </button>
-                              );
-                          })}
-                      </div>
-                  </div>,
-                  document.body
-              )
-            : null;
+        event.preventDefault();
+        event.stopPropagation();
+    }
 
     return (
         <>
-            <div
-                ref={containerRef}
-                className={`form-select ${open ? "form-select--open" : ""} ${disabled ? "form-select--disabled" : ""}`}
+            <button
+                ref={triggerRef}
+                type="button"
+                className="form-select-trigger"
+                aria-label={`${label}: ${selected?.label ?? ""}`}
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                disabled={disabled}
+                onClick={() => setOpen(current => !current)}
+                onKeyDown={event => {
+                    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+                    event.preventDefault();
+                    setOpen(true);
+                }}
             >
-                <button
-                    ref={triggerRef}
-                    type="button"
-                    className="form-select-trigger"
-                    aria-haspopup="listbox"
-                    aria-expanded={open}
-                    disabled={disabled}
-                    onClick={() => setOpen(current => !current)}
-                >
-                    <span className="form-select-value">
-                        {selectedOption?.icon && (
-                            <selectedOption.icon
-                                size={14}
-                                className="form-select-option-icon"
-                                style={selectedOption.iconColor ? { color: selectedOption.iconColor } : undefined}
-                            />
-                        )}
+                <span>{selected?.label}</span>
+                <ChevronDown size={14} />
+            </button>
 
-                        <span>{selectedOption?.label ?? "Selecciona una opción..."}</span>
-
-                        {selectedOption?.tag && <small>{selectedOption.tag}</small>}
-                    </span>
-
-                    <ChevronDown
-                        size={15}
-                        className="form-select-chevron"
-                    />
-                </button>
-            </div>
-
-            {dropdown}
+            {open &&
+                style &&
+                createPortal(
+                    <div
+                        ref={dropdownRef}
+                        className="form-select-dropdown"
+                        style={style}
+                        role="listbox"
+                        tabIndex={-1}
+                        aria-label={label}
+                        onKeyDown={onKeyDown}
+                    >
+                        {options.map(option => (
+                            <button
+                                key={option.value}
+                                type="button"
+                                role="option"
+                                aria-selected={option.value === value}
+                                tabIndex={-1}
+                                className="form-select-option"
+                                onClick={() => {
+                                    close();
+                                    if (option.value !== value) onChange(option.value);
+                                }}
+                            >
+                                <span>{option.label}</span>
+                                {option.value === value && <Check size={14} />}
+                            </button>
+                        ))}
+                    </div>,
+                    document.body
+                )}
         </>
     );
 }

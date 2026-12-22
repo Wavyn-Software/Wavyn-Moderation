@@ -6,6 +6,9 @@ interface ApiRequestOptions {
     /** Se envía como JSON. */
     body?: unknown;
 
+    /** Termina aunque se cierre la página. */
+    keepalive?: boolean;
+
     /** Mensaje si la respuesta de error no trae `{ error }`. */
     fallbackError?: string;
 }
@@ -26,10 +29,14 @@ export class ApiError extends Error {
  * Petición a la API de la aplicación. Devuelve el JSON de la respuesta
  * y, si falla, lanza un `Error` con el mensaje `error` que envía el servidor.
  */
-export async function apiRequest<T = unknown>(url: string, { method = "GET", body, fallbackError }: ApiRequestOptions = {}): Promise<T> {
+export async function apiRequest<T = unknown>(
+    url: string,
+    { method = "GET", body, keepalive, fallbackError }: ApiRequestOptions = {}
+): Promise<T> {
     const response = await fetch(url, {
         method,
         cache: "no-store",
+        keepalive,
         ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     });
 

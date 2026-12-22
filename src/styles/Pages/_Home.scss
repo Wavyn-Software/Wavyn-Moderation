@@ -16,6 +16,11 @@
     flex-shrink: 0;
   }
 
+  // La separación ya la da el `gap`.
+  > .page-header {
+    margin-bottom: 0;
+  }
+
   // ================================================================
   // Cabecera
   // ================================================================
@@ -79,108 +84,6 @@
           background: rgba($success, 0.18);
         }
       }
-    }
-  }
-
-  // ================================================================
-  // Accesos principales
-  // ================================================================
-
-  &-grid,
-  &-subgrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  &-card,
-  &-subcard {
-    @include card;
-
-    position: relative;
-    display: flex;
-    color: inherit;
-    text-decoration: none;
-    transition:
-      $transition,
-      transform 0.15s ease;
-
-    &:hover {
-      border-color: rgba($primary, 0.45);
-      background: linear-gradient(180deg, rgba($primary, 0.08), rgba($text, 0.015));
-      transform: translateY(-1px);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 650;
-    }
-
-    p {
-      margin: 4px 0 0;
-      color: $text-muted;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-  }
-
-  &-card {
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 18px;
-
-    &-top {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-    }
-
-    &-icon {
-      @include icon-tile(48px);
-
-      svg {
-        width: 22px;
-        height: 22px;
-      }
-    }
-
-    &-link {
-      color: $primary-hover;
-      font-size: 12px;
-      font-weight: 650;
-    }
-  }
-
-  &-subcard {
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-
-    h2 {
-      font-size: 13px;
-    }
-
-    p {
-      margin: 0 0 0 auto;
-    }
-
-    &-icon {
-      @include icon-tile(34px, $text-secondary);
-
-      svg {
-        width: 17px;
-        height: 17px;
-      }
-    }
-
-    &-link {
-      @include pill($primary);
     }
   }
 
@@ -303,12 +206,6 @@
   // Responsive
   // ================================================================
 
-  @media (max-width: 960px) {
-    &-subcard p {
-      display: none;
-    }
-  }
-
   // Tablet: cada componente sigue en una fila; los accesos pasan a
   // botones solo de icono para dejar sitio al nombre.
   @media (max-width: 900px) {
@@ -378,44 +275,6 @@
       &-actions {
         flex-direction: column;
         align-items: flex-end;
-      }
-    }
-
-    // Tarjetas principales compactas: icono + texto en una fila.
-    &-grid,
-    &-subgrid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
-    }
-
-    &-card {
-      padding: 14px;
-
-      &-top {
-        align-items: center;
-      }
-
-      &-icon {
-        width: 40px;
-        height: 40px;
-        flex-basis: 40px;
-
-        svg {
-          width: 19px;
-          height: 19px;
-        }
-      }
-
-      h2 {
-        font-size: 14px;
-      }
-
-      p {
-        font-size: 11px;
-      }
-
-      &-link {
-        display: none;
       }
     }
 

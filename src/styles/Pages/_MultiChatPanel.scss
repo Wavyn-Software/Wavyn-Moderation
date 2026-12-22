@@ -103,6 +103,22 @@ $line: var(--multi-chat-line, 20px);
   font-weight: 700;
 }
 
+// Abre la ficha de su autor.
+button.multi-chat-panel__author-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
 .multi-chat-panel__badge,
 .multi-chat-panel__fragment--emote {
   width: auto;
@@ -131,7 +147,7 @@ $line: var(--multi-chat-line, 20px);
   }
 }
 
-// Canal de origen en un chat compartido de Twitch
+// Canal de origen durante un chat compartido de Twitch, con el borde del color de su logo
 .multi-chat-panel__source {
   width: $line;
   height: $line;
@@ -140,9 +156,10 @@ $line: var(--multi-chat-line, 20px);
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid transparent;
   border-radius: 50%;
   background: $surface-hover;
-  box-shadow: 0 0 0 1px rgba(#9146ff, 0.6);
   color: $text-secondary;
   font-size: 10px;
   font-weight: 700;
@@ -686,7 +703,9 @@ $line: var(--multi-chat-line, 20px);
       min-width: 0;
     }
 
+    // Igual de alto que el campo.
     .panel-button {
+      height: $control-height;
       flex: 0 0 auto;
     }
   }
@@ -761,6 +780,7 @@ $line: var(--multi-chat-line, 20px);
 
 // Campo para escribir en los chats, fijo bajo el chat
 .multi-chat-panel__composer {
+  position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: flex-end;
@@ -808,6 +828,10 @@ $line: var(--multi-chat-line, 20px);
     overflow-y: auto;
   }
 
+  &-pin {
+    opacity: 1;
+  }
+
   &-send {
     @include icon-button($control-height);
     @include button-primary;
@@ -816,6 +840,166 @@ $line: var(--multi-chat-line, 20px);
       opacity: 0.45;
       cursor: not-allowed;
     }
+  }
+}
+
+// Colores del anuncio, sobre el campo mientras el modo anuncio está activo
+.multi-chat-panel__announcement-colors {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 4px);
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid $border-soft;
+  border-radius: 8px;
+  background: $surface;
+  box-shadow: 0 8px 24px rgba(#000, 0.35);
+  font-size: 0.85em;
+
+  small {
+    margin-left: auto;
+    color: $text-muted;
+  }
+}
+
+.multi-chat-panel__announcement-color {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--announcement-color);
+  cursor: pointer;
+
+  &--active {
+    border-color: #fff;
+  }
+}
+
+// Comandos sugeridos al escribir "/", sobre el campo
+.multi-chat-panel__commands {
+  @include thin-scrollbar;
+
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 4px);
+  left: 12px;
+  z-index: 5;
+  max-height: 240px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid $border-soft;
+  border-radius: 8px;
+  background: $surface;
+  box-shadow: 0 8px 24px rgba(#000, 0.35);
+}
+
+.multi-chat-panel__command {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &--active {
+    background: rgba(#fff, 0.06);
+  }
+
+  // Solo el dueño del canal (y no es el de ningún chat seleccionado)
+  &--locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  // La foto del usuario, con el borde del color de su plataforma
+  &-avatar {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid var(--platform-color);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--platform-color) 25%, transparent);
+    font-size: 10px;
+    font-weight: 700;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  // La portada de la categoría, con el borde del color de su plataforma
+  &-image {
+    display: inline-flex;
+    width: 22px;
+    height: 29px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid var(--platform-color);
+    border-radius: 4px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  // Un parámetro del comando, en bloque (los opcionales, más apagados)
+  &-param {
+    padding: 1px 6px;
+    border: 1px solid $border-soft;
+    border-radius: 4px;
+    background: rgba(#fff, 0.06);
+    color: $text-secondary;
+    font-size: 0.8em;
+    font-weight: 500;
+
+    &--optional {
+      border-style: dashed;
+      background: transparent;
+      color: $text-muted;
+    }
+  }
+
+  &-usage {
+    color: $text-muted;
+    font-weight: 400;
+  }
+
+  &-description {
+    overflow: hidden;
+    color: $text-muted;
+    font-size: 0.85em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -967,5 +1151,1199 @@ $line: var(--multi-chat-line, 20px);
 @keyframes redemption-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+// ============================================================
+// Ficha de usuario
+// ============================================================
+
+.user-card {
+  @include modal-backdrop;
+
+  &__content {
+    @include modal-card(460px);
+  }
+
+  &__header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid $border-soft;
+
+    > img,
+    .user-card__initial {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    > button {
+      @include icon-button;
+
+      align-self: flex-start;
+    }
+  }
+
+  &__initial {
+    display: grid;
+    place-items: center;
+    background: $surface-hover;
+    color: $text-secondary;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  &__name {
+    min-width: 0;
+    flex: 1 1 auto;
+
+    h2 {
+      margin: 0 0 4px;
+      overflow: hidden;
+      font-size: 16px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    img {
+      height: 18px;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: $text-muted;
+      font-size: 11px;
+
+      &:hover {
+        color: $text;
+      }
+    }
+  }
+
+  &__body {
+    @include thin-scrollbar;
+
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 18px;
+    overflow-y: auto;
+    font-size: 12px;
+
+    h3 {
+      @include eyebrow;
+
+      margin: 0 0 6px;
+    }
+
+    p {
+      margin: 0;
+      color: $text-muted;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+
+    a {
+      color: $primary-hover;
+      font-weight: 650;
+    }
+  }
+
+  &__facts,
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__facts {
+    gap: 8px;
+
+    li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    svg {
+      flex-shrink: 0;
+      align-self: center;
+      color: $text-muted;
+    }
+
+    span {
+      flex: 0 0 100px;
+      color: $text-secondary;
+    }
+  }
+
+  &__list {
+    @include thin-scrollbar;
+
+    max-height: 190px;
+    gap: 2px;
+    overflow-y: auto;
+
+    li {
+      flex-shrink: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 4px 0;
+      line-height: 1.45;
+    }
+
+    time {
+      flex: 0 0 auto;
+      color: $text-muted;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      display: block;
+    }
+  }
+
+  &__sanction {
+    &--ban span {
+      color: $danger;
+    }
+
+    &--timeout span,
+    &--warn span {
+      color: $warning;
+    }
+  }
+
+  &__deleted span {
+    color: $text-muted;
+    text-decoration: line-through;
+  }
+
+  &__footer {
+    @include modal-footer;
+  }
+
+  &__footer &__ban {
+    @include button-danger;
+  }
+}
+
+// ============================================================
+// Información del directo
+// ============================================================
+
+.stream-info {
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__count {
+    color: $text-muted;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+
+    &--over {
+      color: #f87171;
+    }
+  }
+
+  &__platforms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 12px;
+  }
+
+  &__platform {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: 10px;
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+
+      svg {
+        color: var(--platform-color);
+      }
+    }
+  }
+
+  &__current {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  &__notice {
+    margin: 0;
+    color: $text-muted;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  &__category {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: $text-secondary;
+    font-size: 12px;
+
+    strong {
+      color: $text;
+    }
+  }
+
+  &__undo {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover {
+      color: $text;
+    }
+  }
+
+  &__search {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: $text-muted;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__results {
+    width: 100%;
+    max-height: 220px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+
+    button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: $text;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    img {
+      width: 26px;
+      height: 36px;
+      border-radius: 3px;
+      object-fit: cover;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  // Como los comandos: un campo para el título y otro para la categoría, con las plataformas a la izquierda
+  & {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  &__row-label {
+    color: $text-secondary;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &__field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 4px 8px 4px 4px;
+    border: 1px solid $border-soft;
+    border-radius: 8px;
+    background: rgba(#fff, 0.03);
+
+    &:focus-within {
+      border-color: color-mix(in srgb, $primary 60%, transparent);
+    }
+
+    > input {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: 6px 2px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 13px;
+    }
+  }
+
+  &__toggles {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+    padding-right: 8px;
+    border-right: 1px solid $border-soft;
+  }
+
+  &__toggle {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    opacity: 0.55;
+
+    &--active {
+      border-color: color-mix(in srgb, var(--platform-color) 55%, transparent);
+      background: color-mix(in srgb, var(--platform-color) 14%, transparent);
+      opacity: 1;
+    }
+
+    &:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+  }
+
+  // La portada de una categoría, con el borde del color de su plataforma
+  &__cover {
+    display: inline-flex;
+    width: 22px;
+    height: 29px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid var(--platform-color);
+    border-radius: 4px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__suggestions {
+    @include thin-scrollbar;
+
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    z-index: 5;
+    max-height: 280px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid $border-soft;
+    border-radius: 8px;
+    background: $surface;
+    box-shadow: 0 8px 24px rgba(#000, 0.35);
+
+    button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+  }
+
+  &__suggestion--active {
+    background: rgba(#fff, 0.06) !important;
+  }
+
+  // Lo que tiene ahora cada plataforma
+  &__now {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 6px;
+      color: $text-secondary;
+      font-size: 12px;
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      small {
+        flex-shrink: 0;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: rgba(#fff, 0.06);
+        color: $text-muted;
+      }
+    }
+  }
+
+  &__blocked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    .stream-info__notice {
+      margin: 0;
+      flex: 1 1 200px;
+    }
+  }
+}
+
+// El canal al lado de la plataforma (en la web se modera más de uno).
+.stream-info__platform h3 small {
+  margin-left: 4px;
+  color: $text-muted;
+  font-weight: 400;
+}
+
+// ============================================================
+// Encuestas y predicciones
+// ============================================================
+
+.polls {
+  > h3 {
+    color: $text;
+  }
+
+  &__form,
+  &__options,
+  &__current {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__current {
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__option {
+    display: flex;
+    gap: 6px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__icon-button {
+    @include icon-button($control-height);
+  }
+
+  &__add {
+    align-self: flex-start;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    label {
+      flex: 1 1 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  // Una columna por plataforma: Twitch (la encuesta y la predicción) y Kick (su chat), lado a lado si caben
+  &__columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  // Twitch, el doble de ancho; si no caben, cada una en su fila
+  &__column {
+    flex: 2 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-top: 2px solid var(--platform-color);
+    border-radius: 10px;
+    background: rgba(#fff, 0.015);
+
+    & + & {
+      flex: 1 1 220px;
+    }
+  }
+
+  &__platform {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  // La encuesta y la predicción, en la columna de Twitch
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    align-items: start;
+    gap: 10px;
+  }
+
+  // Una duración, con el desplegable
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  &__label {
+    color: $text-muted;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  // Votos extra con puntos del canal: el interruptor y, activado, los puntos
+  &__extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-height: 32px;
+  }
+
+  &__switch-label {
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &__points {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $text-muted;
+    font-size: 12px;
+
+    input {
+      width: 110px;
+    }
+  }
+
+  &__submit {
+    @include button-primary;
+
+    align-self: flex-end;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &__results {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__result {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 8px;
+    overflow: hidden;
+    border: 1px solid $border-soft;
+    border-radius: 6px;
+    font-size: 12px;
+
+    &--winner {
+      border-color: #22c55e;
+    }
+  }
+
+  &__bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: rgba(#9146ff, 0.18);
+    transition: width 0.3s ease;
+  }
+
+  &__result-title,
+  &__result-value {
+    position: relative;
+  }
+
+  &__result-value {
+    color: $text-muted;
+    white-space: nowrap;
+  }
+
+  &__actions,
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__links {
+    margin-top: 10px;
+  }
+}
+
+// ============================================================
+// Solicitudes de desbaneo y términos bloqueados
+// ============================================================
+
+.moderation-tools {
+  &__notice {
+    margin: 0;
+    color: $text-muted;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: 10px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &__actions,
+  &__links,
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__links {
+    margin-top: 10px;
+  }
+
+  &__row input {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: $text-muted;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 4px 3px 10px;
+      border: 1px solid $border-soft;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    button {
+      display: inline-flex;
+      padding: 3px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: $text-muted;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        color: #f87171;
+      }
+    }
+  }
+}
+
+.stream-info__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 3px 2px 8px;
+    border: 1px solid $border-soft;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  button {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: #f87171;
+    }
+  }
+}
+
+// ============================================================
+// Recompensas de Kick
+// ============================================================
+
+.kick-rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid $border-soft;
+    border-radius: 8px;
+
+    &--off {
+      opacity: 0.55;
+    }
+  }
+
+  &__color {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      overflow: hidden;
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &__button {
+    @include icon-button(28px);
+
+    &--danger:hover:not(:disabled) {
+      color: #f87171;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid $border-soft;
+    border-radius: 10px;
+
+    textarea {
+      resize: vertical;
+    }
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+
+    > .panel-text {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+  }
+
+  &__cost {
+    width: 110px;
+  }
+
+  &__picker {
+    width: 36px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid $border-soft;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  &__checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+  }
+}
+
+// En los módulos de la página de moderación, la columna de Twitch ocupa el espacio que deja la de Kick.
+.moderation-tools .moderation-modes > section:first-child {
+  gap: 8px;
+}
+
+// ============================================================
+// Respuesta a un comando: solo en el Multi Chat, no en el chat del directo
+// ============================================================
+
+.multi-chat-panel__command-reply {
+  margin: 4px 0;
+  padding: 6px 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  border-left: 3px solid $primary;
+  background: color-mix(in srgb, $primary 7%, transparent);
+
+  &-command {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: $text-secondary;
+    font-size: 0.85em;
+
+    code {
+      overflow: hidden;
+      color: $text;
+      font-family: inherit;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &-label {
+    margin-left: auto;
+    color: $text-muted;
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+
+  &-results {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    padding: 0 0 0 20px;
+    list-style: none;
+  }
+
+  &-result {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  &-arrow {
+    color: $text-muted;
+  }
+
+  &-result--success &-status {
+    color: $success;
+  }
+
+  &-result--error &-status {
+    color: $danger;
+  }
+
+  &-result {
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: $primary;
+      font: inherit;
+      font-size: 0.85em;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// ============================================================
+// Comando en bloques, como en Discord: su nombre y un recuadro por parámetro
+// ============================================================
+
+.multi-chat-panel__slash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  cursor: text;
+
+  &-name {
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: color-mix(in srgb, $primary 20%, transparent);
+    color: $primary;
+    font-weight: 700;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  &-param {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid $border-soft;
+    border-radius: 5px;
+    background: rgba(#fff, 0.03);
+    cursor: text;
+
+    &--active {
+      border-color: color-mix(in srgb, $primary 70%, transparent);
+    }
+
+    &--rest {
+      flex: 1 1 140px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: 3px 7px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      line-height: 16px;
+
+      &::placeholder {
+        color: $text-muted;
+        font-style: italic;
+      }
+    }
+  }
+
+  &-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 7px;
+    background: rgba(#fff, 0.07);
+    color: $text-secondary;
+    font-size: 0.8em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &-hint {
+    color: $text-muted;
+    font-size: 0.85em;
   }
 }

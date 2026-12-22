@@ -93,3 +93,112 @@
     background: color-mix(in srgb, var(--platform-color) 14%, transparent);
   }
 }
+
+// ============================================================
+// Página de error: 404 o fallo al cargar
+// ============================================================
+
+.error-page {
+  position: relative;
+  overflow: hidden;
+  width: min(440px, 100%);
+  padding: 44px 32px 32px;
+
+  // Un brillo azul detrás del número, o rojo si ha fallado.
+  &::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    width: 320px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba($primary, 0.22), transparent);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+  }
+
+  &__code {
+    background: linear-gradient(180deg, $text 0%, rgba($primary, 0.55) 100%);
+    background-clip: text;
+    color: transparent;
+    font-size: 84px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    user-select: none;
+  }
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    margin-top: -18px;
+    border: 1px solid rgba($primary, 0.4);
+    border-radius: 50%;
+    background: $surface;
+    color: $primary-hover;
+    box-shadow: 0 8px 24px rgba($primary, 0.2);
+  }
+
+  h1 {
+    margin-top: 18px;
+  }
+
+  > p {
+    max-width: 320px;
+  }
+
+  &__path {
+    max-width: 100%;
+    margin-top: 14px;
+    padding: 5px 10px;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid $border-soft;
+    border-radius: $radius-sm;
+    background: rgba(255, 255, 255, 0.03);
+    color: $text-muted;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+
+    .panel-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+  }
+
+  &--failed {
+    &::before {
+      background: radial-gradient(closest-side, rgba($danger, 0.2), transparent);
+    }
+
+    .error-page__code {
+      background-image: linear-gradient(180deg, $text 0%, rgba($danger, 0.55) 100%);
+      font-size: 64px;
+    }
+
+    .error-page__icon {
+      border-color: rgba($danger, 0.4);
+      color: $danger;
+      box-shadow: 0 8px 24px rgba($danger, 0.2);
+    }
+  }
+}
