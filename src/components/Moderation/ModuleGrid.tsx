@@ -4,7 +4,15 @@ import { GripVertical, type LucideIcon, X } from "lucide-react";
 import { type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { createGrid, type Drop, type Rect, type Size } from "@/components/Moderation/gridGeometry";
-import { isRemovable, type LayoutNode, MODULE_IDS, type ModuleId, removeModule } from "@/components/Moderation/moduleLayout";
+import {
+    isRemovable,
+    isStack,
+    type LayoutNode,
+    MODULE_IDS,
+    type ModuleId,
+    removeModule,
+    showModule
+} from "@/components/Moderation/moduleLayout";
 import ResizeHandle from "@/components/Moderation/ResizeHandle";
 
 export interface Module {
@@ -39,8 +47,9 @@ const toStyle = ({ left, top, width, height }: Rect) => ({ left, top, width, hei
 /**
  * Los módulos de la página, que la llenan sin pasarse. Con el candado abierto se arrastran por su título —entre dos, a un
  * borde de la página o a un lado de otro, donde hacen una fila o una columna nueva— y cambian de tamaño por el hueco que
- * los separa, o las dos cosas con las flechas. Cambian de sitio solo con CSS: si se movieran dentro del documento, el
- * navegador volvería a cargar el vídeo.
+ * los separa, o las dos cosas con las flechas. Soltado en el centro de otro, comparten sitio y se cambia de uno a otro con
+ * las pestañas de su cabecera, con el candado echado o no. Cambian de sitio solo con CSS: si se movieran dentro del
+ * documento, el navegador volvería a cargar el vídeo; por lo mismo, los de detrás de una pestaña siguen ahí, ocultos.
  */
 export default function ModuleGrid({ modules, layout, editing, onChange }: Readonly<Props>) {
     const gridRef = useRef<HTMLDivElement>(null);
@@ -129,11 +138,46 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
 
                     const { title, icon: Icon, actions, content } = module;
                     const dragging = drag?.id === id;
+                    const node = grid?.nodes[id];
+                    const tabs = node && isStack(node) ? node.tabs : null;
+                    const hidden = node !== undefined && node.module !== id;
+
+                    const tabList = tabs && (
+                        <div
+                            className="moderation-module__tabs"
+                            role="tablist"
+                            aria-label="Secciones en este sitio"
+                        >
+                            {tabs.map(tab => {
+                                const other = modules[tab];
+                                if (!other) return null;
+
+                                const TabIcon = other.icon;
+
+                                return (
+                                    <button
+                                        key={tab}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={tab === id}
+                                        title={other.title}
+                                        onClick={() => {
+                                            if (tab !== id) onChange(showModule(layout, tab));
+                                        }}
+                                    >
+                                        <TabIcon size={14} />
+                                        <span>{other.title}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    );
 
                     return (
                         <section
                             key={id}
-                            className={`moderation-module moderation-module--${id} ${dragging ? "moderation-module--dragging" : ""}`}
+                            className={`moderation-module moderation-module--${id} ${dragging ? "moderation-module--dragging" : ""} ${hidden ? "moderation-module--hidden" : ""}`}
+                            aria-hidden={hidden || undefined}
                             style={
                                 dragging
                                     ? {
@@ -151,9 +195,9 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                 {editing ? (
                                     <button
                                         type="button"
-                                        className="moderation-module__title moderation-module__handle"
+                                        className={`moderation-module__title moderation-module__handle ${tabs ? "moderation-module__handle--grip" : ""}`}
                                         aria-label={`Mover ${title}`}
-                                        title="Arrastra para mover, o usa las flechas del teclado"
+                                        title="Arrastra para mover, o usa las flechas del teclado. En el centro de otra sección, comparten sitio"
                                         onPointerDown={event => startDrag(event, id)}
                                         onPointerMove={moveDrag}
                                         onPointerUp={endDrag}
@@ -167,15 +211,23 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                         }}
                                     >
                                         <GripVertical size={15} />
-                                        <Icon size={15} />
-                                        <span>{title}</span>
+                                        {!tabs && (
+                                            <>
+                                                <Icon size={15} />
+                                                <span>{title}</span>
+                                            </>
+                                        )}
                                     </button>
                                 ) : (
-                                    <div className="moderation-module__title">
-                                        <Icon size={15} />
-                                        <span>{title}</span>
-                                    </div>
+                                    !tabs && (
+                                        <div className="moderation-module__title">
+                                            <Icon size={15} />
+                                            <span>{title}</span>
+                                        </div>
+                                    )
                                 )}
+
+                                {tabList}
 
                                 <div className="moderation-module__actions">
                                     {actions}

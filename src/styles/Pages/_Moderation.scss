@@ -435,6 +435,72 @@
     }
   }
 
+  // Con pestañas, solo el asa: las pestañas ocupan el resto.
+  &__handle--grip {
+    flex: 0 0 auto;
+  }
+
+  // Las secciones que comparten sitio: la que se ve, con su nombre; las demás, solo el icono si no caben.
+  &__tabs {
+    min-width: 0;
+    flex: 1 1 auto;
+    align-self: stretch;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    button {
+      min-width: 0;
+      flex: 0 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: $text-muted;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        color 0.15s ease,
+        border-color 0.15s ease;
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      &:hover {
+        color: $text;
+      }
+
+      &[aria-selected="true"] {
+        flex-shrink: 0;
+        border-bottom-color: $primary;
+        color: $text;
+      }
+
+      &[aria-selected="false"] span {
+        max-width: 140px;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: -4px;
+      }
+    }
+  }
+
   &__actions {
     flex: 0 0 auto;
     display: flex;
@@ -449,6 +515,11 @@
     display: flex;
     flex-direction: column;
   }
+}
+
+// Detrás de una pestaña: sigue montado, para no perder lo que tiene.
+.moderation-module--hidden {
+  visibility: hidden;
 }
 
 // El que se arrastra sigue al puntero.

@@ -5,8 +5,11 @@ import {
     getModuleIds,
     insertNode,
     isSplit,
+    isStack,
+    isStackable,
     type LayoutNode,
     type ModuleId,
+    type ModuleNode,
     normalize,
     type Side,
     type SplitNode,
@@ -49,7 +52,10 @@ export interface Drop {
 
 /** La página para un tamaño de ventana: dónde va cada cosa y cómo cambia. */
 interface Grid {
+    /** Los que comparten sitio, todos en el mismo. */
     modules: Partial<Record<ModuleId, Rect>>;
+    /** El nodo de cada módulo: con varios, se ve el suyo `module`. */
+    nodes: Partial<Record<ModuleId, ModuleNode>>;
     handles: Handle[];
     /** Soltar un módulo en un punto; null si se queda donde está. */
     drop: (id: ModuleId, point: Point) => Drop | null;
@@ -94,6 +100,9 @@ const MIN_HEIGHTS: Record<ModuleId, number> = {
     info: 200
 };
 
+/** Soltado en el centro de otro, en esta parte de su ancho y su alto, comparte sitio con él. */
+const STACK_REACH = 0.3;
+
 /** A esta distancia de un hueco o de un borde, el módulo va ahí y no a un lado del que tiene debajo. */
 const GAP_REACH = 8;
 const EDGE_REACH = 18;
@@ -114,7 +123,7 @@ interface Placed {
 const getGaps = (split: SplitNode) => (split.children.length - 1) * GAP;
 
 function getMinWidth(node: LayoutNode): number {
-    if (!isSplit(node)) return MIN_WIDTHS[node.module];
+    if (!isSplit(node)) return Math.max(...getModuleIds(node).map(id => MIN_WIDTHS[id]));
 
     const widths = node.children.map(getMinWidth);
 
@@ -155,7 +164,7 @@ const isRigid = (node: LayoutNode): boolean =>
     isSplit(node) ? node.direction === "row" && node.children.some(isRigid) : node.module === "stream";
 
 function getMinHeight(node: LayoutNode): number {
-    if (!isSplit(node)) return MIN_HEIGHTS[node.module];
+    if (!isSplit(node)) return Math.max(...getModuleIds(node).map(id => MIN_HEIGHTS[id]));
 
     const heights = node.children.map(getMinHeight);
 
@@ -267,9 +276,11 @@ export function createGrid(tree: LayoutNode, size: Size): Grid {
 
     const getRect = (node: LayoutNode) => placed.find(other => other.node === node)?.rect ?? page;
     const getParent = (node: LayoutNode) => placed.find(other => other.node === node)?.parent ?? null;
-    const getNode = (id: ModuleId) => placed.find(({ node }) => !isSplit(node) && node.module === id)?.node;
+    const getNode = (id: ModuleId) =>
+        placed.find(({ node }) => !isSplit(node) && getModuleIds(node).includes(id))?.node as ModuleNode | undefined;
 
     const modules: Grid["modules"] = {};
+    const nodes: Grid["nodes"] = {};
 
     for (const { node, rect } of placed) {
         if (isSplit(node)) continue;
@@ -277,7 +288,10 @@ export function createGrid(tree: LayoutNode, size: Size): Grid {
         // Con alto de sobra, el directo no se estira: el vídeo es siempre 16:9.
         const height = node.module === "stream" ? Math.min(rect.height, streamHeight(rect.width)) : rect.height;
 
-        modules[node.module] = { ...rect, height };
+        for (const id of getModuleIds(node)) {
+            modules[id] = { ...rect, height };
+            nodes[id] = node;
+        }
     }
 
     const getWidthData = (split: SplitNode) => ({
@@ -392,16 +406,20 @@ export function createGrid(tree: LayoutNode, size: Size): Grid {
             }
         }
 
-        // El lado más cercano del módulo que está debajo, en proporción a su tamaño.
+        // En el centro del módulo que está debajo, en su mismo sitio; si no, el lado más cercano, en proporción a su tamaño.
         const over = placed.find(({ node, rect }) => !isSplit(node) && contains(rect, point));
         if (!over) return null;
 
         const { left, top, width, height } = over.rect;
-        const { side } = getEdge(
+        const { side, distance } = getEdge(
             { left: 0, top: 0, width: 1, height: 1 },
             { x: (point.x - left) / width, y: (point.y - top) / height },
             ALL_SIDES
         );
+
+        if (distance > STACK_REACH && !isSplit(over.node) && getModuleIds(over.node).every(isStackable)) {
+            return { target: { stack: over.node }, highlight: over.rect };
+        }
 
         return {
             target: { node: over.node, side, share: 0.5 },
@@ -414,21 +432,25 @@ export function createGrid(tree: LayoutNode, size: Size): Grid {
         const found = findTarget(point);
         if (!module || !found) return null;
 
+        // Si comparte sitio, sale de ahí: a un lado de su propio sitio también vale.
+        const stacked = isStack(module);
         let { target } = found;
 
-        if ("node" in target) {
+        if ("stack" in target) {
+            if (!isStackable(id) || target.stack === module) return null;
+        } else if ("node" in target) {
             const { node, side } = target;
             const parent = getParent(node);
 
-            if (node === module) return null;
+            if (node === module && !stacked) return null;
 
             // Los dos en la misma fila o columna: solo cambia el orden.
-            if (parent?.direction === toDirection(side) && parent.children.includes(module)) {
+            if (!stacked && parent?.direction === toDirection(side) && parent.children.includes(module)) {
                 target = { split: parent, index: parent.children.indexOf(node) + (isAfter(side) ? 1 : 0) };
             }
         }
 
-        if ("split" in target) {
+        if ("split" in target && !stacked) {
             const index = target.split.children.indexOf(module);
 
             // Donde ya estaba.
@@ -451,6 +473,9 @@ export function createGrid(tree: LayoutNode, size: Size): Grid {
         const after = isAfter(side);
         const parent = getParent(module);
         const insert = (target: Target) => insertNode(tree, target, id, module);
+
+        // Si comparte sitio, sale de ahí hacia ese lado.
+        if (isStack(module)) return insert({ node: module, side, share: 0.5 });
 
         if (parent?.direction === direction) {
             const index = parent.children.indexOf(module);
@@ -476,5 +501,5 @@ export function createGrid(tree: LayoutNode, size: Size): Grid {
         return isSplit(tree) && tree.direction !== direction ? insert(getPageTarget(side)) : null;
     }
 
-    return { modules, handles, drop, move };
+    return { modules, nodes, handles, drop, move };
 }
