@@ -16,12 +16,13 @@ interface RowProps {
     name: string;
     avatarUrl?: string;
     live: boolean;
-    own?: boolean;
+    /** La píldora azul junto al nombre: «Tu canal», «Por defecto». */
+    tag?: string;
     /** Debajo del nombre. */
     children?: ReactNode;
 }
 
-function Row({ to, name, avatarUrl, live, own, children }: Readonly<RowProps>) {
+function Row({ to, name, avatarUrl, live, tag, children }: Readonly<RowProps>) {
     return (
         <li>
             <Link
@@ -44,7 +45,7 @@ function Row({ to, name, avatarUrl, live, own, children }: Readonly<RowProps>) {
                     {children}
                 </div>
 
-                {own && <span className="channel-row__own">Tu canal</span>}
+                {tag && <span className="channel-row__own">{tag}</span>}
                 {live && <span className="channel-row__live">En directo</span>}
             </Link>
         </li>
@@ -115,7 +116,7 @@ function PlatformSection({ profile, targets, platform }: Readonly<Props & { plat
                         to={`/moderate/${channelTargetId(platform, id)}`}
                         name={name}
                         avatarUrl={avatarUrl}
-                        own={id === account?.id}
+                        tag={id === account?.id ? "Tu canal" : undefined}
                         live={targets?.some(({ streams }) => streams[platform]?.channel.id === id) ?? false}
                     />
                 ))}
@@ -155,12 +156,13 @@ export default function ChannelSections({ profile, targets }: Readonly<Props>) {
                 )}
 
                 <ul className="channel-section__list">
-                    {profile.groups.map(({ id, name, channels }) => (
+                    {profile.groups.map(({ id, name, channels, own }) => (
                         <Row
                             key={id}
                             to={`/moderate/${id}`}
                             name={name}
                             avatarUrl={channels.twitch?.avatarUrl ?? channels.kick?.avatarUrl}
+                            tag={own ? "Por defecto" : undefined}
                             live={targets?.some(target => target.id === id) ?? false}
                         >
                             <div className="channel-row__platforms">
