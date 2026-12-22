@@ -16,3 +16,4 @@ build
 # aplicación de escritorio
 desktop/target
 release
+dist
