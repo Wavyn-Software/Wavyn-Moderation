@@ -96,6 +96,90 @@ export function parseEmotes(text: string, emotes: string): ChatFragments {
     return fragments;
 }
 
+/** Los niveles de los bits, del más alto: cada uno con su GIF en public/bits (`<nivel>.gif`). */
+const BIT_TIERS = [100_000, 10_000, 5_000, 1_000, 100, 1];
+
+/** Los cheermotes globales de Twitch (en minúsculas): los de cada canal se reconocen porque suman los bits. */
+const CHEER_PREFIXES = new Set([
+    "cheer",
+    "doodlecheer",
+    "biblethump",
+    "cheerwhal",
+    "corgo",
+    "uni",
+    "showlove",
+    "party",
+    "seemsgood",
+    "pride",
+    "kappa",
+    "frankerz",
+    "heyguys",
+    "dansgame",
+    "elegiggle",
+    "trihard",
+    "kreygasm",
+    "4head",
+    "swiftrage",
+    "notlikethis",
+    "failfish",
+    "vohiyo",
+    "pjsalt",
+    "mrdestructoid",
+    "bday",
+    "ripcheer",
+    "shamrock",
+    "streamlabs",
+    "muxy",
+    "holidaycheer",
+    "goal",
+    "anon",
+    "charity",
+    "bitboss"
+]);
+
+/** Una palabra que puede ser un cheer: el nombre del cheermote (acaba en letra) y los bits (`Cheer100`). */
+const CHEER_TOKEN = /(?<=^|\s)([A-Za-z0-9]*[A-Za-z])(\d+)(?=\s|$)/g;
+
+/**
+ * Los cheers del mensaje (`Cheer20`) como el bit de su nivel y el número al lado. Por IRC llegan como texto: se toman
+ * los de los cheermotes conocidos y, si las palabras con número suman justo los bits del mensaje, todas (los
+ * cheermotes propios del canal). Así una palabra cualquiera acabada en número no se convierte.
+ */
+export function parseCheers(fragments: ChatFragments, bits: number): ChatFragments {
+    if (bits <= 0) return fragments;
+
+    const candidates = fragments.flatMap(fragment =>
+        fragment.type === "text" ? [...fragment.text.matchAll(CHEER_TOKEN)] : []
+    );
+    const total = candidates.reduce((sum, match) => sum + Number(match[2]), 0);
+    const isCheer = (prefix: string) => total === bits || CHEER_PREFIXES.has(prefix.toLowerCase());
+
+    return fragments.flatMap(fragment => {
+        if (fragment.type !== "text") return [fragment];
+
+        const parts: ChatFragments = [];
+        let last = 0;
+
+        for (const match of fragment.text.matchAll(CHEER_TOKEN)) {
+            const [word, prefix, amount] = match;
+            if (!isCheer(prefix)) continue;
+
+            const start = match.index ?? 0;
+            if (start > last) parts.push({ type: "text", text: fragment.text.slice(last, start) });
+
+            const value = Number(amount);
+            const tier = BIT_TIERS.find(tier => value >= tier) ?? 1;
+            parts.push({ type: "emote", id: `bits-${value}`, text: word, imageUrl: `/bits/${tier}.gif` });
+            parts.push({ type: "text", text: String(value) });
+            last = start + word.length;
+        }
+
+        if (last < fragment.text.length) parts.push({ type: "text", text: fragment.text.slice(last) });
+
+        return parts;
+    });
+}
+
 const number = (value: string | undefined) => Number(value) || 0;
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString("es-ES")} ${count === 1 ? one : many}`;
 
@@ -195,7 +279,7 @@ export function toMessage({ tags, params }: IrcMessage, badges: Record<string, s
         isModerator: tags.mod === "1",
         isBroadcaster: badgeIds.some(id => id.startsWith("broadcaster/")),
         source: getSource(tags),
-        fragments: parseEmotes(text, tags.emotes ?? "")
+        fragments: parseCheers(parseEmotes(text, tags.emotes ?? ""), bits)
     };
 
     if (bits > 0) message.event = { kind: "bits", text: `${name} ha enviado ${plural(bits, "bit", "bits")}`, amount: bits };
