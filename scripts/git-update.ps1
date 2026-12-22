@@ -37,5 +37,6 @@ if ($LASTEXITCODE -eq 0) {
 }
 else {
     Write-Host "Error al hacer git pull." -ForegroundColor $RED
+    Read-Host "Pulsa Intro para cerrar"
     exit 1
 }

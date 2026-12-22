@@ -17,7 +17,7 @@
                 "reveal": "always",
                 "focus": true,
                 "panel": "dedicated",
-                "close": false
+                "close": true
             },
             "problemMatcher": []
         },
@@ -31,12 +31,21 @@
             "options": {
                 "cwd": "${workspaceFolder}"
             },
+            "presentation": {
+                "close": true
+            },
             "problemMatcher": []
         },
         {
             "label": "Instala Dependencias",
             "type": "shell",
             "command": "pnpm i",
+            "windows": {
+                "command": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"pnpm i; if ($LASTEXITCODE -ne 0) { Read-Host 'Error al instalar las dependencias. Pulsa Intro para cerrar'; exit $LASTEXITCODE }\""
+            },
+            "presentation": {
+                "close": true
+            },
             "problemMatcher": []
         },
         {
