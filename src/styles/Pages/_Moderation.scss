@@ -597,6 +597,16 @@
   background: #000;
 }
 
+// Mientras se cambia el tamaño, el vídeo no cambia el suyo: se escala, centrado (ModuleGrid.tsx).
+.moderation-grid--resizing .moderation-module--stream .moderation-player {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--player-frozen-width, 100%);
+  margin: 0;
+  transform: translate(-50%, -50%) scale(var(--player-scale, 1));
+}
+
 .moderation-player {
   width: min(100cqw, 100cqh * 16 / 9);
   aspect-ratio: 16 / 9;

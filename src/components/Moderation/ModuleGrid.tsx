@@ -1,7 +1,7 @@
 // src/components/Moderation/ModuleGrid.tsx
 
 import { GripVertical, type LucideIcon, X } from "lucide-react";
-import { type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { createGrid, type Drop, type Rect, type Size } from "@/components/Moderation/gridGeometry";
 import {
@@ -48,6 +48,9 @@ interface Props {
 const DRAG_DISTANCE = 6;
 const HOLD_MS = 300;
 
+/** El ancho del vídeo en el módulo del directo: 16:9, lo más grande que quepa (como .moderation-player). */
+const getPlayerWidth = ({ width, height }: Rect) => Math.max(1, Math.min(width - 2, ((height - 44 - 2) * 16) / 9));
+
 const toStyle = ({ left, top, width, height }: Rect) => ({ left, top, width, height });
 
 /**
@@ -79,6 +82,31 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
     }, []);
 
     const grid = size && createGrid(resizing ?? layout, size);
+
+    /**
+     * Mientras se cambia el tamaño, el vídeo se queda con el que tenía y solo se escala: si cambiara de verdad con cada
+     * movimiento, el reproductor de la plataforma se recolocaría entero cada vez y todo iría a saltos.
+     */
+    const streamFrom = resizing && size ? createGrid(layout, size).modules.stream : undefined;
+    const streamTo = grid?.modules.stream;
+    const frozenWidth = streamFrom && getPlayerWidth(streamFrom);
+    const playerStyle =
+        frozenWidth && streamTo
+            ? ({
+                  "--player-frozen-width": `${frozenWidth}px`,
+                  "--player-scale": getPlayerWidth(streamTo) / frozenWidth
+              } as CSSProperties)
+            : undefined;
+
+    /** El tamaño que toca, a lo sumo una vez por fotograma. */
+    const pendingResize = useRef<LayoutNode | null>(null);
+    const resizeFrame = useRef(0);
+
+    function resizeTo(next: LayoutNode) {
+        pendingResize.current = next;
+        cancelAnimationFrame(resizeFrame.current);
+        resizeFrame.current = requestAnimationFrame(() => setResizing(pendingResize.current));
+    }
 
     function getPoint({ clientX, clientY }: PointerEvent) {
         const { left = 0, top = 0 } = gridRef.current?.getBoundingClientRect() ?? {};
@@ -173,7 +201,12 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
     }
 
     function endResize() {
-        if (resizing) onChange(resizing);
+        cancelAnimationFrame(resizeFrame.current);
+
+        const next = pendingResize.current ?? resizing;
+        pendingResize.current = null;
+
+        if (next) onChange(next);
         setResizing(null);
     }
 
@@ -262,7 +295,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                           // Encoge hacia el puntero, para ver dónde va a caer.
                                           transformOrigin: `${drag.grab.x}px ${drag.grab.y}px`
                                       }
-                                    : toStyle(rect)
+                                    : { ...toStyle(rect), ...(id === "stream" && playerStyle) }
                             }
                             aria-label={title}
                         >
@@ -338,7 +371,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                             orientation={orientation}
                             style={toStyle(rect)}
                             value={value}
-                            onResize={next => setResizing(resize(next))}
+                            onResize={next => resizeTo(resize(next))}
                             onEnd={endResize}
                             onStep={next => onChange(resize(next))}
                         />
