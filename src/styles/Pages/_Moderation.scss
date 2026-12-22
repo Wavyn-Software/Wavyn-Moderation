@@ -494,6 +494,16 @@
         max-width: 140px;
       }
 
+      // Con el candado abierto, cada pestaña se saca arrastrándola.
+      &.moderation-module__tab--draggable {
+        cursor: grab;
+        touch-action: none;
+
+        &:active {
+          cursor: grabbing;
+        }
+      }
+
       &:focus-visible {
         outline: 2px solid $primary;
         outline-offset: -4px;

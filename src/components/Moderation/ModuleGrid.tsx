@@ -104,7 +104,11 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
         });
     }
 
+    /** Si se acaba de soltar en otro sitio: el clic que viene detrás no es para cambiar de pestaña. */
+    const droppedRef = useRef(false);
+
     function endDrag() {
+        droppedRef.current = Boolean(drag?.drop);
         if (drag?.drop) onChange(drag.drop.layout);
         setDrag(null);
     }
@@ -140,7 +144,8 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                     const dragging = drag?.id === id;
                     const node = grid?.nodes[id];
                     const tabs = node && isStack(node) ? node.tabs : null;
-                    const hidden = node !== undefined && node.module !== id;
+                    // El que se saca de detrás de una pestaña se ve mientras se arrastra.
+                    const hidden = node !== undefined && node.module !== id && !dragging;
 
                     const tabList = tabs && (
                         <div
@@ -160,10 +165,29 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                         type="button"
                                         role="tab"
                                         aria-selected={tab === id}
-                                        title={other.title}
+                                        className={editing ? "moderation-module__tab--draggable" : undefined}
+                                        title={
+                                            editing
+                                                ? `${other.title}: arrastra para sacarla de aquí, o usa las flechas del teclado`
+                                                : other.title
+                                        }
                                         onClick={() => {
-                                            if (tab !== id) onChange(showModule(layout, tab));
+                                            if (droppedRef.current) droppedRef.current = false;
+                                            else if (tab !== id) onChange(showModule(layout, tab));
                                         }}
+                                        {...(editing && {
+                                            onPointerDown: event => startDrag(event, tab),
+                                            onPointerMove: moveDrag,
+                                            onPointerUp: endDrag,
+                                            onPointerCancel: () => setDrag(null),
+                                            onKeyDown: event => {
+                                                const next = drag ? null : grid?.move(tab, event.key);
+                                                if (!next) return;
+
+                                                event.preventDefault();
+                                                onChange(next);
+                                            }
+                                        })}
                                     >
                                         <TabIcon size={14} />
                                         <span>{other.title}</span>
