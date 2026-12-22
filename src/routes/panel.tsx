@@ -3,17 +3,16 @@
 import { redirect } from "react-router";
 
 import type { Route } from "./+types/panel";
-import { getProfile } from "@/.server/profile";
-import { getSessionUser } from "@/.server/session";
 import MultiChatPanel from "@/components/MultiChat/MultiChatPanel";
+import { loadProfile } from "@/lib/profile";
 
 export const meta: Route.MetaFunction = () => [{ title: "Multi Chat · Wavyn - Moderation" }];
 
-export async function loader({ request }: Route.LoaderArgs) {
-    const user = await getSessionUser(request);
-    if (!user) throw redirect("/");
+export async function clientLoader() {
+    const profile = await loadProfile();
+    if (!profile) throw redirect("/");
 
-    return { profile: await getProfile(user) };
+    return { profile };
 }
 
 export default function Page({ loaderData: { profile } }: Route.ComponentProps) {

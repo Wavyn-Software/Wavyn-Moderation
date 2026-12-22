@@ -3,21 +3,20 @@
 import { redirect } from "react-router";
 
 import type { Route } from "./+types/profile";
-import { getProfile } from "@/.server/profile";
-import { getSessionUser } from "@/.server/session";
 import ProfilePage from "@/components/Accounts/ProfilePage";
+import { loadProfile } from "@/lib/profile";
 import { getLinkNotice } from "@/shared/linkNotice";
 
 export const meta: Route.MetaFunction = () => [{ title: "Perfil · Wavyn - Moderation" }];
 
-export async function loader({ request }: Route.LoaderArgs) {
-    const user = await getSessionUser(request);
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
     const { search, searchParams } = new URL(request.url);
+    const profile = await loadProfile();
 
-    // La página de inicio de sesión muestra el error, si lo hay.
-    if (!user) throw redirect(`/${search}`);
+    // La página de conectar una cuenta muestra el error, si lo hay.
+    if (!profile) throw redirect(`/${search}`);
 
-    return { profile: await getProfile(user), notice: getLinkNotice(searchParams) };
+    return { profile, notice: getLinkNotice(searchParams) };
 }
 
 export default function Page({ loaderData: { profile, notice } }: Route.ComponentProps) {

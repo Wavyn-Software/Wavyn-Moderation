@@ -3,32 +3,30 @@
 import { data, redirect } from "react-router";
 
 import type { Route } from "./+types/moderate";
-import { HttpError } from "@/.server/http";
-import { getModerationTarget } from "@/.server/live";
-import { getProfile } from "@/.server/profile";
-import { getSessionUser } from "@/.server/session";
 import ModerationPage from "@/components/Moderation/ModerationPage";
+import { ApiError, apiRequest } from "@/lib/api";
+import type { Channels, Profile } from "@/shared/Profile";
 
 export const meta: Route.MetaFunction = ({ loaderData }) => [
     { title: `${(loaderData as { name?: string } | undefined)?.name ?? "Moderación"} · Wavyn - Moderation` }
 ];
 
-export async function loader({ request, params }: Route.LoaderArgs) {
-    const user = await getSessionUser(request);
-    if (!user) throw redirect("/");
+interface ModerationTarget {
+    profile: Profile;
+    name: string;
+    channels: Channels;
+}
 
-    const profile = await getProfile(user);
-
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     try {
-        const target = await getModerationTarget(profile, params.id);
-        if (!target) throw data(null, { status: 404 });
-
-        return { profile, ...target };
+        return await apiRequest<ModerationTarget>(`/api/moderate/${encodeURIComponent(params.id)}`);
     } catch (error) {
-        if (!(error instanceof HttpError)) throw error;
+        if (!(error instanceof ApiError)) throw error;
 
-        // Falta la cuenta o hay que volver a conectarla: se hace en el perfil.
+        // Sin cuentas, a conectar una; si falta la de la plataforma o hay que volver a conectarla, al perfil.
+        if (error.status === 401) throw redirect("/");
         if (error.status === 409) throw redirect("/profile");
+        if (error.status === 404) throw data(null, { status: 404 });
 
         throw data(error.message, { status: error.status });
     }

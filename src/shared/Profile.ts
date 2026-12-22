@@ -2,13 +2,12 @@
 
 import { Platform } from "@/shared/Platform";
 
-/** Cuentas con las que se puede iniciar sesión. Google solo identifica: no da acceso a ningún chat. */
-export const PROVIDERS = ["google", "twitch", "kick", "youtube"] as const;
+/** Cuentas que se pueden conectar en la aplicación. */
+export const PROVIDERS = ["twitch", "kick", "youtube"] as const;
 
 export type Provider = (typeof PROVIDERS)[number];
 
 export const PROVIDER_LABELS: Record<Provider, string> = {
-    google: "Google",
     twitch: "Twitch",
     kick: "Kick",
     youtube: "YouTube"

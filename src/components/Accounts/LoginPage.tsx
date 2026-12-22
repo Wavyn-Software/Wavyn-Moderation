@@ -30,7 +30,7 @@ export default function LoginPage({ error }: Readonly<{ error?: string }>) {
 
                 <div className="login-providers">
                     {PROVIDERS.map(provider => (
-                        // Un enlace normal, no <Link>: la ruta es del servidor y lleva a otra web.
+                        // Un enlace normal, no <Link>: la ruta es de la aplicación y lleva a la página de la plataforma.
                         <a
                             key={provider}
                             href={signInUrl(provider)}
@@ -46,7 +46,7 @@ export default function LoginPage({ error }: Readonly<{ error?: string }>) {
                     ))}
                 </div>
 
-                <small>Entra con cualquiera de ellas; después podrás vincular las demás a tu perfil.</small>
+                <small>Conecta cualquiera de ellas; después podrás vincular las demás desde tu perfil.</small>
             </section>
         </main>
     );

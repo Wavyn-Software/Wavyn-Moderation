@@ -3,21 +3,20 @@
 import { redirect } from "react-router";
 
 import type { Route } from "./+types/home";
-import { getProfile } from "@/.server/profile";
-import { getSessionUser } from "@/.server/session";
 import HomePage from "@/components/Accounts/HomePage";
 import LoginPage from "@/components/Accounts/LoginPage";
+import { loadProfile } from "@/lib/profile";
 import { getLinkNotice } from "@/shared/linkNotice";
 
-export async function loader({ request }: Route.LoaderArgs) {
-    const user = await getSessionUser(request);
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
     const { search, searchParams } = new URL(request.url);
     const notice = getLinkNotice(searchParams);
+    const profile = await loadProfile();
 
-    // Con la sesión iniciada, el aviso es de una cuenta que se estaba vinculando.
-    if (user && notice) throw redirect(`/profile${search}`);
+    // Con una cuenta conectada, el aviso es de otra que se estaba vinculando.
+    if (profile && notice) throw redirect(`/profile${search}`);
 
-    return { profile: user && (await getProfile(user)), error: notice?.type === "error" ? notice.message : undefined };
+    return { profile, error: notice?.type === "error" ? notice.message : undefined };
 }
 
 export default function Page({ loaderData: { profile, error } }: Route.ComponentProps) {

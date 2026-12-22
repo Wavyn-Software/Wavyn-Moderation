@@ -50,7 +50,13 @@ export default function HomePage({ initialProfile }: Readonly<{ initialProfile: 
                 </div>
 
                 <div className="home-header-actions">
-                    <span className="home-header-version">v{APP_VERSION}</span>
+                    <Link
+                        to="/update"
+                        className="home-header-version"
+                        title="Buscar actualizaciones"
+                    >
+                        v{APP_VERSION}
+                    </Link>
 
                     <Link
                         to="/profile"

@@ -17,19 +17,6 @@ export const meta: Route.MetaFunction = () => [
     { name: "description", content: "Modera los chats de Twitch, Kick y YouTube desde un solo sitio." }
 ];
 
-export const middleware: Route.MiddlewareFunction[] = [
-    async (_args, next) => {
-        const response = await next();
-
-        // Nadie puede incrustar el panel en otra web (clics de moderación engañosos).
-        response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
-        response.headers.set("X-Content-Type-Options", "nosniff");
-        response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-
-        return response;
-    }
-];
-
 export function Layout({ children }: Readonly<PropsWithChildren>) {
     return (
         <html lang="es">
@@ -62,6 +49,11 @@ export default function App() {
             <AppTooltip />
         </ToastProvider>
     );
+}
+
+/** Mientras arranca la página y carga sus datos (la API de la aplicación responde enseguida): el fondo vacío. */
+export function HydrateFallback() {
+    return null;
 }
 
 /** La página de error: si la dirección no existe, cuál era y cómo volver; si algo ha fallado, volver a intentarlo. */
