@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.30",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.30\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(gitignore): fuera dist/, la carpeta que prepara pnpm desktop:package\n",
+    "date": "2026-12-22"
+  },
+  {
     "version": "0.2.29",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.29\n7 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  Wavyn - Web pasa a llamarse Wavyn - Moderation, en los títulos de la interfaz, el inicio de sesión, el README y el paquete; el chat de Kick se pide en /wavyn-moderation del backend. La base de datos sigue siendo wavynWeb\n\n📝 Other Changes:\n- feat(app): la interfaz pasa a ser una SPA que sirve la aplicación de escritorio, sin servidor de Node ni Better Auth\n- feat(escritorio): la API de la moderación en Rust, con las mismas rutas y respuestas que tenía la web\n- feat(escritorio): esqueleto de la aplicación de escritorio en Rust (desktop/), a partir de la de Wavyn - APP: ventana, bandeja, instancia única, notificaciones y actualizaciones desde /wavyn-moderation del backend. Sirve la página y la API en localhost:5190, guarda sus datos en %APPDATA%\\Wavyn-Moderation y se empaqueta con NSIS (installer/wavyn.nsi, con su propio GUID) con pnpm desktop:package y desktop:dist. WAVYN_BACKEND_URL cambia el backend en desarrollo\n- Merge branch 'dev' of https://github.com/XtoManuel/Wavyn-Web into dev\n- chore(deps): pnpm 12.30.1 y el lockfile al día\n- chore(vscode): las tareas de inicio cierran su terminal al terminar bien; si falla el git pull o pnpm i, esperan a que se pulse Intro para que se vea el error. Solo queda abierto el monitor de versiones\n",
