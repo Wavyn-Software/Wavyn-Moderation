@@ -21,8 +21,11 @@ import {
     type Channels,
     isModeratedPlatform,
     isPlatform,
+    type ChannelGroup,
     type LinkedAccount,
+    MODERATED_PLATFORMS,
     type ModeratedPlatform,
+    OWN_GROUP_ID,
     type Profile,
     type Provider,
     PROVIDERS,
@@ -64,6 +67,25 @@ function selectedChannel(chosen: ChannelsDoc | null, accounts: LinkedAccount[], 
     };
 }
 
+/** «Mis canales»: los de las cuentas de Twitch y Kick vinculadas, siempre el primero. Null sin ninguna. */
+function ownGroup(accounts: LinkedAccount[]): ChannelGroup | null {
+    const channels: ChannelGroup["channels"] = {};
+
+    for (const platform of MODERATED_PLATFORMS) {
+        const account = accounts.find(item => item.provider === platform);
+        if (account) {
+            channels[platform] = {
+                id: account.id,
+                login: account.username,
+                name: account.displayName,
+                avatarUrl: account.avatarUrl
+            };
+        }
+    }
+
+    return Object.keys(channels).length > 0 ? { id: OWN_GROUP_ID, name: "Mis canales", channels, own: true } : null;
+}
+
 export async function getProfile({ id, name, image }: SessionUser): Promise<Profile> {
     const userId = new ObjectId(id);
     const [accountDocs, channels] = await Promise.all([
@@ -89,7 +111,7 @@ export async function getProfile({ id, name, image }: SessionUser): Promise<Prof
             Object.values(Platform).map(platform => [platform, selectedChannel(channels, accounts, platform)])
         ) as Channels,
         savedChannels: channels?.saved?.kick ?? [],
-        groups: channels?.groups ?? []
+        groups: [ownGroup(accounts), ...(channels?.groups ?? [])].filter(group => group !== null)
     };
 }
 

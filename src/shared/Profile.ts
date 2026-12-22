@@ -66,7 +66,12 @@ export interface ChannelGroup {
     id: string;
     name: string;
     channels: Partial<Record<ModeratedPlatform, Channel>>;
+    /** «Mis canales»: los de las cuentas vinculadas. Se crea solo y no se edita ni se borra. */
+    own?: boolean;
 }
+
+/** El id del grupo «Mis canales» (no se guarda: sale de las cuentas vinculadas). */
+export const OWN_GROUP_ID = "mis-canales";
 
 export const MAX_GROUP_NAME = 40;
 

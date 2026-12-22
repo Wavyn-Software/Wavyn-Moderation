@@ -337,6 +337,12 @@
     }
   }
 
+  // «Mis canales»: se crea solo, sin editar ni eliminar
+  &__note {
+    color: $text-muted;
+    font-size: 12px;
+  }
+
   &__channels {
     min-width: 0;
     display: flex;

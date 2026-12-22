@@ -11,6 +11,7 @@ import {
     MAX_GROUP_NAME,
     MODERATED_PLATFORMS,
     type ModeratedPlatform,
+    OWN_GROUP_ID,
     type Profile
 } from "@/shared/Profile";
 
@@ -18,6 +19,7 @@ const MAX_GROUPS = 50;
 
 const GROUP_REQUIRED = "El grupo es obligatorio.";
 const NOT_FOUND = "Ese grupo ya no existe.";
+const OWN_GROUP_FIXED = "«Mis canales» se crea solo con tus cuentas vinculadas: no se puede cambiar ni eliminar.";
 
 /** Un canal que puede estar en un grupo: el de la propia cuenta, uno que modera o el que ya estaba. */
 async function findChannel(profile: Profile, platform: ModeratedPlatform, id: string, current?: Channel): Promise<Channel> {
@@ -55,7 +57,8 @@ async function readGroup(profile: Profile, body: Record<string, unknown>, curren
 export const action = actions({
     POST: async ({ user, body }) => {
         const profile = await getProfile(user);
-        if (profile.groups.length >= MAX_GROUPS) throw new HttpError(409, `No puedes tener más de ${MAX_GROUPS} grupos.`);
+        if (profile.groups.filter(group => !group.own).length >= MAX_GROUPS)
+            throw new HttpError(409, `No puedes tener más de ${MAX_GROUPS} grupos.`);
 
         await addGroup(user.id, await readGroup(profile, body));
 
@@ -64,6 +67,7 @@ export const action = actions({
 
     PUT: async ({ user, body }) => {
         const id = text(body.id, GROUP_REQUIRED);
+        if (id === OWN_GROUP_ID) throw new HttpError(400, OWN_GROUP_FIXED);
         const profile = await getProfile(user);
         const current = profile.groups.find(group => group.id === id);
         if (!current) throw new HttpError(404, NOT_FOUND);
@@ -76,7 +80,10 @@ export const action = actions({
     },
 
     DELETE: async ({ user, body }) => {
-        await removeGroup(user.id, text(body.id, GROUP_REQUIRED));
+        const id = text(body.id, GROUP_REQUIRED);
+        if (id === OWN_GROUP_ID) throw new HttpError(400, OWN_GROUP_FIXED);
+
+        await removeGroup(user.id, id);
 
         return getProfile(user);
     }

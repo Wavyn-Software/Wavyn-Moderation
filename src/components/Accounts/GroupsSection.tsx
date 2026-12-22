@@ -91,7 +91,7 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
 
             {editing === "new" && form()}
 
-            {profile.groups.length === 0 && editing !== "new" && (
+            {profile.groups.every(group => group.own) && editing !== "new" && (
                 <p className="group-empty">
                     {canCreate ? "Todavía no tienes ningún grupo." : "Vincula tu cuenta de Twitch o Kick para crear grupos."}
                 </p>
@@ -109,6 +109,9 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
                             <>
                                 <div className="group__info">
                                     <strong>{group.name}</strong>
+                                    {group.own && (
+                                        <span className="group__note">Con tus cuentas vinculadas. Se actualiza solo.</span>
+                                    )}
 
                                     <ul className="group__channels">
                                         {MODERATED_PLATFORMS.map(platform => {
@@ -133,29 +136,31 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
                                     </ul>
                                 </div>
 
-                                <div className="group__actions">
-                                    <button
-                                        type="button"
-                                        className="panel-button"
-                                        aria-label={`Editar ${group.name}`}
-                                        disabled={editing !== null}
-                                        onClick={() => setEditing(group.id)}
-                                    >
-                                        <Pencil size={14} />
-                                        <span>Editar</span>
-                                    </button>
+                                {!group.own && (
+                                    <div className="group__actions">
+                                        <button
+                                            type="button"
+                                            className="panel-button"
+                                            aria-label={`Editar ${group.name}`}
+                                            disabled={editing !== null}
+                                            onClick={() => setEditing(group.id)}
+                                        >
+                                            <Pencil size={14} />
+                                            <span>Editar</span>
+                                        </button>
 
-                                    <button
-                                        type="button"
-                                        className="panel-button panel-button--danger"
-                                        aria-label={`Eliminar ${group.name}`}
-                                        disabled={editing !== null}
-                                        onClick={() => setRemoving(group)}
-                                    >
-                                        <Trash2 size={14} />
-                                        <span>Eliminar</span>
-                                    </button>
-                                </div>
+                                        <button
+                                            type="button"
+                                            className="panel-button panel-button--danger"
+                                            aria-label={`Eliminar ${group.name}`}
+                                            disabled={editing !== null}
+                                            onClick={() => setRemoving(group)}
+                                        >
+                                            <Trash2 size={14} />
+                                            <span>Eliminar</span>
+                                        </button>
+                                    </div>
+                                )}
                             </>
                         )}
                     </li>
