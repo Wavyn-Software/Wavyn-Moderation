@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use axum::extract::{Path, Query};
-use axum::response::{Redirect, Response};
+use axum::response::{IntoResponse, Redirect, Response};
 use reqwest::Method;
 use serde_json::Value;
 
@@ -168,17 +168,61 @@ async fn missing_kick_scopes(access_token: &str) -> anyhow::Result<Vec<&'static 
 }
 
 /// Where the page goes back: to the profile when linking (there were accounts already), to the start otherwise.
-fn back(platform: &str, linking: bool, error: Option<&str>) -> Redirect {
+fn return_target(platform: &str, linking: bool, error: Option<&str>) -> String {
     let base = if linking { "/profile" } else { "/" };
-    Redirect::to(&match error {
+    match error {
         Some(code) => format!("{base}?provider={platform}&error={code}"),
         None if linking => format!("{base}?provider={platform}&linked=1"),
         None => format!("{base}?provider={platform}"),
-    })
+    }
+}
+
+/// The end of the login. In its own window (src/components/Layout/LoginWindows.tsx), it tells the main one where to go
+/// and closes; opened in the main window, it goes there itself.
+fn finish_page(target: &str) -> Response {
+    let target = serde_json::to_string(target)
+        .unwrap_or_else(|_| "\"/\"".into())
+        .replace('<', "\\u003c");
+    let page = format!(
+        r#"<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Wavyn - Moderation</title>
+    <style>
+        body {{ margin: 0; display: grid; place-items: center; height: 100vh; background: #080d16; color: #a5b0c2;
+            font: 14px system-ui, sans-serif; }}
+    </style>
+</head>
+<body>
+    <p>Volviendo a Wavyn - Moderation…</p>
+    <script>
+        const target = {target};
+        if (window.opener && !window.opener.closed) {{
+            window.opener.postMessage({{ type: "wavyn-login", target }}, location.origin);
+            window.close();
+        }} else {{
+            location.replace(target);
+        }}
+    </script>
+</body>
+</html>"#
+    );
+    super::api::no_store(
+        (
+            [(axum::http::header::CONTENT_TYPE, "text/html; charset=utf-8")],
+            page,
+        )
+            .into_response(),
+    )
+}
+
+fn back(platform: &str, linking: bool, error: Option<&str>) -> Response {
+    finish_page(&return_target(platform, linking, error))
 }
 
 /// The return of the OAuth of the backend: `?client_id&access_token&refresh_token&expiry_date`, or `?error=`.
-async fn callback(platform: &'static str, params: HashMap<String, String>) -> Redirect {
+async fn callback(platform: &'static str, params: HashMap<String, String>) -> Response {
     let linking = !accounts::connected().is_empty();
     let get = |key: &str| {
         params
@@ -277,15 +321,15 @@ async fn callback(platform: &'static str, params: HashMap<String, String>) -> Re
     back(platform, linking, None)
 }
 
-pub async fn twitch_callback(Query(params): Query<HashMap<String, String>>) -> Redirect {
+pub async fn twitch_callback(Query(params): Query<HashMap<String, String>>) -> Response {
     callback(TWITCH, params).await
 }
 
-pub async fn kick_callback(Query(params): Query<HashMap<String, String>>) -> Redirect {
+pub async fn kick_callback(Query(params): Query<HashMap<String, String>>) -> Response {
     callback(KICK, params).await
 }
 
-pub async fn youtube_callback(Query(params): Query<HashMap<String, String>>) -> Redirect {
+pub async fn youtube_callback(Query(params): Query<HashMap<String, String>>) -> Response {
     callback(YOUTUBE, params).await
 }
 
@@ -321,24 +365,31 @@ pub async fn unlink(Path(provider): Path<String>) -> Response {
 mod tests {
     use super::*;
 
-    fn location(redirect: Redirect) -> String {
-        use axum::response::IntoResponse;
-        redirect.into_response().headers()["location"]
-            .to_str()
-            .unwrap()
-            .to_string()
-    }
-
     #[test]
     fn return_addresses() {
-        assert_eq!(location(back("kick", false, None)), "/?provider=kick");
+        assert_eq!(return_target("kick", false, None), "/?provider=kick");
         assert_eq!(
-            location(back("kick", true, None)),
+            return_target("kick", true, None),
             "/profile?provider=kick&linked=1"
         );
         assert_eq!(
-            location(back("twitch", true, Some("cancelled"))),
+            return_target("twitch", true, Some("cancelled")),
             "/profile?provider=twitch&error=cancelled"
         );
+    }
+
+    #[tokio::test]
+    async fn the_page_tells_the_main_window() {
+        let response = back("kick", true, None);
+        assert_eq!(
+            response.headers()["content-type"],
+            "text/html; charset=utf-8"
+        );
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let page = String::from_utf8(body.to_vec()).unwrap();
+        assert!(page.contains(r#"const target = "/profile?provider=kick&linked=1";"#));
+        assert!(page.contains("window.close()"));
     }
 }

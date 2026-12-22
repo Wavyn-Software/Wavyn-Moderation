@@ -8,6 +8,7 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, 
 
 import type { Route } from "./+types/root";
 import AppTooltip from "@/components/Layout/AppTooltip";
+import LoginWindows from "@/components/Layout/LoginWindows";
 import { ToastProvider } from "@/components/Toast/ToastContext";
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
@@ -47,6 +48,7 @@ export default function App() {
         <ToastProvider>
             <Outlet />
             <AppTooltip />
+            <LoginWindows />
         </ToastProvider>
     );
 }
