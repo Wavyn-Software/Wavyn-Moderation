@@ -15,8 +15,7 @@ use super::api::{body_json, respond};
 use super::commands::{self, ChatCommand, CommandTarget};
 use super::twitch::StreamChanges;
 use super::{
-    KICK, TWITCH, YOUTUBE, accounts, auth, kick, label, live, settings, store, twitch, user_error,
-    youtube,
+    KICK, TWITCH, YOUTUBE, accounts, auth, kick, label, live, store, twitch, user_error, youtube,
 };
 
 type Params = Query<HashMap<String, String>>;
@@ -35,7 +34,6 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/youtube/oauth/callback", get(auth::youtube_callback))
         .route("/api/accounts/{provider}", delete(auth::unlink))
         .route("/api/me", get(me))
-        .route("/api/settings", get(settings_get).put(settings_put))
         .route("/api/profile/display", put(profile_display))
         .route(
             "/api/channels",
@@ -176,57 +174,6 @@ fn any_platform(value: Option<&Value>) -> anyhow::Result<&'static str> {
         .and_then(Value::as_str)
         .and_then(super::platform_of)
         .ok_or_else(|| user_error(400, "Esa plataforma no existe."))
-}
-
-// ── Settings of the app ──────────────────────────────────────────────────────────────────────────────────────────────
-
-/// The settings the page changes: `autoStart` → its key in the database.
-const APP_SETTINGS: [(&str, &str); 2] = [
-    ("autoStart", settings::AUTO_START),
-    ("autoOpenWindow", settings::AUTO_OPEN_BROWSER),
-];
-
-fn app_settings() -> Value {
-    APP_SETTINGS
-        .into_iter()
-        .map(|(name, key)| {
-            (
-                name.to_string(),
-                json!(settings::get(key).as_deref() == Some("true")),
-            )
-        })
-        .collect::<serde_json::Map<_, _>>()
-        .into()
-}
-
-async fn settings_get() -> Response {
-    respond(async { Ok(app_settings()) }).await
-}
-
-/// `{ autoStart?, autoOpenWindow? }`: starting with Windows is applied in the registry at once.
-async fn settings_put(bytes: Bytes) -> Response {
-    respond(async move {
-        let body = body(&bytes);
-        for (name, key) in APP_SETTINGS {
-            let Some(value) = body.get(name) else {
-                continue;
-            };
-            let Some(enabled) = value.as_bool() else {
-                return Err(user_error(400, "El valor del ajuste no es válido."));
-            };
-            settings::set(key, if enabled { "true" } else { "false" }).map_err(|e| {
-                tracing::error!("[Settings] {e}");
-                user_error(500, "No se ha podido guardar el ajuste.")
-            })?;
-            if key == settings::AUTO_START
-                && let Some(host) = super::host()
-            {
-                host.apply_auto_start(enabled);
-            }
-        }
-        Ok(app_settings())
-    })
-    .await
 }
 
 // ── Profile, channels and groups (store.rs) ─────────────────────────────────────────────────────────────────────────

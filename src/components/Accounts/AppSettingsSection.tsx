@@ -5,20 +5,21 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/components/Toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
-/** Los ajustes de la aplicación, guardados en el equipo (desktop/src/server/routes.rs). */
-interface AppSettings {
-    autoStart: boolean;
-    autoOpenWindow: boolean;
-}
+/** Los ajustes de la aplicación, guardados en el equipo (/api/settings, desktop/src/server/api.rs). */
+const AUTO_START = "application.auto_start";
+const AUTO_OPEN_WINDOW = "application.auto_open_browser";
 
-const OPTIONS: { key: keyof AppSettings; title: string; description: string }[] = [
+type SettingKey = typeof AUTO_START | typeof AUTO_OPEN_WINDOW;
+type AppSettings = Record<SettingKey, boolean>;
+
+const OPTIONS: { key: SettingKey; title: string; description: string }[] = [
     {
-        key: "autoStart",
+        key: AUTO_START,
         title: "Iniciar con Windows",
         description: "Inicia automáticamente la aplicación cuando se inicia Windows."
     },
     {
-        key: "autoOpenWindow",
+        key: AUTO_OPEN_WINDOW,
         title: "Abrir la ventana al iniciar",
         description: "Abre automáticamente la ventana de la aplicación al iniciar; si no, se queda en la bandeja."
     }
@@ -29,11 +30,15 @@ export default function AppSettingsSection() {
     const toast = useToast();
 
     const [settings, setSettings] = useState<AppSettings | null>(null);
-    const [saving, setSaving] = useState<keyof AppSettings | null>(null);
+    const [saving, setSaving] = useState<SettingKey | null>(null);
 
     useEffect(() => {
-        apiRequest<AppSettings>("/api/settings")
-            .then(setSettings)
+        apiRequest<{ key: string; value: string }[]>("/api/settings")
+            .then(list => {
+                const isOn = (key: SettingKey) => list.some(setting => setting.key === key && setting.value === "true");
+
+                setSettings({ [AUTO_START]: isOn(AUTO_START), [AUTO_OPEN_WINDOW]: isOn(AUTO_OPEN_WINDOW) });
+            })
             .catch((error: unknown) => {
                 toast.error({
                     title: "No se pudieron cargar los ajustes",
@@ -42,11 +47,12 @@ export default function AppSettingsSection() {
             });
     }, [toast]);
 
-    async function change(key: keyof AppSettings, value: boolean) {
+    async function change(key: SettingKey, value: boolean) {
         setSaving(key);
 
         try {
-            setSettings(await apiRequest<AppSettings>("/api/settings", { method: "PUT", body: { [key]: value } }));
+            await apiRequest("/api/settings", { method: "PUT", body: { key, value: String(value) } });
+            setSettings(current => current && { ...current, [key]: value });
         } catch (error) {
             toast.error({
                 title: "No se pudo guardar el ajuste",
