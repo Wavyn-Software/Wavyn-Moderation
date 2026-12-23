@@ -19,7 +19,7 @@ export default function HomePage({ initialProfile }: Readonly<{ initialProfile: 
             <header className="home-header">
                 <div className="home-header-title">
                     <img
-                        src="/Wavyn-APP.png"
+                        src="/Wavyn-Moderation.png"
                         alt=""
                     />
                     <div>

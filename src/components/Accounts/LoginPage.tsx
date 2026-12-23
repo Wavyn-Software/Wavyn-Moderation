@@ -11,7 +11,7 @@ export default function LoginPage({ error }: Readonly<{ error?: string }>) {
         <main className="login">
             <section className="login-card">
                 <img
-                    src="/Wavyn-APP.png"
+                    src="/Wavyn-Moderation.png"
                     alt=""
                 />
 
