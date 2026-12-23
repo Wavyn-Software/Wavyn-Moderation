@@ -88,6 +88,31 @@
     }
   }
 
+  // La cuenta que da el apodo y la imagen del perfil.
+  &__tag {
+    padding: 1px 7px;
+    border: 1px solid color-mix(in srgb, var(--platform-color) 40%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--platform-color) 14%, transparent);
+    color: $text-muted;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  &__info > &__who {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    img {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+
   &__info > &__problem {
     color: $warning;
     white-space: normal;
