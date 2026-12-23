@@ -1,10 +1,10 @@
-//! What the moderators share, in server-backend (/wavyn-moderation): the profile, the channels, the groups and the
-//! history. The app proves who it is with the token of each account connected, in its header.
+//! The profile kept in server-backend (/wavyn-moderation) until 0.2.34, which store.rs brings once. The app proves who
+//! it is with the token of each account connected, in its header.
 
 use std::time::Duration;
 
 use reqwest::Method;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use super::{BACKEND, accounts, http, label, platform_of, user_error};
 
@@ -96,23 +96,4 @@ pub async fn call(method: Method, path: &str, body: Option<Value>) -> anyhow::Re
         return Err(user_error(status, message));
     }
     Ok(data)
-}
-
-/// The profile, with `needsReconnect` on the accounts this app doesn't have connected (or must connect again).
-pub fn with_local_state(mut profile: Value) -> Value {
-    if let Some(list) = profile["accounts"].as_array_mut() {
-        for account in list {
-            let provider = account["provider"].as_str().and_then(platform_of);
-            let connected = provider
-                .and_then(accounts::account)
-                .is_some_and(|local| Some(local.id.as_str()) == account["id"].as_str());
-            let reconnect = !connected || provider.is_none_or(accounts::needs_reconnect);
-            account["needsReconnect"] = json!(reconnect);
-        }
-    }
-    profile
-}
-
-pub async fn profile() -> anyhow::Result<Value> {
-    Ok(with_local_state(call(Method::GET, "/profile", None).await?))
 }

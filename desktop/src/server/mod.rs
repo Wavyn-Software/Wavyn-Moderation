@@ -1,5 +1,5 @@
-//! The server of the app, in this process: the database (the accounts connected and the settings), the API (/api, in
-//! the router of web.rs) and the updates. What the moderators share (profile, groups, history) is in server-backend.
+//! The server of the app, in this process: the database (the accounts connected, the settings, the channels, the groups
+//! and the history of moderation), the API (/api, in the router of web.rs) and the updates.
 
 pub mod accounts;
 pub mod api;
@@ -12,6 +12,7 @@ pub mod live;
 pub mod platform;
 pub mod routes;
 pub mod settings;
+pub mod store;
 pub mod twitch;
 pub mod update;
 pub mod youtube;
@@ -26,7 +27,7 @@ pub const KICK: &str = "kick";
 pub const YOUTUBE: &str = "youtube";
 pub const PLATFORMS: [&str; 3] = [TWITCH, KICK, YOUTUBE];
 
-/// The API of Wavyn (server-backend): updates, OAuth and what the moderators share. `WAVYN_BACKEND_URL` changes it in
+/// The API of Wavyn (server-backend): updates, OAuth, the chat of Kick and, once, the profile kept there until 0.2.34. `WAVYN_BACKEND_URL` changes it in
 /// development (the local backend, http://localhost:5200).
 pub static BACKEND: LazyLock<String> = LazyLock::new(|| {
     std::env::var("WAVYN_BACKEND_URL")

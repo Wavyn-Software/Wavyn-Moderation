@@ -1,5 +1,5 @@
 //! The channels the account moderates and are live, and what is moderated in /moderate/:id (src/.server/live.ts of the
-//! web). The profile is the one of the backend.
+//! web). The profile is the one of store.rs.
 
 use serde_json::{Map, Value, json};
 

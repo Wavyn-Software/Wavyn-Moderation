@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
 import AccountsSection from "@/components/Accounts/AccountsSection";
+import AppSettingsSection from "@/components/Accounts/AppSettingsSection";
 import ChannelList from "@/components/Accounts/ChannelList";
 import GroupsSection from "@/components/Accounts/GroupsSection";
 import PageHeader from "@/components/Layout/PageHeader";
@@ -17,7 +18,7 @@ interface Props {
     notice: LinkNotice | null;
 }
 
-/** Las cuentas vinculadas, los canales que moderan y los grupos de canales. */
+/** Las cuentas vinculadas, los canales que moderan, los grupos de canales y los ajustes de la aplicación. */
 export default function ProfilePage({ initialProfile, notice }: Readonly<Props>) {
     const { showToast } = useToast();
     const navigate = useNavigate();
@@ -62,6 +63,8 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
                 profile={profile}
                 onChange={setProfile}
             />
+
+            <AppSettingsSection />
         </main>
     );
 }

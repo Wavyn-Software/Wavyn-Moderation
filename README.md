@@ -8,8 +8,9 @@
 
 Aplicación de Windows para los moderadores de los directos de Twitch, Kick y YouTube, con el diseño de Wavyn - APP.
 
-- **Cuentas**: se conecta Twitch, Kick o YouTube y, desde el perfil, las demás. Todas forman un perfil, guardado en
-  `server-backend`: los grupos, los canales de Kick guardados y el historial son los mismos en cualquier equipo.
+- **Cuentas**: se conecta Twitch, Kick o YouTube y, desde el perfil, las demás. Todas forman un perfil, guardado en el
+  equipo como el resto (canales elegidos, canales de Kick guardados, grupos, historial y ajustes): no se sincroniza
+  entre equipos. Lo que había en `server-backend` hasta la 0.2.34 se trae una vez, al abrir la aplicación.
 - **Canales que moderas**: se listan en el perfil (`/profile`) y se elige uno de cada plataforma en el Multi Chat.
   Twitch los da solos; Kick no da la lista, así que se añaden una vez, con un buscador, y quedan guardados. Antes se
   comprueba que eres moderador, con la API de la web de Kick, que no está documentada: si no responde, solo se encuentra
@@ -43,9 +44,8 @@ La **actividad** empieza al abrir la página, no hay historial:
 | Suscripciones, regalos, raids, bits, anuncios | Sí                | No                  |
 
 El **historial** de moderación dice quién ha hecho qué: en Twitch, todas las acciones; en Kick, los baneos, los timeouts y
-los mensajes borrados desde aquí. Lo que pasa mientras algún moderador tiene la página abierta se guarda 90 días en
-`moderationLog` y lo ven todos los moderadores del canal. Lo envía la aplicación de cada uno, así que sirve para consultar,
-no como prueba.
+los mensajes borrados desde aquí. Lo que pasa mientras tienes la página abierta se guarda 90 días en el equipo
+(`moderation_log`): solo lo ves tú.
 
 Los **modos del chat** (lento, seguidores, suscriptores, emotes, mensajes únicos y escudo) se cambian en Twitch. La API de
 Kick no deja verlos ni cambiarlos: en un grupo con los dos, se abre su chat.
@@ -81,8 +81,9 @@ Para el instalador: `pnpm desktop:package` (en `release/`). `pnpm desktop:dist` 
 - **Cuentas**: el inicio de sesión es el OAuth de `server-backend` (`origin=wavyn-moderation`), que vuelve a
   `localhost:5190/api/{plataforma}/oauth/callback` con los tokens. Se guardan en la aplicación (SQLite) y se renuevan con
   el backend; no llegan a la página.
-- **Lo compartido** (perfil, canales elegidos, canales de Kick guardados, grupos e historial) está en `server-backend`
-  (`/wavyn-moderation`), en la base de datos `wavynWeb`. La aplicación demuestra quién es con el token de cada cuenta.
+- **Datos** (perfil, canales elegidos, canales de Kick guardados, grupos, historial y ajustes): en la base de datos de la
+  aplicación (`desktop/src/server/store.rs`). La primera vez se trae lo que había en `server-backend`
+  (`/wavyn-moderation`, `backend.rs`).
 - **Kick**: la API de su web (buscar canales, saber si eres moderador, la ficha del usuario) se consulta desde el equipo
   del moderador.
 - **Chat de Twitch**: la página lo lee por IRC, sin cuenta; AutoMod, los seguidores nuevos y las acciones de moderación,
