@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.31",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.31\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(perfil): elegir qué cuenta vinculada da el apodo y la imagen del perfil («Usar en el perfil»); cada cuenta muestra su imagen y la elegida lleva «En tu perfil»\n- feat(login): conectar una cuenta abre su propia ventana, que se cierra sola al volver de la plataforma; la ventana principal pasa entonces al perfil o al inicio con el aviso de la cuenta conectada o el error\n",
+    "date": "2026-12-23"
+  },
+  {
     "version": "0.2.30",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.30\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(gitignore): fuera dist/, la carpeta que prepara pnpm desktop:package\n",
