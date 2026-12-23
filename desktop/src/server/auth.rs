@@ -147,7 +147,7 @@ async fn identify(
 /// The permissions of Kick the token lacks (an error if Kick doesn't answer).
 async fn missing_kick_scopes(access_token: &str) -> anyhow::Result<Vec<&'static str>> {
     let response = http()
-        .post("https://api.kick.com/public/v1/token/introspect")
+        .post("https://id.kick.com/oauth/token/introspect")
         .bearer_auth(access_token)
         .timeout(Duration::from_secs(15))
         .send()

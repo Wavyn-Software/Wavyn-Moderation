@@ -284,6 +284,21 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
             value["link"] = json!(twitch::create_clip(channel_id).await?);
             value
         }
+        ChatCommand::Commercial { length } if is_kick => {
+            // Kick only lets the owner of the channel, with its own account.
+            if !is_own(target).await? {
+                return Ok(failed(
+                    platform,
+                    "Kick solo deja lanzar pausas publicitarias al dueño del canal.",
+                    None,
+                ));
+            }
+            let message = match kick::start_ad_break(*length).await? {
+                Some(left) => format!("Pausa publicitaria de {length} s. Quedan {left}."),
+                None => format!("Pausa publicitaria de {length} s."),
+            };
+            done(platform, message)
+        }
         ChatCommand::Marker { .. }
         | ChatCommand::Commercial { .. }
         | ChatCommand::Raid { .. }

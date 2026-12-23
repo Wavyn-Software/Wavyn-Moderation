@@ -13,6 +13,15 @@ use super::{BACKEND, KICK, accounts, http, user_error};
 
 const KICK_API: &str = "https://api.kick.com/public/v1";
 
+/// The search of categories, in the version 2 of the API (the one of /public/v1 is deprecated).
+const CATEGORIES_URL: &str = "https://api.kick.com/public/v2/categories";
+
+/// Kick searches the categories from 3 letters.
+const MIN_CATEGORY_SEARCH: usize = 3;
+
+/// The shortest and the longest ad break of Kick, in seconds.
+pub const AD_BREAK_SECONDS: (i64, i64) = (7, 90);
+
 /// The API of the web of Kick. It isn't documented: only for what the official one doesn't give.
 const KICK_SITE_API: &str = "https://kick.com/api";
 
@@ -60,8 +69,14 @@ async fn site_request(path: &str) -> anyhow::Result<Value> {
     Ok(response.json().await?)
 }
 
+/// A request to the official API. `path` goes after /public/v1, or is a whole address.
 async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow::Result<Value> {
-    let answer = platform::send(KICK, method, &format!("{KICK_API}{path}"), body.as_ref()).await?;
+    let url = if path.starts_with("https://") {
+        path.to_string()
+    } else {
+        format!("{KICK_API}{path}")
+    };
+    let answer = platform::send(KICK, method, &url, body.as_ref()).await?;
     if !answer.ok() {
         let details = answer.body["message"].as_str().unwrap_or_default();
         return Err(match answer.status {
@@ -511,10 +526,14 @@ pub async fn update_stream_info(
 }
 
 pub async fn search_categories(query: &str) -> anyhow::Result<Vec<Value>> {
+    let query = query.trim();
+    if query.chars().count() < MIN_CATEGORY_SEARCH {
+        return Ok(Vec::new());
+    }
     let categories = list(
         request(
             Method::GET,
-            &format!("/categories?q={}", encode(query)),
+            &format!("{CATEGORIES_URL}?name={}&limit=10", encode(query)),
             None,
         )
         .await?,
@@ -530,6 +549,67 @@ pub async fn search_categories(query: &str) -> anyhow::Result<Vec<Value>> {
             })
         })
         .collect())
+}
+
+/// What Kick answers when it doesn't start the ad break, for the user.
+fn ad_break_error(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "CHANNEL_IS_NOT_LIVE" => "El canal no está en directo.",
+        "CHANNEL_NOT_OPTED_IN" => {
+            "El canal no tiene activados los anuncios de Kick: actívalos en su panel de creador."
+        }
+        "ADS_BLOCKED" => "Kick tiene bloqueados los anuncios en este canal.",
+        "ADS_RESTRICTED" => "Kick no deja poner anuncios en este canal ahora mismo.",
+        "AD_BREAK_ACTIVE" => "Ya hay una pausa publicitaria en marcha.",
+        "MAX_AD_BREAKS_REACHED" => {
+            "No quedan pausas publicitarias: se ha llegado al máximo que deja Kick."
+        }
+        "AUTO_ADS_ACTIVE" => {
+            "El canal tiene los anuncios automáticos: Kick no deja lanzarlos a mano."
+        }
+        _ => return None,
+    })
+}
+
+/// Starts an ad break on the channel of the account (Kick only lets its owner). Answers how many are left.
+pub async fn start_ad_break(seconds: i64) -> anyhow::Result<Option<i64>> {
+    let (min, max) = AD_BREAK_SECONDS;
+    if !(min..=max).contains(&seconds) {
+        return Err(user_error(
+            400,
+            format!("En Kick las pausas publicitarias duran de {min} a {max} s."),
+        ));
+    }
+    let body = json!({
+        "break_duration_seconds": seconds,
+        "id": uuid::Uuid::new_v4().to_string(),
+    });
+    let answer = platform::send(
+        KICK,
+        Method::POST,
+        &format!("{KICK_API}/ads/ad-break"),
+        Some(&body),
+    )
+    .await?;
+    if answer.ok() {
+        return Ok(answer.body["data"]["remaining_ad_breaks"].as_i64());
+    }
+    if let Some(message) = answer.body["data"].as_str().and_then(ad_break_error) {
+        return Err(user_error(409, message));
+    }
+    Err(match answer.status {
+        401 | 403 => user_error(
+            409,
+            "Para lanzar pausas publicitarias, vuelve a conectar Kick desde tu perfil y concede el permiso de los anuncios.",
+        ),
+        status => user_error(
+            502,
+            format!(
+                "Error de Kick ({status}): {}",
+                answer.body["message"].as_str().unwrap_or("sin detalles")
+            ),
+        ),
+    })
 }
 
 /// The rewards of points of the channel of the account.
@@ -652,6 +732,15 @@ pub async fn delete_reward(id: &str) -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_errors_of_the_ad_breaks_are_explained() {
+        assert_eq!(
+            ad_break_error("AD_BREAK_ACTIVE"),
+            Some("Ya hay una pausa publicitaria en marcha.")
+        );
+        assert_eq!(ad_break_error("OTHER"), None);
+    }
 
     #[test]
     fn slugs() {
