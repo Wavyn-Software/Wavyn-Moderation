@@ -8,13 +8,14 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, 
 
 import type { Route } from "./+types/root";
 import AppTooltip from "@/components/Layout/AppTooltip";
+import LoginWindows from "@/components/Layout/LoginWindows";
 import { ToastProvider } from "@/components/Toast/ToastContext";
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
 
 export const meta: Route.MetaFunction = () => [
     { title: "Wavyn - Moderation" },
-    { name: "description", content: "Modera los chats de Twitch, Kick y YouTube desde un solo sitio." }
+    { name: "description", content: "Modera los canales de Twitch, Kick y YouTube en los que eres moderador, desde un solo sitio." }
 ];
 
 export function Layout({ children }: Readonly<PropsWithChildren>) {
@@ -47,6 +48,7 @@ export default function App() {
         <ToastProvider>
             <Outlet />
             <AppTooltip />
+            <LoginWindows />
         </ToastProvider>
     );
 }

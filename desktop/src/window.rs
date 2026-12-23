@@ -266,15 +266,24 @@ fn stays_in_window(url: &str) -> bool {
     )
 }
 
-/// Whether a new window is the login of an account (the OAuth of the backend): it opens in a window of the app, which
-/// closes itself when the account is connected, and not in the browser.
+/// Whether a new window is the login of an account (the start of the app, /api/auth/<platform>/start, or the OAuth of
+/// the backend): it opens in a window of the app, which closes itself when the account is connected, and not in the
+/// browser.
 fn is_login(url: &str) -> bool {
     let Ok(url) = reqwest::Url::parse(url) else {
         return false;
     };
+    let local = matches!(url.host_str(), Some("localhost" | "127.0.0.1"))
+        && url.port() == Some(crate::app::PORT)
+        && url
+            .path()
+            .strip_prefix("/api/auth/")
+            .and_then(|rest| rest.strip_suffix("/start"))
+            .is_some_and(|provider| !provider.is_empty() && !provider.contains('/'));
     let backend = reqwest::Url::parse(&crate::server::BACKEND).ok();
-    backend.is_some_and(|backend| backend.origin() == url.origin())
-        && url.path().ends_with("-oauth/authorize")
+    local
+        || (backend.is_some_and(|backend| backend.origin() == url.origin())
+            && url.path().ends_with("-oauth/authorize"))
 }
 
 /// What the page opens out of the window goes to the browser (or the app of its protocol).
@@ -576,5 +585,11 @@ mod tests {
         assert!(!is_login(&format!("{backend}/storage/wavyn-moderation")));
         assert!(!is_login("https://kick.com/popout/x/chat"));
         assert!(!is_login("https://evil.example/twitch-oauth/authorize"));
+        assert!(is_login("http://localhost:5190/api/auth/kick/start"));
+        assert!(is_login("http://127.0.0.1:5190/api/auth/twitch/start"));
+        assert!(!is_login("http://localhost:5190/api/auth/signout"));
+        assert!(!is_login("http://localhost:5190/api/auth/a/b/start"));
+        assert!(!is_login("http://localhost:9999/api/auth/kick/start"));
+        assert!(!is_login("https://evil.example/api/auth/kick/start"));
     }
 }

@@ -77,7 +77,7 @@ export const CHAT_COMMANDS: readonly ChatCommandInfo[] = [
     {
         name: "commercial",
         usage: "[30 | 60 | 90 | 120 | 150 | 180]",
-        description: "Pausa publicitaria (Twitch)",
+        description: "Pausa publicitaria (en Kick, de 7 a 90 s)",
         aliases: ["ad"]
     },
     { name: "warn", usage: "<usuario> <motivo>", description: "Advierte a un usuario (Twitch)" },

@@ -1,6 +1,6 @@
 // src/components/Accounts/AccountsSection.tsx
 
-import { Link2, RotateCw, Unlink } from "lucide-react";
+import { Link2, RotateCw, Unlink, UserRound } from "lucide-react";
 import { useState } from "react";
 
 import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
@@ -8,19 +8,37 @@ import { useToast } from "@/components/Toast/ToastContext";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { apiRequest } from "@/lib/api";
 import { PROVIDER_DESCRIPTIONS, PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
-import { type LinkedAccount, type Profile, PROVIDER_LABELS, PROVIDERS } from "@/shared/Profile";
+import { type LinkedAccount, type Profile, type Provider, PROVIDER_LABELS, PROVIDERS } from "@/shared/Profile";
 
 interface Props {
     profile: Profile;
     onChange: (profile: Profile) => void;
 }
 
-/** Las cuentas del perfil: vincular, volver a conectar y desvincular. */
+/** Las cuentas del perfil: vincular, volver a conectar, desvincular y elegir la que da el nombre y la imagen del perfil. */
 export default function AccountsSection({ profile, onChange }: Readonly<Props>) {
     const toast = useToast();
 
     const [unlinking, setUnlinking] = useState<LinkedAccount | null>(null);
     const [loading, setLoading] = useState(false);
+    const [choosing, setChoosing] = useState<Provider | null>(null);
+
+    async function showInProfile(provider: Provider) {
+        setChoosing(provider);
+
+        try {
+            onChange(
+                await apiRequest<Profile>("/api/profile/display", { method: "PUT", body: { platform: provider } })
+            );
+        } catch (error) {
+            toast.error({
+                title: "No se pudo cambiar la cuenta del perfil",
+                message: error instanceof Error ? error.message : "Error al cambiar la cuenta del perfil."
+            });
+        } finally {
+            setChoosing(null);
+        }
+    }
 
     async function unlink() {
         if (!unlinking) return;
@@ -46,12 +64,16 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
         <section className="home-pages">
             <div className="home-pages-header">
                 <h2>Cuentas vinculadas</h2>
-                <p>Puedes iniciar sesión con cualquiera de ellas y entrar siempre en este mismo perfil.</p>
+                <p>
+                    Puedes iniciar sesión con cualquiera de ellas y entrar siempre en este mismo perfil. Tu perfil muestra el
+                    apodo y la imagen de la que elijas.
+                </p>
             </div>
 
             <ul className="account-list">
                 {PROVIDERS.map(provider => {
                     const account = profile.accounts.find(item => item.provider === provider);
+                    const shown = account !== undefined && profile.display === provider;
 
                     return (
                         <li
@@ -67,8 +89,24 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                             </span>
 
                             <div className="account__info">
-                                <strong>{PROVIDER_LABELS[provider]}</strong>
-                                <span>{account ? account.displayName : PROVIDER_DESCRIPTIONS[provider]}</span>
+                                <strong>
+                                    {PROVIDER_LABELS[provider]}
+                                    {shown && !onlyOne && <span className="account__tag">En tu perfil</span>}
+                                </strong>
+                                {account ? (
+                                    <span className="account__who">
+                                        {account.avatarUrl && (
+                                            <img
+                                                src={account.avatarUrl}
+                                                alt=""
+                                                referrerPolicy="no-referrer"
+                                            />
+                                        )}
+                                        {account.displayName}
+                                    </span>
+                                ) : (
+                                    <span>{PROVIDER_DESCRIPTIONS[provider]}</span>
+                                )}
 
                                 {account?.needsReconnect && (
                                     <span className="account__problem">La conexión ya no es válida: vuelve a conectar la cuenta.</span>
@@ -84,6 +122,19 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                                         <RotateCw size={14} />
                                         Reconectar
                                     </a>
+                                )}
+
+                                {account && !shown && (
+                                    <button
+                                        type="button"
+                                        className="panel-button"
+                                        disabled={choosing !== null}
+                                        title="Mostrar en tu perfil el apodo y la imagen de esta cuenta"
+                                        onClick={() => void showInProfile(provider)}
+                                    >
+                                        <UserRound size={14} />
+                                        {choosing === provider ? "Cambiando..." : "Usar en el perfil"}
+                                    </button>
                                 )}
 
                                 {account ? (

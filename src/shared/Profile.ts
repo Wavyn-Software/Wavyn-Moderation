@@ -78,6 +78,8 @@ export interface Profile {
     id: string;
     name: string;
     avatarUrl?: string;
+    /** La cuenta que da el nombre y la imagen del perfil. */
+    display: Provider | null;
     accounts: LinkedAccount[];
     /** El canal que se modera en cada plataforma. */
     channels: Channels;

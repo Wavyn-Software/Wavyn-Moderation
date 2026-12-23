@@ -1,6 +1,6 @@
 <div align="center">
 
-![version](https://img.shields.io/badge/version-0.2.30-blue?style=for-the-badge&logo=github)
+![version](https://img.shields.io/badge/version-0.2.33-blue?style=for-the-badge&logo=github)
 
 </div>
 
@@ -33,6 +33,7 @@ Aplicación de Windows para los moderadores de los directos de Twitch, Kick y Yo
 | Advertir, AutoMod, fijar | Sí     | No   | No      |
 | Responder               | Sí     | Sí   | Mención |
 | Escribir                | Sí     | Sí   | No      |
+| Pausa publicitaria (solo en tu canal) | Sí | Sí (de 7 a 90 s) | No |
 
 La **actividad** empieza al abrir la página, no hay historial:
 

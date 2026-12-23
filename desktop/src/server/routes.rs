@@ -7,7 +7,7 @@ use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{Path, Query, RawQuery};
 use axum::response::Response;
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use reqwest::Method;
 use serde_json::{Value, json};
@@ -35,6 +35,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/youtube/oauth/callback", get(auth::youtube_callback))
         .route("/api/accounts/{provider}", delete(auth::unlink))
         .route("/api/me", get(me))
+        .route("/api/profile/display", put(profile_display))
         .route(
             "/api/channels",
             post(channel_save)
@@ -191,6 +192,20 @@ async fn profile_call(method: Method, path: &str, body: Option<Value>) -> anyhow
 
 async fn me() -> Response {
     respond(backend::profile()).await
+}
+
+/// Chooses the account whose name and picture the profile shows.
+async fn profile_display(bytes: Bytes) -> Response {
+    respond(async move {
+        let platform = any_platform(body(&bytes).get("platform"))?;
+        profile_call(
+            Method::PUT,
+            "/profile/display",
+            Some(json!({ "platform": platform })),
+        )
+        .await
+    })
+    .await
 }
 
 /// Chooses the channel moderated on Twitch or Kick; without `id`, the one of the account itself.
