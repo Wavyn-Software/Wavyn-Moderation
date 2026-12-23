@@ -1,6 +1,7 @@
 //! What the moderator keeps, in the database of the app: the profile (the accounts connected and the one whose name and
-//! picture it shows), the channel chosen on each platform, the saved channels of Kick, the groups and the history of
-//! moderation (90 days). Until 0.2.34 it was in server-backend: `import_once` brings it the first time.
+//! picture it shows), the channel chosen on each platform, the saved channels of Kick, the groups and a copy of the
+//! history of moderation (90 days), which is shared in server-backend. Until 0.2.34 the rest was there too:
+//! `import_once` brings it the first time.
 
 use std::collections::BTreeSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -748,6 +749,46 @@ pub fn add_entries(channel: &str, platform: &str, values: &Value) -> anyhow::Res
     Ok(())
 }
 
+/// Keeps in the app the actions the server gave of a channel (`platform:id`): the copy shown when it can't be reached.
+/// The ones saved here of the same action are replaced by the one of the server. Answers how many are new.
+pub fn cache_remote(channel: &str, entries: &[Value]) -> usize {
+    let mut count = 0;
+    for entry in entries {
+        let (Some(id), Some(at)) = (entry["id"].as_str(), entry["at"].as_i64()) else {
+            continue;
+        };
+        let mut fields = entry.as_object().cloned().unwrap_or_default();
+        fields.remove("id");
+        fields.remove("at");
+        let action = fields.get("action").map(str_of).unwrap_or_default();
+        let target_id = fields.get("targetId").map(str_of);
+        let saved = db::with(|db| {
+            db.prepare_cached(
+                "DELETE FROM moderation_log WHERE channel = ?1 AND action = ?2 AND IFNULL(target_id, '') = IFNULL(?3, '')
+                 AND ABS(at - ?4) < ?5 AND id != ?6",
+            )?
+            .execute(params![channel, action, target_id, at, SAME_MS, id])?;
+            db.prepare_cached(
+                "INSERT INTO moderation_log (id, channel, action, at, target_id, entry) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                 ON CONFLICT(id) DO UPDATE SET entry = excluded.entry",
+            )?
+            .execute(params![
+                id,
+                channel,
+                action,
+                at,
+                target_id,
+                Value::Object(fields).to_string()
+            ])
+        });
+        match saved {
+            Ok(_) => count += 1,
+            Err(e) => tracing::error!("[Store] {e}"),
+        }
+    }
+    count
+}
+
 /// The latest of those channels (`platform:id`), from the most recent.
 pub fn get_entries(
     channels: &[String],
@@ -929,31 +970,7 @@ async fn import_history(channel: &str, category: Option<&str>) -> usize {
             }
         };
         let entries = page["entries"].as_array().cloned().unwrap_or_default();
-        for entry in &entries {
-            let (Some(id), Some(at)) = (entry["id"].as_str(), entry["at"].as_i64()) else {
-                continue;
-            };
-            let mut fields = entry.as_object().cloned().unwrap_or_default();
-            fields.remove("id");
-            fields.remove("at");
-            let inserted = db::with(|db| {
-                db.execute(
-                    "INSERT OR IGNORE INTO moderation_log (id, channel, action, at, target_id, entry)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                    params![
-                        id,
-                        channel,
-                        fields.get("action").map(str_of).unwrap_or_default(),
-                        at,
-                        fields.get("targetId").map(str_of),
-                        Value::Object(fields.clone()).to_string(),
-                    ],
-                )
-            });
-            if matches!(inserted, Ok(1)) {
-                count += 1;
-            }
-        }
+        count += cache_remote(channel, &entries);
         match entries.last().and_then(|entry| entry["at"].as_i64()) {
             Some(at) if page["more"] == true => before = at,
             _ => break,

@@ -1,6 +1,6 @@
 //! The routes of the moderation (/api): the same addresses, bodies and answers the web had (src/routes/api), so the page
-//! doesn't change. The profile, the channels, the groups and the history are in the app (store.rs); the rest goes to the
-//! platforms with the accounts of the app.
+//! doesn't change. The profile, the channels and the groups are in the app (store.rs); the history, in the server, with a
+//! copy in the app; the rest goes to the platforms with the accounts of the app.
 
 use std::collections::HashMap;
 
@@ -9,13 +9,16 @@ use axum::body::Bytes;
 use axum::extract::{Path, Query, RawQuery};
 use axum::response::Response;
 use axum::routing::{delete, get, post, put};
+use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
+use reqwest::Method;
 use serde_json::{Value, json};
 
 use super::api::{body_json, respond};
 use super::commands::{self, ChatCommand, CommandTarget};
 use super::twitch::StreamChanges;
 use super::{
-    KICK, TWITCH, YOUTUBE, accounts, auth, kick, label, live, store, twitch, user_error, youtube,
+    KICK, TWITCH, YOUTUBE, accounts, auth, backend, kick, label, live, store, twitch, user_error,
+    youtube,
 };
 
 type Params = Query<HashMap<String, String>>;
@@ -403,6 +406,10 @@ async fn moderation(bytes: Bytes) -> Response {
     .await
 }
 
+fn encode(text: &str) -> String {
+    utf8_percent_encode(text, NON_ALPHANUMERIC).to_string()
+}
+
 /// A channel of the history: `twitch:1` or `kick:2`.
 fn log_channel(
     platform: Option<&Value>,
@@ -417,7 +424,8 @@ fn log_channel(
     Ok((platform, numeric_id(id.as_ref(), CHANNEL_REQUIRED)?))
 }
 
-/// `?channel=twitch:1&channel=kick:2`, with `before`, `category` and `targetId` optional.
+/// `?channel=twitch:1&channel=kick:2`, with `before`, `category` and `targetId` optional. From the server, kept in the
+/// app; without the server, the copy of the app.
 async fn moderation_log(RawQuery(query): RawQuery) -> Response {
     respond(async move {
         let address = format!("http://localhost/?{}", query.unwrap_or_default());
@@ -455,17 +463,63 @@ async fn moderation_log(RawQuery(query): RawQuery) -> Response {
         let target_id = value("targetId")
             .map(|id| numeric_id(Some(&json!(id)), "El usuario no es válido."))
             .transpose()?;
-        store::get_entries(&channels, before, value("category"), target_id.as_deref())
+        let path = format!(
+            "/moderation-log?{}",
+            pairs
+                .iter()
+                .map(|(key, value)| format!("{key}={}", encode(value)))
+                .collect::<Vec<_>>()
+                .join("&")
+        );
+        match backend::call(Method::GET, &path, None).await {
+            Ok(page) => {
+                for channel in &channels {
+                    let platform = channel.split(':').next().unwrap_or_default();
+                    let own: Vec<Value> = page["entries"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|entry| entry["platform"] == platform)
+                        .cloned()
+                        .collect();
+                    store::cache_remote(channel, &own);
+                }
+                Ok(page)
+            }
+            // Without the server, what is saved in the app.
+            Err(e) if super::error_parts(&e).0 >= 500 => {
+                tracing::warn!("[Historial] Sin el servidor de Wavyn: {e}");
+                let mut local = store::get_entries(
+                    &channels,
+                    before,
+                    value("category"),
+                    target_id.as_deref(),
+                )?;
+                local["errors"] = json!([
+                    "No se ha podido conectar con el servidor de Wavyn: se muestra lo guardado en este equipo."
+                ]);
+                Ok(local)
+            }
+            Err(e) => Err(e),
+        }
     })
     .await
 }
 
-/// `{ platform, channelId, entries }`: what the page has seen happen in the channel.
+/// `{ platform, channelId, entries }`: what the page has seen happen in the channel. To the server, which all the
+/// moderators share (and Wavyn-APP, the one of the streamer), and a copy in the app.
 async fn moderation_log_add(bytes: Bytes) -> Response {
     respond(async move {
         let body = body(&bytes);
         let (platform, id) = log_channel(body.get("platform"), body.get("channelId"))?;
+        // In the app first: if the server fails, the page sends it again (here it isn't saved twice).
         store::add_entries(&format!("{platform}:{id}"), platform, &body["entries"])?;
+        backend::call(
+            Method::POST,
+            "/moderation-log",
+            Some(json!({ "platform": platform, "channelId": id, "entries": body["entries"] })),
+        )
+        .await?;
         Ok(success())
     })
     .await

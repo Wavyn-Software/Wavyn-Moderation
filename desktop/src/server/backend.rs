@@ -1,5 +1,6 @@
-//! The profile kept in server-backend (/wavyn-moderation) until 0.2.34, which store.rs brings once. The app proves who
-//! it is with the token of each account connected, in its header.
+//! server-backend (/wavyn-moderation): the history of moderation, shared by the moderators of each channel, and, once,
+//! the profile kept there until 0.2.34 (store.rs). The app proves who it is with the token of each account connected,
+//! in its header.
 
 use std::time::Duration;
 
