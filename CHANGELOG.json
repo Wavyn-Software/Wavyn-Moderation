@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.33",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.33\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- docs(textos): la app es para moderar los canales de otros streamers: el subtítulo del inicio («Moderación de tus directos»), el del inicio de sesión, la descripción de la app y las de las cuentas; el README añade las pausas publicitarias\n",
+    "date": "2026-12-23"
+  },
+  {
     "version": "0.2.32",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.32\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(kick): /commercial lanza pausas publicitarias en Kick en tu propio canal (de 7 a 90 s, dice cuántas quedan); las categorías se buscan con la API v2 de Kick y el token se comprueba con el introspect nuevo de id.kick.com\n- feat(inicio): tu perfil en la cabecera es un menú desplegable con «Perfil» y «Cerrar sesión», en vez del enlace al perfil y el botón «Salir» sueltos\n",
