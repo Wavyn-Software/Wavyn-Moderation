@@ -1,6 +1,6 @@
 // src/shared/ChatCommands.ts
 
-import type { ChatModes } from "@/shared/ChatModes";
+import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 
 /** Colores de los anuncios de Twitch; `primary` es el del canal. */
 export const ANNOUNCEMENT_COLORS = ["primary", "blue", "green", "orange", "purple"] as const;

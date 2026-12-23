@@ -10,9 +10,10 @@ export default defineConfig({
     envPrefix: [],
     resolve: {
         alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
-        // @wavyn/core (enlace a ../Wavyn-Core, código fuente que se compila con la app) usa los paquetes de esta app y no
-        // los de su node_modules: una sola copia de React.
+        // @wavyn/core (de github.com/XtoManuel/Wavyn-Core) usa los paquetes de esta app: una sola copia de React.
         dedupe: ["react", "react-dom", "react-router", "lucide-react", "simple-icons", "react-colorful", "framer-motion"]
     },
+    // @wavyn/core es código fuente (TypeScript y SCSS): se compila con la app, sin preempaquetarlo como las demás dependencias
+    optimizeDeps: { exclude: ["@wavyn/core"] },
     server: { host: "127.0.0.1", port: 5194, strictPort: true }
 });

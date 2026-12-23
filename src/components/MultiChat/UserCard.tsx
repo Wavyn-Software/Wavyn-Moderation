@@ -7,7 +7,7 @@ import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import { getAuthorColor } from "@wavyn/core/lib/colors";
 import { describeSanction, type Sanction, timeSince } from "@/lib/chat/userCard";
 import { type ModerationAction } from "@/services/ChatModerationService";
-import type { ChatMessage } from "@/shared/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
 import type { UserMessage, ViewerInfo } from "@/shared/Viewer";
 

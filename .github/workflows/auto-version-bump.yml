@@ -48,6 +48,13 @@ jobs:
                   corepack enable
                   corepack prepare pnpm@latest --activate
 
+            - name: Dar acceso a Wavyn-Core (repositorio privado, dependencia @wavyn/core)
+              if: steps.check_org.outputs.proceed == 'true'
+              env:
+                  WAVYN_CORE_TOKEN: ${{ secrets.WAVYN_CORE_TOKEN }}
+              run: |
+                  git config --global url."https://x-access-token:${WAVYN_CORE_TOKEN}@github.com/XtoManuel/Wavyn-Core".insteadOf "https://github.com/XtoManuel/Wavyn-Core"
+
             - name: Install dependencies
               if: steps.check_org.outputs.proceed == 'true'
               run: |

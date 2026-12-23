@@ -7,7 +7,7 @@ import { useNavigate } from "react-router";
 
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import type { Profile } from "@/shared/Profile";
 
 /** Tu perfil en la cabecera del inicio: un menú con «Perfil» y «Cerrar sesión». */

@@ -4,7 +4,7 @@ import { data, redirect } from "react-router";
 
 import type { Route } from "./+types/moderate";
 import ModerationPage from "@/components/Moderation/ModerationPage";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import type { Channels, Profile } from "@/shared/Profile";
 
 export const meta: Route.MetaFunction = ({ loaderData }) => [

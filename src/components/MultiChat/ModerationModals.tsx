@@ -7,7 +7,7 @@ import PlatformTabs from "@wavyn/core/components/Panel/PlatformTabs";
 
 import { canPin, PIN_DURATIONS, PIN_UNAVAILABLE_REASONS } from "@/services/ChatPinService";
 
-import type { ChatMessage } from "@/shared/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 const TIMEOUT_OPTIONS = [

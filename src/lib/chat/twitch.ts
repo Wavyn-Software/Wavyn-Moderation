@@ -1,12 +1,12 @@
 // src/lib/chat/twitch.ts
 
 import ServicesConfig from "@/config/services";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import { type ChatHandlers, type Disconnect, openSocket, type TwitchEventHandlers } from "@/lib/chat/connection";
-import type { ChatFragments } from "@/lib/chat/fragments";
+import type { ChatFragments } from "@wavyn/core/lib/chat/fragments";
 import { parseModerate, type TwitchModerateEvent } from "@/lib/chat/moderationLog";
-import type { ChatEvent, ChatMessage } from "@/shared/ChatMessage";
-import type { ChatModes } from "@/shared/ChatModes";
+import type { ChatEvent, ChatMessage } from "@wavyn/core/shared/ChatMessage";
+import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 import type { ModerationLogAction, RedemptionStatus } from "@/shared/ModerationLog";
 import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channel } from "@/shared/Profile";

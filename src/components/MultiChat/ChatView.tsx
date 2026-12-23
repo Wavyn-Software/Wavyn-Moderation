@@ -25,7 +25,7 @@ import useTooltip from "@wavyn/core/hooks/useTooltip";
 import type { Chatter } from "@/lib/chat/chatSuggestions";
 import { signInUrl } from "@/lib/providers";
 import { canModerate } from "@/services/ChatModerationService";
-import type { ChatMessage } from "@/shared/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channels, LinkedAccount } from "@/shared/Profile";
 

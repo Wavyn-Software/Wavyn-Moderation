@@ -2,7 +2,7 @@
 
 import useImageColor from "@wavyn/core/hooks/useImageColor";
 import { PROVIDER_ICONS } from "@/lib/providers";
-import type { ChatMessage } from "@/shared/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 
 interface Props {
     platform: ChatMessage["platform"];

@@ -7,7 +7,7 @@ import ChannelOption from "@/components/Accounts/ChannelOption";
 import ChannelSearchInput from "@/components/Accounts/ChannelSearchInput";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import useModeratedChannels from "@/hooks/useModeratedChannels";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import type { Channel, ModeratedPlatform, Profile } from "@/shared/Profile";
 

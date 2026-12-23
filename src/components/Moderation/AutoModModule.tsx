@@ -3,7 +3,7 @@
 import { Check, X } from "lucide-react";
 
 import { useAutoModDecision } from "@/components/MultiChat/useMultiChatActions";
-import type { AutoModMessage } from "@/shared/AutoModMessage";
+import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
 
 /** Las categorías de AutoMod en español; las que no estén, como las da Twitch. */
 const CATEGORIES: Record<string, string> = {

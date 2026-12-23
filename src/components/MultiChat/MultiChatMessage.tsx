@@ -11,7 +11,7 @@ import { CHAT_EVENT_ICONS } from "@/lib/eventIcons";
 import { canModerate, type ModerationAction } from "@/services/ChatModerationService";
 import { canPin } from "@/services/ChatPinService";
 
-import type { ChatMessage } from "@/shared/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 
 import { getAuthorColor } from "@wavyn/core/lib/colors";
 

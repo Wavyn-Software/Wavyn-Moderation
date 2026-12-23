@@ -1,7 +1,7 @@
 // src/services/ChatReplyService.ts
 
-import { apiRequest } from "@/lib/api";
-import type { ChatMessage } from "@/shared/ChatMessage";
+import { apiRequest } from "@wavyn/core/lib/api";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 /**

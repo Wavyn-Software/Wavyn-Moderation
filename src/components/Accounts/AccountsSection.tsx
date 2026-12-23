@@ -6,7 +6,7 @@ import { useState } from "react";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import { PROVIDER_DESCRIPTIONS, PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { type LinkedAccount, type Profile, type Provider, PROVIDER_LABELS, PROVIDERS } from "@/shared/Profile";
 

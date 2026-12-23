@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import type { Profile } from "@/shared/Profile";
 
 /**

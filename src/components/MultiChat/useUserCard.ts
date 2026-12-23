@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { fetchModerationLog } from "@/hooks/useModerationLog";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import type { Sanction } from "@/lib/chat/userCard";
-import type { ChatMessage } from "@/shared/ChatMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { type Channels, isModeratedPlatform } from "@/shared/Profile";
 import type { ViewerInfo } from "@/shared/Viewer";
 

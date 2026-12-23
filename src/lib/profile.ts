@@ -1,6 +1,6 @@
 // src/lib/profile.ts
 
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import type { Profile } from "@/shared/Profile";
 
 /** El perfil, para cargar las páginas. Null si no hay ninguna cuenta conectada en la aplicación. */

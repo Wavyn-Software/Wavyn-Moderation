@@ -8,8 +8,8 @@ import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponen
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import Select from "@wavyn/core/components/ui/Select";
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { apiRequest } from "@/lib/api";
-import type { Poll, Polls, Prediction } from "@/shared/Polls";
+import { apiRequest } from "@wavyn/core/lib/api";
+import type { Poll, Polls, Prediction } from "@wavyn/core/shared/Polls";
 
 const ENDPOINT = "/api/twitch/polls";
 const REFRESH_MS = 5000;

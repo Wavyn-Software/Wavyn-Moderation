@@ -7,10 +7,10 @@ import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponen
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import Select from "@wavyn/core/components/ui/Select";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import { formatDuration } from "@/lib/chat/userCard";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
-import type { ChatModes } from "@/shared/ChatModes";
+import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import type { Channel, ModeratedPlatform } from "@/shared/Profile";
 

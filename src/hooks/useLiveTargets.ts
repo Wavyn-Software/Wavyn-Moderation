@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import type { LiveResponse, LiveTarget } from "@/shared/Live";
 
 const REFRESH_MS = 60_000;

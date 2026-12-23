@@ -43,8 +43,8 @@ import useModuleLayout from "@/hooks/useModuleLayout";
 import useProfile from "@/hooks/useProfile";
 import useStableCallback from "@/hooks/useStableCallback";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
-import type { AutoModMessage } from "@/shared/AutoModMessage";
-import type { ChatMessage } from "@/shared/ChatMessage";
+import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
 

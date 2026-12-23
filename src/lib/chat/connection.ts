@@ -1,9 +1,9 @@
 // src/lib/chat/connection.ts
 
 import type { Activity } from "@/shared/Activity";
-import type { AutoModMessage } from "@/shared/AutoModMessage";
-import type { ChatMessage } from "@/shared/ChatMessage";
-import type { ChatModes } from "@/shared/ChatModes";
+import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
+import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 import type { ModerationEntry } from "@/shared/ModerationLog";
 import type { TwitchEvents } from "@/shared/TwitchEvents";
 

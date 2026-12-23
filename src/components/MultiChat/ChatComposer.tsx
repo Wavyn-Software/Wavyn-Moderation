@@ -7,7 +7,7 @@ import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import {
     ANNOUNCEMENT_COLORS,
     type ChatSuggestion,

@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 import type { ActivityKind } from "@/shared/Activity";
-import type { ChatEventKind } from "@/shared/ChatMessage";
+import type { ChatEventKind } from "@wavyn/core/shared/ChatMessage";
 import type { ModerationLogAction } from "@/shared/ModerationLog";
 
 /** Iconos de los avisos del chat, los mismos que en Wavyn - APP. */

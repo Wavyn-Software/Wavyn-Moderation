@@ -1,6 +1,6 @@
 // src/services/ChatPinService.ts
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 /** Fijar mensajes del chat. Solo Twitch lo permite por API: ni Kick ni YouTube tienen cómo hacerlo. */

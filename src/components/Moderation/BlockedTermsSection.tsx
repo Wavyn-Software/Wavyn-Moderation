@@ -5,9 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ColumnTitle } from "@/components/Moderation/ChatModesModule";
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import { Platform } from "@wavyn/core/shared/Platform";
-import type { BlockedTerm } from "@/shared/UnbanRequest";
+import type { BlockedTerm } from "@wavyn/core/shared/UnbanRequest";
 
 const ENDPOINT = "/api/twitch/blocked-terms";
 

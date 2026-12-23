@@ -6,8 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import PanelSection from "@wavyn/core/components/Panel/PanelSection";
 import ConfirmButton from "@wavyn/core/components/ui/ConfirmButton";
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { apiRequest } from "@/lib/api";
-import type { KickReward, KickRewards } from "@/shared/KickReward";
+import { apiRequest } from "@wavyn/core/lib/api";
+import type { KickReward, KickRewards } from "@wavyn/core/shared/KickReward";
 
 const ENDPOINT = "/api/kick/rewards";
 const MAX_REWARDS = 50;

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ModerationHandler } from "@/hooks/useLiveChat";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import {
     isSameRedemption,
     MAX_LOG_ENTRIES,

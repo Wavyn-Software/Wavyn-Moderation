@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
-import { apiRequest } from "@/lib/api";
+import { apiRequest } from "@wavyn/core/lib/api";
 import { type Channel, type ChannelResult, MIN_CHANNEL_SEARCH } from "@/shared/Profile";
 
 /** Una búsqueda por pausa, no por tecla. */
