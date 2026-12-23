@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.34",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.34\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(logo): el logo original de Wavyn - Moderation, en la raíz del proyecto como Wavyn-Moderation.png\n- feat(logo): logo nuevo de Wavyn - Moderation (la antena con el mazo) en el exe, el instalador, la bandeja, las notificaciones, la página y el favicon; el logo de la página pasa a llamarse Wavyn-Moderation.png en vez de Wavyn-APP.png\n",
+    "date": "2026-12-23"
+  },
+  {
     "version": "0.2.33",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.33\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- docs(textos): la app es para moderar los canales de otros streamers: el subtítulo del inicio («Moderación de tus directos»), el del inicio de sesión, la descripción de la app y las de las cuentas; el README añade las pausas publicitarias\n",
