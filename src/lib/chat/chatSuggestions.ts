@@ -2,7 +2,7 @@
 
 import { type CommandParam, commandParams } from "@/lib/chat/slashCommands";
 import { type AnnouncementColor, suggestCommands } from "@/shared/ChatCommands";
-import type { Platform } from "@/shared/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 import type { StreamCategory } from "@/shared/StreamInfo";
 
 /** Colores de los anuncios de Twitch, como se ven en su chat. */

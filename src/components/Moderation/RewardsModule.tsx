@@ -2,11 +2,11 @@
 
 import { ExternalLink } from "lucide-react";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import LogEntries from "@/components/Moderation/LogEntries";
 import type useModerationLog from "@/hooks/useModerationLog";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform } from "@/shared/Profile";
 import type { TwitchEvents } from "@/shared/TwitchEvents";
 

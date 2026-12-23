@@ -2,8 +2,8 @@
 //
 // Directos del inicio y página de moderación (/moderate).
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 // ============================================================
 // Inicio: canales en directo
@@ -992,7 +992,7 @@
   }
 
   // Debajo del texto, si no cabe al lado.
-  .form-select-trigger {
+  .form-select {
     margin-left: auto;
   }
 

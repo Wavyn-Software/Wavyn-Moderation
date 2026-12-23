@@ -1,7 +1,7 @@
 // src/styles/Pages/_Login.scss
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 .login {
   @include page-background;

@@ -1,6 +1,6 @@
 // src/shared/ChatMessage.ts
 
-import type { Platform } from "@/shared/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 export type ChatEventKind =
     | "subscription"

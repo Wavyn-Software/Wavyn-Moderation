@@ -13,7 +13,7 @@ import { canPin } from "@/services/ChatPinService";
 
 import type { ChatMessage } from "@/shared/ChatMessage";
 
-import { getAuthorColor } from "@/lib/colors";
+import { getAuthorColor } from "@wavyn/core/lib/colors";
 
 const PANEL_BACKGROUND = "#0f141c";
 

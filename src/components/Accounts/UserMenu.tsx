@@ -5,8 +5,8 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 
-import { useToast } from "@/components/Toast/ToastContext";
-import useDropdownPosition from "@/hooks/useDropdownPosition";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
 import { apiRequest } from "@/lib/api";
 import type { Profile } from "@/shared/Profile";
 
@@ -21,7 +21,7 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const style = useDropdownPosition(open, triggerRef, menuRef);
+    const style = useDropdownPosition(open, triggerRef, menuRef, { fitContent: true });
     const visible = style !== null && style.visibility !== "hidden";
 
     useEffect(() => {

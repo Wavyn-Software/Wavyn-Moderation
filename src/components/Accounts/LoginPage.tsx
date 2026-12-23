@@ -2,7 +2,7 @@
 
 import { TriangleAlert } from "lucide-react";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { PROVIDER_LABELS, PROVIDERS } from "@/shared/Profile";
 

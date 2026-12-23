@@ -4,10 +4,10 @@ import { ExternalLink, X } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/components/Toast/ToastContext";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import type { Channels } from "@/shared/Profile";
 import type { StreamCategory, StreamInfo } from "@/shared/StreamInfo";
 

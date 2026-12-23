@@ -2,7 +2,7 @@
 
 import { apiRequest } from "@/lib/api";
 import type { ChatMessage } from "@/shared/ChatMessage";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 /**
  * Responder a mensajes del chat con la cuenta vinculada de cada plataforma. Twitch y Kick tienen respuestas reales;

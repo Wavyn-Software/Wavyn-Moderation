@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useToast } from "@/components/Toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 /** Los ajustes de la aplicación, guardados en el equipo (/api/settings, desktop/src/server/api.rs). */

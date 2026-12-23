@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { apiRequest } from "@/lib/api";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 
 /** Los canales de Twitch que modera la cuenta, y qué decir mientras no hay ninguno. */

@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { useToast } from "@/components/Toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { moderate, type ModerationAction } from "@/services/ChatModerationService";
 import { getPinnedMessage, pinMessage, type PinnedMessage, unpinMessage } from "@/services/ChatPinService";
 import { replyToMessage } from "@/services/ChatReplyService";
 import type { AutoModMessage } from "@/shared/AutoModMessage";
 import type { ChatMessage } from "@/shared/ChatMessage";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import type { Channels } from "@/shared/Profile";
 
 /*

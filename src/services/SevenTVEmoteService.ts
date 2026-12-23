@@ -1,6 +1,6 @@
 // src/services/SevenTVEmoteService.ts
 
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import ServicesConfig from "@/config/services";
 
 const CACHE_TTL = 5 * 60 * 1000;

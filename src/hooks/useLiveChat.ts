@@ -13,7 +13,7 @@ import type { AutoModMessage } from "@/shared/AutoModMessage";
 import type { ChatMessage } from "@/shared/ChatMessage";
 import type { ChatModes } from "@/shared/ChatModes";
 import type { ModerationEntry } from "@/shared/ModerationLog";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import { type Channel, type Channels, isModeratedPlatform } from "@/shared/Profile";
 import type { TwitchEvents } from "@/shared/TwitchEvents";
 import type { UserMessage } from "@/shared/Viewer";

@@ -5,10 +5,10 @@ import { Link } from "react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { Route } from "./+types/update";
-import PageHeader from "@/components/Layout/PageHeader";
-import Skeleton from "@/components/ui/Skeleton";
-import ChangelogDataComponent from "@/components/Update/ChangelogDataComponent";
-import { useToast } from "@/components/Toast/ToastContext";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import Skeleton from "@wavyn/core/components/ui/Skeleton";
+import ChangelogDataComponent from "@wavyn/core/components/Update/ChangelogDataComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { APP_VERSION } from "@/config/app";
 
 export const meta: Route.MetaFunction = () => [{ title: "Actualización · Wavyn - Moderation" }];

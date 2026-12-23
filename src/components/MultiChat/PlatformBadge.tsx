@@ -2,9 +2,9 @@
 
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 const BADGES: Partial<Record<Platform, { icon: SimpleIcon; background: string; color: string }>> = {
     [Platform.Twitch]: { icon: siTwitch, background: `#${siTwitch.hex}`, color: "#ffffff" },

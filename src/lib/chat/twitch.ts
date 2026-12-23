@@ -8,7 +8,7 @@ import { parseModerate, type TwitchModerateEvent } from "@/lib/chat/moderationLo
 import type { ChatEvent, ChatMessage } from "@/shared/ChatMessage";
 import type { ChatModes } from "@/shared/ChatModes";
 import type { ModerationLogAction, RedemptionStatus } from "@/shared/ModerationLog";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 import type { TwitchEvents } from "@/shared/TwitchEvents";
 

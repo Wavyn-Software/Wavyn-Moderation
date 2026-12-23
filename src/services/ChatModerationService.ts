@@ -1,7 +1,7 @@
 // src/services/ChatModerationService.ts
 
 import { apiRequest } from "@/lib/api";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 export type ModerationAction = "ban" | "timeout" | "warn" | "deleteMessage";
 

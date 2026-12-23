@@ -4,10 +4,10 @@ import { ExternalLink, Minus, Plus } from "lucide-react";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useState } from "react";
 import { type SimpleIcon, siKick, siTwitch } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import PanelSection from "@/components/Panel/PanelSection";
-import Select from "@/components/ui/Select";
-import { useToast } from "@/components/Toast/ToastContext";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import Select from "@wavyn/core/components/ui/Select";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 import type { Poll, Polls, Prediction } from "@/shared/Polls";
 

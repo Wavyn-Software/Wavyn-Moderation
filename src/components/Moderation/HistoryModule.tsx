@@ -1,11 +1,11 @@
 // src/components/Moderation/HistoryModule.tsx
 
 import LogEntries from "@/components/Moderation/LogEntries";
-import Select from "@/components/ui/Select";
+import Select from "@wavyn/core/components/ui/Select";
 import type useModerationLog from "@/hooks/useModerationLog";
 import { signInUrl } from "@/lib/providers";
 import type { ModerationCategory } from "@/shared/ModerationLog";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 type ModerationLog = ReturnType<typeof useModerationLog>;
 
@@ -20,6 +20,7 @@ const FILTERS: { value: ModerationCategory | ""; label: string }[] = [
 export function HistoryFilter({ log }: Readonly<{ log: ModerationLog }>) {
     return (
         <Select
+            size="sm"
             label="Qué mostrar en el historial"
             value={log.category ?? ""}
             options={FILTERS}

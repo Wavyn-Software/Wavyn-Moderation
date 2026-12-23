@@ -4,8 +4,8 @@ import { Megaphone, Pin, SendHorizontal } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { siKick, siTwitch, type SimpleIcon } from "simple-icons";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/components/Toast/ToastContext";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 
 import { apiRequest } from "@/lib/api";
 import {
@@ -29,7 +29,7 @@ import {
     type CommandResult,
     isCommand
 } from "@/shared/ChatCommands";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channels } from "@/shared/Profile";
 import type { StreamCategory } from "@/shared/StreamInfo";
 

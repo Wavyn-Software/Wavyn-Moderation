@@ -3,7 +3,7 @@
 import { ApiError, apiRequest } from "@/lib/api";
 import type { ChatHandlers, Disconnect } from "@/lib/chat/connection";
 import type { ChatMessage } from "@/shared/ChatMessage";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 
 /**

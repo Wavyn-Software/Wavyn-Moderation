@@ -18,15 +18,15 @@ import {
     type usePinnedMessage
 } from "@/components/MultiChat/useMultiChatActions";
 import useUserCard from "@/components/MultiChat/useUserCard";
-import type useChatScrollPause from "@/hooks/useChatScrollPause";
+import type useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import type useLiveChat from "@/hooks/useLiveChat";
 import useStableCallback from "@/hooks/useStableCallback";
-import useTooltip from "@/hooks/useTooltip";
+import useTooltip from "@wavyn/core/hooks/useTooltip";
 import type { Chatter } from "@/lib/chat/chatSuggestions";
 import { signInUrl } from "@/lib/providers";
 import { canModerate } from "@/services/ChatModerationService";
 import type { ChatMessage } from "@/shared/ChatMessage";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channels, LinkedAccount } from "@/shared/Profile";
 
 function PausedStatus({

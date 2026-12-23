@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import PageHeader from "@/components/Layout/PageHeader";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import ActivityList from "@/components/Moderation/ActivityList";
 import AutoModModule from "@/components/Moderation/AutoModModule";
 import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
@@ -34,7 +34,7 @@ import PollsSection from "@/components/MultiChat/PollsSection";
 import PlatformToggles from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
-import useChatScrollPause from "@/hooks/useChatScrollPause";
+import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import type { EnabledPlatforms } from "@/hooks/useEnabledPlatforms";
 import useLiveChat, { type ModerationHandler } from "@/hooks/useLiveChat";
 import useLiveTargets from "@/hooks/useLiveTargets";
@@ -45,7 +45,7 @@ import useStableCallback from "@/hooks/useStableCallback";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import type { AutoModMessage } from "@/shared/AutoModMessage";
 import type { ChatMessage } from "@/shared/ChatMessage";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
 
 const ALL_ENABLED: EnabledPlatforms = { [Platform.Twitch]: true, [Platform.Kick]: true, [Platform.YouTube]: true };

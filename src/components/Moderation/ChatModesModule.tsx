@@ -3,15 +3,15 @@
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/components/Toast/ToastContext";
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import Select from "@/components/ui/Select";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
+import Select from "@wavyn/core/components/ui/Select";
 import { ApiError, apiRequest } from "@/lib/api";
 import { formatDuration } from "@/lib/chat/userCard";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import type { ChatModes } from "@/shared/ChatModes";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import type { Channel, ModeratedPlatform } from "@/shared/Profile";
 
 const SLOW_OPTIONS = [3, 5, 10, 20, 30, 60, 120];
@@ -66,6 +66,7 @@ function Mode({ label, hint, active, disabled, onToggle, limit }: Readonly<ModeP
 
             {limit && (
                 <Select
+                    size="sm"
                     label={limit.label}
                     disabled={disabled}
                     value={limit.value}

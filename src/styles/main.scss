@@ -2,12 +2,11 @@
 
 @use "tailwindcss";
 
-@use "Components";
-@use "Features";
+// Los estilos comunes de Wavyn (Wavyn-Core), antes que los de la app.
+@use "@wavyn/core/styles";
 @use "Pages";
 
-@use "./scrollbar";
-@use "./variables" as *;
+@use "@wavyn/core/styles/variables" as *;
 
 html,
 body {

@@ -6,7 +6,7 @@ import { CircleCheck, CircleX, CornerDownRight, ExternalLink, Terminal } from "l
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 
 import type { CommandResult } from "@/shared/ChatCommands";
-import type { Platform } from "@/shared/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 /** Un comando del campo del Multi Chat y lo que hizo en cada plataforma. */
 export interface CommandReplyEntry {

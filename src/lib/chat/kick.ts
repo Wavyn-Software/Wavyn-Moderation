@@ -6,7 +6,7 @@ import { type ChatHandlers, type Disconnect, openSocket } from "@/lib/chat/conne
 import type { ChatFragments } from "@/lib/chat/fragments";
 import type { ChatMessage } from "@/shared/ChatMessage";
 import { REDEMPTION_STATUSES } from "@/shared/ModerationLog";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 
 /** Las que están en /public/badges/kick. */

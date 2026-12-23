@@ -7,9 +7,9 @@ import type { PropsWithChildren } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 
 import type { Route } from "./+types/root";
-import AppTooltip from "@/components/Layout/AppTooltip";
+import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
 import LoginWindows from "@/components/Layout/LoginWindows";
-import { ToastProvider } from "@/components/Toast/ToastContext";
+import { ToastProvider } from "@wavyn/core/toast/ToastContext";
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
 

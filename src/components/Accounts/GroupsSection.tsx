@@ -4,12 +4,12 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import GroupForm from "@/components/Accounts/GroupForm";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/components/Toast/ToastContext";
-import ConfirmModal from "@/components/ui/ConfirmModal";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import { apiRequest } from "@/lib/api";
 import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
-import { PLATFORM_LABELS } from "@/shared/Platform";
+import { PLATFORM_LABELS } from "@wavyn/core/shared/Platform";
 import { type ChannelGroup, MODERATED_PLATFORMS, type Profile } from "@/shared/Profile";
 
 interface Props {

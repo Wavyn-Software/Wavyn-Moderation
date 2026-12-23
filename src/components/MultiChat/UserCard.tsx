@@ -4,11 +4,11 @@ import { AlertTriangle, Ban, CalendarDays, Clock, ExternalLink, Heart, type Luci
 import { type ReactNode, useEffect } from "react";
 
 import PlatformBadge from "@/components/MultiChat/PlatformBadge";
-import { getAuthorColor } from "@/lib/colors";
+import { getAuthorColor } from "@wavyn/core/lib/colors";
 import { describeSanction, type Sanction, timeSince } from "@/lib/chat/userCard";
 import { type ModerationAction } from "@/services/ChatModerationService";
 import type { ChatMessage } from "@/shared/ChatMessage";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { UserMessage, ViewerInfo } from "@/shared/Viewer";
 
 const PANEL_BACKGROUND = "#0f141c";

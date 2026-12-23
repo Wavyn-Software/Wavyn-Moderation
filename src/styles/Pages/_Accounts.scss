@@ -1,7 +1,7 @@
 // src/styles/Pages/_Accounts.scss
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 // Tu perfil, en la cabecera del inicio: abre el menú con «Perfil» y «Cerrar sesión».
 .home-user {

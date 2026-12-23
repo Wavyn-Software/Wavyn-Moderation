@@ -4,20 +4,20 @@ import { Broom, Radio, Wrench, WrenchOff } from "lucide-react";
 import { useState } from "react";
 
 import ChannelList from "@/components/Accounts/ChannelList";
-import PageHeader from "@/components/Layout/PageHeader";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import ChatView from "@/components/MultiChat/ChatView";
 import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
 import PlatformToggles, { STATE_LABELS } from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
-import PanelSection from "@/components/Panel/PanelSection";
-import useChatScrollPause from "@/hooks/useChatScrollPause";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import useEnabledPlatforms from "@/hooks/useEnabledPlatforms";
 import useLiveChat from "@/hooks/useLiveChat";
 import useProfile from "@/hooks/useProfile";
 import type { ChatStatus } from "@/lib/chat/connection";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Profile } from "@/shared/Profile";
 
 function ConnectionIndicator({ status }: Readonly<{ status: ChatStatus | undefined }>) {

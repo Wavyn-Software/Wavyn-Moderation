@@ -1,6 +1,6 @@
 // src/shared/ModerationLog.ts
 
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { ModeratedPlatform } from "@/shared/Profile";
 
 /** Las acciones de moderación, por la sección del historial en la que salen. */

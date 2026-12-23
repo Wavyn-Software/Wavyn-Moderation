@@ -3,10 +3,10 @@
 import { useId, useState } from "react";
 
 import ChannelOption from "@/components/Accounts/ChannelOption";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import useModeratedChannels from "@/hooks/useModeratedChannels";
 import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { type ChannelGroup, MAX_GROUP_NAME, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
 
 type Selection = Partial<Record<ModeratedPlatform, string>>;

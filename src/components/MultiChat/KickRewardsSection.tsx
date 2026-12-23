@@ -3,9 +3,9 @@
 import { ExternalLink, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import PanelSection from "@/components/Panel/PanelSection";
-import ConfirmButton from "@/components/ui/ConfirmButton";
-import { useToast } from "@/components/Toast/ToastContext";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import ConfirmButton from "@wavyn/core/components/ui/ConfirmButton";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
 import type { KickReward, KickRewards } from "@/shared/KickReward";
 

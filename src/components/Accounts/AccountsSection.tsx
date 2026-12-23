@@ -3,9 +3,9 @@
 import { Link2, RotateCw, Unlink, UserRound } from "lucide-react";
 import { useState } from "react";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/components/Toast/ToastContext";
-import ConfirmModal from "@/components/ui/ConfirmModal";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import { apiRequest } from "@/lib/api";
 import { PROVIDER_DESCRIPTIONS, PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { type LinkedAccount, type Profile, type Provider, PROVIDER_LABELS, PROVIDERS } from "@/shared/Profile";

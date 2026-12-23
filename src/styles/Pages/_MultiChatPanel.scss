@@ -1,7 +1,7 @@
 // src/styles/Pages/_MultiChatPanel.scss
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 // Altura de línea: depende del tamaño de texto elegido en la configuración.
 $line: var(--multi-chat-line, 20px);

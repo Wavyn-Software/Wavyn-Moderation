@@ -4,11 +4,11 @@ import { Pencil } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import useModeratedChannels from "@/hooks/useModeratedChannels";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { channelTargetId, type LiveTarget } from "@/shared/Live";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { type Channel, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
 
 interface RowProps {

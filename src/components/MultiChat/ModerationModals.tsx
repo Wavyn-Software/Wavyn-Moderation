@@ -3,12 +3,12 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 
-import PlatformTabs from "@/components/Panel/PlatformTabs";
+import PlatformTabs from "@wavyn/core/components/Panel/PlatformTabs";
 
 import { canPin, PIN_DURATIONS, PIN_UNAVAILABLE_REASONS } from "@/services/ChatPinService";
 
 import type { ChatMessage } from "@/shared/ChatMessage";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
 const TIMEOUT_OPTIONS = [
     { label: "1s", seconds: 1 },

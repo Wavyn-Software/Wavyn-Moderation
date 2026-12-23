@@ -1,7 +1,7 @@
 // src/shared/Activity.ts
 
 import type { ChatEventKind } from "@/shared/ChatMessage";
-import type { Platform } from "@/shared/Platform";
+import type { Platform } from "@wavyn/core/shared/Platform";
 
 export type ActivityKind = ChatEventKind | "follow";
 

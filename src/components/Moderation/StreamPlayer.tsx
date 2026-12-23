@@ -1,6 +1,6 @@
 // src/components/Moderation/StreamPlayer.tsx
 
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channel, ModeratedPlatform } from "@/shared/Profile";
 
 function getPlayerUrl(platform: ModeratedPlatform, login: string) {

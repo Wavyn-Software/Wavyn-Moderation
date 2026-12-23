@@ -1,6 +1,6 @@
 // src/components/MultiChat/SourceLogo.tsx
 
-import useImageColor from "@/hooks/useImageColor";
+import useImageColor from "@wavyn/core/hooks/useImageColor";
 import { PROVIDER_ICONS } from "@/lib/providers";
 import type { ChatMessage } from "@/shared/ChatMessage";
 

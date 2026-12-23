@@ -1,11 +1,11 @@
 // src/components/MultiChat/PlatformToggles.tsx
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import type { EnabledPlatforms } from "@/hooks/useEnabledPlatforms";
 import type { ChatStatuses } from "@/hooks/useLiveChat";
 import type { ChatState } from "@/lib/chat/connection";
 import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
-import { PLATFORM_LABELS, type Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, type Platform } from "@wavyn/core/shared/Platform";
 
 export const STATE_LABELS: Record<ChatState, string> = {
     connecting: "Conectando...",

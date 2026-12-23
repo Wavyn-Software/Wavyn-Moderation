@@ -8,7 +8,7 @@ import PlatformBadge from "@/components/MultiChat/PlatformBadge";
 import { getReplyMaxLength } from "@/services/ChatReplyService";
 
 import type { ChatMessage } from "@/shared/ChatMessage";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 interface Props {
     message: ChatMessage;

@@ -4,9 +4,9 @@ import { Check, ExternalLink, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { ColumnTitle } from "@/components/Moderation/ChatModesModule";
-import { useToast } from "@/components/Toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import { apiRequest } from "@/lib/api";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { UnbanRequest } from "@/shared/UnbanRequest";
 
 const ENDPOINT = "/api/twitch/unban-requests";

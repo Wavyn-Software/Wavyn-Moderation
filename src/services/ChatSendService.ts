@@ -1,7 +1,7 @@
 // src/services/ChatSendService.ts
 
 import { apiRequest } from "@/lib/api";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channels } from "@/shared/Profile";
 
 /**

@@ -5,10 +5,10 @@ import { useState } from "react";
 
 import ChannelOption from "@/components/Accounts/ChannelOption";
 import ChannelSearchInput from "@/components/Accounts/ChannelSearchInput";
-import { useToast } from "@/components/Toast/ToastContext";
+import { useToast } from "@wavyn/core/toast/ToastContext";
 import useModeratedChannels from "@/hooks/useModeratedChannels";
 import { apiRequest } from "@/lib/api";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import type { Channel, ModeratedPlatform, Profile } from "@/shared/Profile";
 
 interface Props {
