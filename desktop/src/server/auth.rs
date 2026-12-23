@@ -1,5 +1,5 @@
 //! Connecting the accounts: the OAuth of the backend (with `origin=wavyn-moderation`) comes back here with the tokens,
-//! which stay in the app; the account is linked to the profile of the backend. Same addresses as the web had, so the
+//! which stay in the app: the accounts connected are the profile (store.rs). Same addresses as the web had, so the
 //! page doesn't change: /api/auth/:provider/start, the `?provider=&error=` / `&linked=1` of the return, /api/auth/signout
 //! and DELETE /api/accounts/:provider.
 
@@ -8,11 +8,10 @@ use std::time::Duration;
 
 use axum::extract::{Path, Query};
 use axum::response::{IntoResponse, Redirect, Response};
-use reqwest::Method;
 use serde_json::Value;
 
 use super::accounts::{self, Account, Tokens};
-use super::{BACKEND, KICK, TWITCH, YOUTUBE, backend, http, label, platform_of};
+use super::{BACKEND, KICK, TWITCH, YOUTUBE, http, label, platform_of};
 
 /// The origin of the app in the OAuth of the backend (src/integrations/oauth/apps.ts).
 const ORIGIN: &str = "wavyn-moderation";
@@ -298,26 +297,6 @@ async fn callback(platform: &'static str, params: HashMap<String, String>) -> Re
         account.display_name
     );
 
-    // To the profile of the other accounts connected; alone, the backend finds its profile (or creates one) when it is
-    // read. If the backend fails, the account stays connected in the app.
-    let others = accounts::connected()
-        .iter()
-        .any(|other| other.platform != platform);
-    let linked = if others {
-        backend::call(Method::POST, &format!("/profile/accounts/{platform}"), None).await
-    } else {
-        backend::call(Method::GET, "/profile", None).await
-    };
-    if let Err(e) = linked {
-        let (status, message) = super::error_parts(&e);
-        tracing::warn!(
-            "[OAuth] No se pudo vincular la cuenta de {platform} al perfil ({status}): {message}"
-        );
-        if status == 409 {
-            accounts::remove(platform);
-            return back(platform, linking, Some("already_linked"));
-        }
-    }
     back(platform, linking, None)
 }
 
@@ -333,7 +312,8 @@ pub async fn youtube_callback(Query(params): Query<HashMap<String, String>>) -> 
     callback(YOUTUBE, params).await
 }
 
-/// Disconnects every account of the app (the profile of the backend stays, for when they are connected again).
+/// Disconnects every account of the app. The channels, the groups and the history stay, for when they are connected
+/// again.
 pub async fn sign_out() -> Response {
     for account in accounts::connected() {
         accounts::remove(account.platform);
@@ -342,21 +322,14 @@ pub async fn sign_out() -> Response {
     super::api::json_ok(serde_json::json!({ "success": true }))
 }
 
-/// Unlinks an account of the profile and disconnects it from the app. The last one can't be: there would be no way back
+/// Unlinks an account of the profile and disconnects it from the app (store.rs). The last one can't be: there would be no way back
 /// in.
 pub async fn unlink(Path(provider): Path<String>) -> Response {
     super::api::respond(async {
         let Some(platform) = platform_of(&provider) else {
             return Err(super::user_error(404, "Esa plataforma no existe."));
         };
-        let profile = backend::call(
-            Method::DELETE,
-            &format!("/profile/accounts/{platform}"),
-            None,
-        )
-        .await?;
-        accounts::remove(platform);
-        Ok(backend::with_local_state(profile))
+        super::store::unlink(platform).await
     })
     .await
 }

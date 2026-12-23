@@ -126,7 +126,7 @@ export function parseModerate(event: TwitchModerateEvent, at: number): Omit<Mode
                     ? Math.max(1, Math.round((expiresAt - at) / 1000))
                     : undefined,
         detail: user.message_body || user.reason || user.moderator_message || event.automod_terms?.terms.join(", ") || undefined,
-        // Los demás moderadores no tienen por qué verlo como suyo: es de otro canal del chat compartido.
+        // No es de este canal: es de otro del chat compartido.
         source: action === event.action ? undefined : (event.source_broadcaster_user_name ?? undefined),
         ref: user.message_id
     };

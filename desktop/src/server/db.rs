@@ -1,5 +1,6 @@
 //! The database of the app (%APPDATA%\Wavyn-Moderation\Database\application.db, SQLite in WAL mode): the settings,
-//! with the tokens of the accounts connected. One connection, used one query at a time.
+//! with the tokens of the accounts connected, and what store.rs keeps (channels, groups and the history of moderation).
+//! One connection, used one query at a time.
 
 use std::sync::Mutex;
 
@@ -19,6 +20,30 @@ const SCHEMA: &[&str] = &[
         category TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     );",
+    // 0002-store: what was in server-backend until 0.2.34
+    "CREATE TABLE IF NOT EXISTS chosen_channels (platform TEXT PRIMARY KEY, channel TEXT NOT NULL);",
+    "CREATE TABLE IF NOT EXISTS saved_channels (
+        platform TEXT NOT NULL,
+        id TEXT NOT NULL,
+        channel TEXT NOT NULL,
+        PRIMARY KEY (platform, id)
+    );",
+    "CREATE TABLE IF NOT EXISTS channel_groups (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        channels TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+    );",
+    "CREATE TABLE IF NOT EXISTS moderation_log (
+        id TEXT PRIMARY KEY,
+        channel TEXT NOT NULL,
+        action TEXT NOT NULL,
+        at INTEGER NOT NULL,
+        target_id TEXT,
+        entry TEXT NOT NULL
+    );",
+    "CREATE INDEX IF NOT EXISTS moderation_log_channel ON moderation_log (channel, at);",
+    "CREATE INDEX IF NOT EXISTS moderation_log_target ON moderation_log (channel, target_id, at);",
 ];
 
 fn open() -> rusqlite::Result<Connection> {

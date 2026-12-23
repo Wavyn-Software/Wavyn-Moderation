@@ -1,5 +1,6 @@
 //! The routes of the moderation (/api): the same addresses, bodies and answers the web had (src/routes/api), so the page
-//! doesn't change. What is shared goes to the backend (backend.rs); the rest, to the platforms with the accounts of the app.
+//! doesn't change. The profile, the channels, the groups and the history are in the app (store.rs); the rest goes to the
+//! platforms with the accounts of the app.
 
 use std::collections::HashMap;
 
@@ -8,15 +9,14 @@ use axum::body::Bytes;
 use axum::extract::{Path, Query, RawQuery};
 use axum::response::Response;
 use axum::routing::{delete, get, post, put};
-use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
-use reqwest::Method;
 use serde_json::{Value, json};
 
 use super::api::{body_json, respond};
 use super::commands::{self, ChatCommand, CommandTarget};
 use super::twitch::StreamChanges;
 use super::{
-    KICK, TWITCH, YOUTUBE, accounts, auth, backend, kick, label, live, twitch, user_error, youtube,
+    KICK, TWITCH, YOUTUBE, accounts, auth, kick, label, live, settings, store, twitch, user_error,
+    youtube,
 };
 
 type Params = Query<HashMap<String, String>>;
@@ -35,6 +35,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/api/youtube/oauth/callback", get(auth::youtube_callback))
         .route("/api/accounts/{provider}", delete(auth::unlink))
         .route("/api/me", get(me))
+        .route("/api/settings", get(settings_get).put(settings_put))
         .route("/api/profile/display", put(profile_display))
         .route(
             "/api/channels",
@@ -161,10 +162,6 @@ fn query_id(query: &HashMap<String, String>, key: &str, message: &str) -> anyhow
     )
 }
 
-fn encode(text: &str) -> String {
-    utf8_percent_encode(text, NON_ALPHANUMERIC).to_string()
-}
-
 /// Twitch or Kick, the platforms whose channels are moderated.
 fn moderated_platform(value: Option<&Value>, message: &str) -> anyhow::Result<&'static str> {
     match value.and_then(Value::as_str) {
@@ -181,31 +178,67 @@ fn any_platform(value: Option<&Value>) -> anyhow::Result<&'static str> {
         .ok_or_else(|| user_error(400, "Esa plataforma no existe."))
 }
 
-/// An answer of the backend with the profile, with the state of the accounts of the app.
-async fn profile_call(method: Method, path: &str, body: Option<Value>) -> anyhow::Result<Value> {
-    Ok(backend::with_local_state(
-        backend::call(method, path, body).await?,
-    ))
+// ── Settings of the app ──────────────────────────────────────────────────────────────────────────────────────────────
+
+/// The settings the page changes: `autoStart` → its key in the database.
+const APP_SETTINGS: [(&str, &str); 2] = [
+    ("autoStart", settings::AUTO_START),
+    ("autoOpenWindow", settings::AUTO_OPEN_BROWSER),
+];
+
+fn app_settings() -> Value {
+    APP_SETTINGS
+        .into_iter()
+        .map(|(name, key)| {
+            (
+                name.to_string(),
+                json!(settings::get(key).as_deref() == Some("true")),
+            )
+        })
+        .collect::<serde_json::Map<_, _>>()
+        .into()
 }
 
-// ── Profile, channels and groups ─────────────────────────────────────────────────────────────────────────────────────
+async fn settings_get() -> Response {
+    respond(async { Ok(app_settings()) }).await
+}
+
+/// `{ autoStart?, autoOpenWindow? }`: starting with Windows is applied in the registry at once.
+async fn settings_put(bytes: Bytes) -> Response {
+    respond(async move {
+        let body = body(&bytes);
+        for (name, key) in APP_SETTINGS {
+            let Some(value) = body.get(name) else {
+                continue;
+            };
+            let Some(enabled) = value.as_bool() else {
+                return Err(user_error(400, "El valor del ajuste no es válido."));
+            };
+            settings::set(key, if enabled { "true" } else { "false" }).map_err(|e| {
+                tracing::error!("[Settings] {e}");
+                user_error(500, "No se ha podido guardar el ajuste.")
+            })?;
+            if key == settings::AUTO_START
+                && let Some(host) = super::host()
+            {
+                host.apply_auto_start(enabled);
+            }
+        }
+        Ok(app_settings())
+    })
+    .await
+}
+
+// ── Profile, channels and groups (store.rs) ─────────────────────────────────────────────────────────────────────────
 
 async fn me() -> Response {
-    respond(backend::profile()).await
+    respond(store::profile()).await
 }
 
 /// Chooses the account whose name and picture the profile shows.
 async fn profile_display(bytes: Bytes) -> Response {
-    respond(async move {
-        let platform = any_platform(body(&bytes).get("platform"))?;
-        profile_call(
-            Method::PUT,
-            "/profile/display",
-            Some(json!({ "platform": platform })),
-        )
+    respond(async move { store::set_display(any_platform(body(&bytes).get("platform"))?).await })
         .await
-    })
-    .await
 }
 
 /// Chooses the channel moderated on Twitch or Kick; without `id`, the one of the account itself.
@@ -218,16 +251,11 @@ async fn channel_choose(bytes: Bytes) -> Response {
         )?;
         let id = match body.get("id") {
             Some(Value::String(id)) if !id.is_empty() => {
-                Some(text(Some(&json!(id)), CHANNEL_REQUIRED, 500)?)
+                Some(numeric_id(Some(&json!(id)), CHANNEL_REQUIRED)?)
             }
             _ => None,
         };
-        profile_call(
-            Method::PUT,
-            &format!("/channels/{platform}"),
-            Some(json!({ "id": id })),
-        )
-        .await
+        store::choose_channel(platform, id).await
     })
     .await
 }
@@ -257,12 +285,7 @@ async fn channel_save(bytes: Bytes) -> Response {
                 ),
             ));
         }
-        profile_call(
-            Method::POST,
-            "/channels/saved",
-            Some(json!({ "channel": channel })),
-        )
-        .await
+        store::save_channel(&channel).await
     })
     .await
 }
@@ -271,26 +294,21 @@ async fn channel_save(bytes: Bytes) -> Response {
 async fn channel_remove(bytes: Bytes) -> Response {
     respond(async move {
         let id = text(body(&bytes).get("id"), CHANNEL_REQUIRED, 500)?;
-        profile_call(
-            Method::DELETE,
-            &format!("/channels/saved/{}", encode(&id)),
-            None,
-        )
-        .await
+        store::remove_saved_channel(&id).await
     })
     .await
 }
 
 /// `{ name, channels: { twitch: id, kick: id } }`.
 async fn group_create(bytes: Bytes) -> Response {
-    respond(async move { profile_call(Method::POST, "/groups", Some(body(&bytes))).await }).await
+    respond(async move { store::add_group(&body(&bytes)).await }).await
 }
 
 async fn group_update(bytes: Bytes) -> Response {
     respond(async move {
         let body = body(&bytes);
         let id = text(body.get("id"), GROUP_REQUIRED, 500)?;
-        profile_call(Method::PUT, &format!("/groups/{}", encode(&id)), Some(body)).await
+        store::update_group(&id, &body).await
     })
     .await
 }
@@ -298,7 +316,7 @@ async fn group_update(bytes: Bytes) -> Response {
 async fn group_remove(bytes: Bytes) -> Response {
     respond(async move {
         let id = text(body(&bytes).get("id"), GROUP_REQUIRED, 500)?;
-        profile_call(Method::DELETE, &format!("/groups/{}", encode(&id)), None).await
+        store::remove_group(&id).await
     })
     .await
 }
@@ -308,7 +326,7 @@ async fn group_remove(bytes: Bytes) -> Response {
 /// The channels the account moderates and are live.
 async fn live_targets() -> Response {
     respond(async {
-        let profile = backend::profile().await?;
+        let profile = store::profile().await?;
         Ok(live::get_live_targets(&profile).await)
     })
     .await
@@ -317,7 +335,7 @@ async fn live_targets() -> Response {
 /// What is moderated in /moderate/:id, with the profile (the loader of the page in the web).
 async fn moderation_target(Path(id): Path<String>) -> Response {
     respond(async move {
-        let profile = backend::profile().await?;
+        let profile = store::profile().await?;
         let Some(mut target) = live::get_moderation_target(&profile, &id).await? else {
             return Err(user_error(
                 404,
@@ -438,15 +456,59 @@ async fn moderation(bytes: Bytes) -> Response {
     .await
 }
 
-/// `?channel=twitch:1&channel=kick:2`, with `before`, `category` and `targetId` optional: the backend checks them.
+/// A channel of the history: `twitch:1` or `kick:2`.
+fn log_channel(
+    platform: Option<&Value>,
+    id: Option<&Value>,
+) -> anyhow::Result<(&'static str, String)> {
+    let platform = moderated_platform(platform, CHANNEL_REQUIRED)?;
+    // The id can come as a number.
+    let id = id.map(|id| match id {
+        Value::Number(number) => json!(number.to_string()),
+        other => other.clone(),
+    });
+    Ok((platform, numeric_id(id.as_ref(), CHANNEL_REQUIRED)?))
+}
+
+/// `?channel=twitch:1&channel=kick:2`, with `before`, `category` and `targetId` optional.
 async fn moderation_log(RawQuery(query): RawQuery) -> Response {
     respond(async move {
-        backend::call(
-            Method::GET,
-            &format!("/moderation-log?{}", query.unwrap_or_default()),
-            None,
-        )
-        .await
+        let address = format!("http://localhost/?{}", query.unwrap_or_default());
+        let pairs: Vec<(String, String)> = reqwest::Url::parse(&address)
+            .map(|url| url.query_pairs().into_owned().collect())
+            .unwrap_or_default();
+        let value = |key: &str| {
+            pairs
+                .iter()
+                .find(|(k, _)| k == key)
+                .map(|(_, v)| v.as_str())
+                .filter(|v| !v.is_empty())
+        };
+        let channels = pairs
+            .iter()
+            .filter(|(key, _)| key == "channel")
+            .map(|(_, channel)| {
+                let (platform, id) = channel.split_once(':').unwrap_or_default();
+                let (platform, id) = log_channel(Some(&json!(platform)), Some(&json!(id)))?;
+                Ok(format!("{platform}:{id}"))
+            })
+            .collect::<anyhow::Result<Vec<_>>>()?;
+        if channels.is_empty() || channels.len() > 2 {
+            return Err(user_error(400, CHANNEL_REQUIRED));
+        }
+        let before = match value("before") {
+            Some(before) => before
+                .parse::<f64>()
+                .ok()
+                .filter(|b| b.is_finite() && b.abs() <= 8.64e15)
+                .ok_or_else(|| user_error(400, "La fecha no es válida."))?
+                as i64,
+            None => super::db::now_ms(),
+        };
+        let target_id = value("targetId")
+            .map(|id| numeric_id(Some(&json!(id)), "El usuario no es válido."))
+            .transpose()?;
+        store::get_entries(&channels, before, value("category"), target_id.as_deref())
     })
     .await
 }
@@ -454,7 +516,9 @@ async fn moderation_log(RawQuery(query): RawQuery) -> Response {
 /// `{ platform, channelId, entries }`: what the page has seen happen in the channel.
 async fn moderation_log_add(bytes: Bytes) -> Response {
     respond(async move {
-        backend::call(Method::POST, "/moderation-log", Some(body(&bytes))).await?;
+        let body = body(&bytes);
+        let (platform, id) = log_channel(body.get("platform"), body.get("channelId"))?;
+        store::add_entries(&format!("{platform}:{id}"), platform, &body["entries"])?;
         Ok(success())
     })
     .await
