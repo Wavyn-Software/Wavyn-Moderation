@@ -3,99 +3,287 @@
 @use "../variables" as *;
 @use "../mixins" as *;
 
-// La página de las actualizaciones (/update): la versión, la descarga y lo nuevo de la última.
-.update-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: 20px;
-  align-items: start;
+.update-page {
+  @include app-page;
+
+  &-workspace {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.42fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+
+  &-settings,
+  &-changelog {
+    @include card;
+
+    overflow: hidden;
+  }
+
+  // Cabeceras de las tarjetas
+  .update-card-header,
+  .update-changelog-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid $border-soft;
+
+    h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    p {
+      margin: 3px 0 0;
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  .update-card-header-icon,
+  .update-changelog-header-icon {
+    @include icon-tile(38px);
+  }
+
+  .update-card-header-content,
+  .update-changelog-header-content {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .update-changelog-header-link {
+    @include button;
+  }
+
+  .update-card-body,
+  .update-changelog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px 18px;
+  }
+
+  .update-changelog-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  // Estado de la versión
+  .update-info {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid $border-soft;
+    border-radius: $radius-md;
+    overflow: hidden;
+  }
+
+  .update-info-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+
+    & + & {
+      border-top: 1px solid $border-soft;
+    }
+
+    &-content {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    &-label {
+      color: $text-muted;
+      font-size: 12px;
+    }
+
+    &-value {
+      font-size: 12px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &-status-icon {
+      @include icon-tile(26px, $text-muted);
+
+      border-radius: 50%;
+    }
+
+    &--up-to-date {
+      background: rgba($success, 0.05);
+
+      .update-info-row-status-icon {
+        @include icon-tile(26px, $success);
+
+        border-radius: 50%;
+      }
+
+      .update-info-row-value {
+        color: $success;
+      }
+    }
+
+    &--available {
+      background: rgba($primary, 0.06);
+
+      .update-info-row-status-icon {
+        @include icon-tile(26px, $primary);
+
+        border-radius: 50%;
+      }
+
+      .update-info-row-value {
+        color: $primary-hover;
+      }
+    }
+
+    &--error .update-info-row-value {
+      color: $danger;
+    }
+  }
+
+  .update-status-spinner {
+    animation: update-spin 0.9s linear infinite;
+  }
+
+  .update-error {
+    padding: 10px 12px;
+    border: 1px solid rgba($danger, 0.3);
+    border-radius: $radius-sm;
+    background: rgba($danger, 0.07);
+    color: $danger;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  // Descarga e instalación
+  .update-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .update-action {
+    @include button(38px);
+
+    width: 100%;
+
+    &--primary {
+      @include button-primary;
+    }
+  }
+
+  .update-download-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid rgba($primary, 0.25);
+    border-radius: $radius-md;
+    background: rgba($primary, 0.05);
+    font-size: 12px;
+
+    &-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: $text-secondary;
+    }
+
+    &-bar {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba($text, 0.08);
+
+      &-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, $primary, $primary-hover);
+        transition: width 0.25s ease;
+      }
+    }
+
+    &-size {
+      color: $text-muted;
+      font-size: 11px;
+      text-align: right;
+    }
+  }
+
+  // Último cambio
+  .update-changelog-version {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &-number {
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  .update-changelog-type {
+    @include pill;
+
+    text-transform: uppercase;
+
+    &--major {
+      @include pill($danger);
+    }
+
+    &--minor {
+      @include pill($primary);
+    }
+
+    &--patch {
+      @include pill($success);
+    }
+  }
+
+  .update-changelog-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $text-muted;
+    font-size: 11px;
+  }
+
+  .update-changelog-description {
+    padding: 14px 16px;
+    border: 1px solid $border-soft;
+    border-radius: $radius-md;
+    background: rgba($text, 0.015);
+  }
+
+  .update-changelog-empty {
+    padding: 28px;
+    color: $text-muted;
+    font-size: 12px;
+    text-align: center;
+  }
 
   @media (max-width: 900px) {
-    grid-template-columns: minmax(0, 1fr);
+    &-workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
-}
-
-.update-card {
-  @include card;
-
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-
-  h2 {
-    margin: 0;
-    font-size: 15px;
-  }
-}
-
-.update-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.update-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid $border-soft;
-  border-radius: $radius-sm;
-  background: $glass-bg;
-  font-size: 13px;
-
-  span {
-    color: $text-secondary;
-  }
-
-  &--available strong {
-    color: $primary-hover;
-  }
-
-  &--up-to-date strong {
-    color: $success;
-  }
-
-  &--error strong {
-    color: $danger;
-  }
-}
-
-.update-error {
-  margin: 0;
-  color: $danger;
-  font-size: 12px;
-}
-
-.update-progress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
-  color: $text-secondary;
-
-  &__bar {
-    height: 6px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: $glass-bg-strong;
-  }
-
-  &__fill {
-    height: 100%;
-    background: $primary;
-    transition: width 0.3s ease;
-  }
-}
-
-.update-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.update-spin {
-  animation: update-spin 1s linear infinite;
 }
 
 @keyframes update-spin {
@@ -104,26 +292,3 @@
   }
 }
 
-.update-change {
-  &__meta {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: $text-muted;
-    font-size: 12px;
-  }
-
-  &__version {
-    color: $text;
-    font-weight: 600;
-    font-size: 14px;
-  }
-
-  &__text {
-    margin: 12px 0 0;
-    white-space: pre-wrap;
-    color: $text-secondary;
-    font-size: 13px;
-    line-height: 1.55;
-  }
-}

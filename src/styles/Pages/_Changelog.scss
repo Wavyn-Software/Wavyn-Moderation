@@ -1,0 +1,14 @@
+// src/styles/Pages/_Changelog.scss
+
+@use "../mixins" as *;
+
+.changelog-page {
+  @include app-page;
+}
+
+.changelog-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 20px;
+}

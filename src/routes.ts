@@ -8,5 +8,6 @@ export default [
     route("panel", "./routes/panel.tsx"),
     route("profile", "./routes/profile.tsx"),
     route("moderate/:id", "./routes/moderate.tsx"),
-    route("update", "./routes/update.tsx")
+    route("update", "./routes/update.tsx"),
+    route("changelog", "./routes/changelog.tsx")
 ] satisfies RouteConfig;
