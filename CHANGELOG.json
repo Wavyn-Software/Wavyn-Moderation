@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.36",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.36\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(notificaciones): el logo de las notificaciones se veía pixelado: Windows cogía un tamaño pequeño del .ico; ahora usan el PNG, de 256 px\n",
+    "date": "2026-12-23"
+  },
+  {
     "version": "0.2.35",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.35\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(datos): el perfil, los canales elegidos, los canales de Kick guardados, los grupos y el historial de moderación se guardan en la base de datos de la aplicación, como en Wavyn - APP, en vez de en server-backend; lo que había allí se trae una vez al abrir la aplicación. El perfil incluye la sección «Aplicación» con iniciar con Windows y abrir la ventana al iniciar\n",
