@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.39",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.39\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(actualización): la página de actualización y el changelog con el mismo diseño e iconos que Wavyn - APP: estado con iconos, progreso de la descarga, último cambio con su tipo y fecha, y «Ver todos los cambios» lleva a /changelog, con las versiones en pestañas paginadas\n",
+    "date": "2026-12-23"
+  },
+  {
     "version": "0.2.38",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.38\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(historial): el historial de moderación vuelve a compartirse en server-backend con los demás moderadores del canal (y con Wavyn - APP, que envía el de su canal); se queda una copia en el equipo, que se ve si el servidor no responde\n",
