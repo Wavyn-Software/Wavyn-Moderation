@@ -2,15 +2,7 @@
 
 import { apiRequest } from "@wavyn/core/lib/api";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
-
-export type ModerationAction = "ban" | "timeout" | "warn" | "deleteMessage";
-
-/** Acciones de moderación disponibles en cada plataforma. */
-const CAPABILITIES: Record<Platform, readonly ModerationAction[]> = {
-    [Platform.Twitch]: ["ban", "timeout", "warn", "deleteMessage"],
-    [Platform.Kick]: ["ban", "timeout", "deleteMessage"],
-    [Platform.YouTube]: ["deleteMessage"]
-};
+import type { ModerationAction } from "@wavyn/core/lib/chat/moderation";
 
 type ModerationRequest =
     | { action: "ban"; userId: string; reason?: string }
@@ -18,10 +10,6 @@ type ModerationRequest =
     | { action: "warn"; userId: string; reason: string }
     | { action: "deleteMessage"; messageId: string }
     | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY" };
-
-export function canModerate(platform: Platform, action: ModerationAction) {
-    return CAPABILITIES[platform].includes(action);
-}
 
 /**
  * Envía una acción de moderación al canal indicado.

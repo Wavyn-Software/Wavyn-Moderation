@@ -16,7 +16,7 @@ import type { ModerationEntry } from "@/shared/ModerationLog";
 import { Platform } from "@wavyn/core/shared/Platform";
 import { type Channel, type Channels, isModeratedPlatform } from "@/shared/Profile";
 import type { TwitchEvents } from "@/shared/TwitchEvents";
-import type { UserMessage } from "@/shared/Viewer";
+import type { UserMessage } from "@wavyn/core/lib/chat/userCard";
 
 const MAX_MESSAGES = 300;
 const MAX_ACTIVITY = 200;

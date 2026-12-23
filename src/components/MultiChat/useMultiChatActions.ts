@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { moderate, type ModerationAction } from "@/services/ChatModerationService";
-import { getPinnedMessage, pinMessage, type PinnedMessage, unpinMessage } from "@/services/ChatPinService";
+import { moderate } from "@/services/ChatModerationService";
+import { type ModerationAction } from "@wavyn/core/lib/chat/moderation";
+import { getPinnedMessage, pinMessage, unpinMessage } from "@/services/ChatPinService";
+import { type PinnedMessage } from "@wavyn/core/lib/chat/pin";
 import { replyToMessage } from "@/services/ChatReplyService";
 import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";

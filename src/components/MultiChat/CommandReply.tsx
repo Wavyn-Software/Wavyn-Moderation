@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { CircleCheck, CircleX, CornerDownRight, ExternalLink, Terminal } from "lucide-react";
 
-import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
 
 import type { CommandResult } from "@/shared/ChatCommands";
 import type { Platform } from "@wavyn/core/shared/Platform";

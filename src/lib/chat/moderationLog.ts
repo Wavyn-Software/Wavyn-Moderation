@@ -1,6 +1,6 @@
 // src/lib/chat/moderationLog.ts
 
-import { formatDuration } from "@/lib/chat/userCard";
+import { formatDuration } from "@wavyn/core/lib/chat/userCard";
 import { isModerationLogAction, type ModerationEntry, type ModerationLogAction } from "@/shared/ModerationLog";
 
 /** Qué se ha hecho: lo que va después de «Moderador ha» y, si no se sabe quién ha sido, después de «Usuario ha sido». */

@@ -4,10 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 
 import { fetchModerationLog } from "@/hooks/useModerationLog";
 import { apiRequest } from "@wavyn/core/lib/api";
-import type { Sanction } from "@/lib/chat/userCard";
+import type { Sanction } from "@wavyn/core/lib/chat/userCard";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { type Channels, isModeratedPlatform } from "@/shared/Profile";
-import type { ViewerInfo } from "@/shared/Viewer";
+import type { ViewerInfo } from "@wavyn/core/lib/chat/userCard";
 
 /** La ficha del usuario que se ha pulsado en el chat, con sus datos en el canal. */
 export default function useUserCard(channels: Channels) {

@@ -3,7 +3,7 @@
 import { Eye, Radio } from "lucide-react";
 import { Link } from "react-router";
 
-import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
 import type useLiveTargets from "@/hooks/useLiveTargets";
 import type { LiveTarget } from "@/shared/Live";
 import { PLATFORM_LABELS } from "@wavyn/core/shared/Platform";

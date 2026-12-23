@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 
-import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
 import { describeEntry } from "@/lib/chat/moderationLog";
 import { getModerationIcon } from "@/lib/eventIcons";
 import type { ModerationEntry, RedemptionStatus } from "@/shared/ModerationLog";

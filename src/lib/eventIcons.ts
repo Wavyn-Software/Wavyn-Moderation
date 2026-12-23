@@ -25,20 +25,7 @@ import {
 import type { ActivityKind } from "@/shared/Activity";
 import type { ChatEventKind } from "@wavyn/core/shared/ChatMessage";
 import type { ModerationLogAction } from "@/shared/ModerationLog";
-
-/** Iconos de los avisos del chat, los mismos que en Wavyn - APP. */
-export const CHAT_EVENT_ICONS: Record<ChatEventKind, LucideIcon> = {
-    subscription: Star,
-    resubscription: Star,
-    gift: Gift,
-    "community-gift": Gift,
-    raid: Users,
-    bits: Sparkles,
-    kicks: Sparkles,
-    redemption: Award,
-    announcement: Megaphone,
-    other: Info
-};
+import { CHAT_EVENT_ICONS } from "@wavyn/core/lib/chat/chatEvents";
 
 export const ACTIVITY_ICONS: Record<ActivityKind, LucideIcon> = {
     ...CHAT_EVENT_ICONS,
