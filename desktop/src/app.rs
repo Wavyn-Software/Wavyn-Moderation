@@ -195,8 +195,14 @@ impl App {
         });
     }
 
+    /// The picture of the notifications: the PNG, big. From the .ico Windows takes a small size and it looks pixelated.
     fn icon_path(&self) -> PathBuf {
-        self.paths.icon("Wavyn-Moderation.ico")
+        let png = self.paths.icon("Wavyn-Moderation.png");
+        if png.exists() {
+            png
+        } else {
+            self.paths.icon("Wavyn-Moderation.ico")
+        }
     }
 
     fn spawn_task(&self, task: impl std::future::Future<Output = ()> + Send + 'static) {
