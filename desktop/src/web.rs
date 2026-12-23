@@ -154,3 +154,14 @@ fn static_file(root: &Path, path: &str) -> Option<PathBuf> {
     let file = root.join(relative);
     file.is_file().then_some(file)
 }
+
+#[cfg(test)]
+mod tests {
+    /// axum stops when two routes have the same address: the app wouldn't start.
+    #[test]
+    fn the_routes_dont_clash() {
+        let _: axum::Router = axum::Router::new()
+            .merge(crate::updater::routes())
+            .merge(crate::server::api::router());
+    }
+}

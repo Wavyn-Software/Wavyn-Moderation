@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.37",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.37\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(arranque): la 0.2.36 no se iniciaba: /api/settings estaba dos veces (la nueva de routes.rs y la de api.rs) y axum se detenía al montar las rutas. Fuera la nueva: la sección «Aplicación» usa la que ya había; una prueba monta todas las rutas para que no vuelva a pasar\n",
+    "date": "2026-12-23"
+  },
+  {
     "version": "0.2.36",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.36\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(notificaciones): el logo de las notificaciones se veía pixelado: Windows cogía un tamaño pequeño del .ico; ahora usan el PNG, de 256 px\n",
