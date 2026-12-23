@@ -1,6 +1,6 @@
 {
     "name": "wavyn-moderation",
-    "description": "Moderación de los directos de Twitch, Kick y YouTube: aplicación de escritorio para los moderadores.",
+    "description": "Aplicación de escritorio para moderar los canales de otros streamers en Twitch, Kick y YouTube.",
     "author": {
         "name": "XtoManuel",
         "url": "https://github.com/XtoManuel"

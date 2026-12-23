@@ -24,7 +24,7 @@ export default function HomePage({ initialProfile }: Readonly<{ initialProfile: 
                     />
                     <div>
                         <h1>Wavyn - Moderation</h1>
-                        <p>Moderación de tus directos.</p>
+                        <p>Modera los canales de los streamers que te han hecho moderador.</p>
                     </div>
                 </div>
 

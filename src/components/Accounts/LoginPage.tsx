@@ -16,7 +16,7 @@ export default function LoginPage({ error }: Readonly<{ error?: string }>) {
                 />
 
                 <h1>Wavyn - Moderation</h1>
-                <p>Modera los chats de Twitch, Kick y YouTube desde un solo sitio.</p>
+                <p>Modera los canales de Twitch, Kick y YouTube en los que eres moderador, desde un solo sitio.</p>
 
                 {error && (
                     <p

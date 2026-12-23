@@ -12,8 +12,8 @@ export const PROVIDER_ICONS: Record<Provider, SimpleIcon> = {
 
 /** Para qué sirve vincular cada cuenta. */
 export const PROVIDER_DESCRIPTIONS: Record<Provider, string> = {
-    twitch: "Moderar, escribir y fijar mensajes en Twitch.",
-    kick: "Moderar y escribir en Kick.",
+    twitch: "Moderar, escribir y fijar mensajes en los canales de Twitch que moderas.",
+    kick: "Moderar y escribir en los canales de Kick que moderas.",
     youtube: "Leer el chat de los directos de tu canal, borrar mensajes y responder."
 };
 

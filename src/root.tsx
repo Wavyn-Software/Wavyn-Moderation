@@ -15,7 +15,7 @@ export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png
 
 export const meta: Route.MetaFunction = () => [
     { title: "Wavyn - Moderation" },
-    { name: "description", content: "Modera los chats de Twitch, Kick y YouTube desde un solo sitio." }
+    { name: "description", content: "Modera los canales de Twitch, Kick y YouTube en los que eres moderador, desde un solo sitio." }
 ];
 
 export function Layout({ children }: Readonly<PropsWithChildren>) {

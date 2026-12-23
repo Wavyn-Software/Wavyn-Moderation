@@ -33,6 +33,7 @@ Aplicación de Windows para los moderadores de los directos de Twitch, Kick y Yo
 | Advertir, AutoMod, fijar | Sí     | No   | No      |
 | Responder               | Sí     | Sí   | Mención |
 | Escribir                | Sí     | Sí   | No      |
+| Pausa publicitaria (solo en tu canal) | Sí | Sí (de 7 a 90 s) | No |
 
 La **actividad** empieza al abrir la página, no hay historial:
 
