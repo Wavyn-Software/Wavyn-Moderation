@@ -59,37 +59,6 @@
   background: rgba(#fff, 0.06) !important;
 }
 
-.polls__switch-label {
-  color: $text-secondary;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.polls__points input {
-  width: 110px;
-}
-
-.kick-rewards__form textarea {
-  resize: vertical;
-}
-
-.kick-rewards__picker {
-  width: 36px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid $border-soft;
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.kick-rewards__checks label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
 // En los módulos de la página de moderación, la columna de Twitch ocupa el espacio que deja la de Kick.
 .moderation-tools .moderation-modes > section:first-child {
   gap: 8px;

@@ -20,7 +20,8 @@
             "react-router": ["./node_modules/react-router"],
             "lucide-react": ["./node_modules/lucide-react"],
             "simple-icons": ["./node_modules/simple-icons"],
-            "framer-motion": ["./node_modules/framer-motion"]
+            "framer-motion": ["./node_modules/framer-motion"],
+            "react-colorful": ["./node_modules/react-colorful"]
         },
         "types": ["vite/client", "node"],
         "rootDirs": [".", "./.react-router/types"]

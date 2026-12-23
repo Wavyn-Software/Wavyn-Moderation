@@ -6,7 +6,7 @@ import { useState } from "react";
 import ChannelList from "@/components/Accounts/ChannelList";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import ChatView from "@/components/MultiChat/ChatView";
-import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
+import KickRewardsSection from "@wavyn/core/components/MultiChat/KickRewardsSection";
 import PlatformToggles, { STATE_LABELS } from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -19,6 +19,7 @@ import useProfile from "@/hooks/useProfile";
 import type { ChatStatus } from "@/lib/chat/connection";
 import { Platform } from "@wavyn/core/shared/Platform";
 import type { Profile } from "@/shared/Profile";
+import { signInUrl } from "@/lib/providers";
 
 function ConnectionIndicator({ status }: Readonly<{ status: ChatStatus | undefined }>) {
     const modifier = status?.state === "online" ? "online" : status?.state === "connecting" ? "pending" : "";
@@ -117,6 +118,15 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                                     : null
                             }
                             openLink={url => window.open(url, "_blank", "noopener")}
+                            updateMethod="PUT"
+                            reconnect={() => (
+                                <a
+                                    className="panel-button"
+                                    href={signInUrl(Platform.Kick)}
+                                >
+                                    Vuelve a conectar tu cuenta
+                                </a>
+                            )}
                         />
                     )}
                 </div>

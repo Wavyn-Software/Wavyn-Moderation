@@ -13,6 +13,7 @@ import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import type { Channel, ModeratedPlatform } from "@/shared/Profile";
+import PlatformTitle from "@wavyn/core/components/Panel/PlatformTitle";
 
 const SLOW_OPTIONS = [3, 5, 10, 20, 30, 60, 120];
 const DEFAULT_SLOW = 30;
@@ -75,20 +76,6 @@ function Mode({ label, hint, active, disabled, onToggle, limit }: Readonly<ModeP
                 />
             )}
         </div>
-    );
-}
-
-/** El título de la columna de una plataforma (también en los módulos de desbaneos y términos bloqueados). */
-export function ColumnTitle({ platform }: Readonly<{ platform: ModeratedPlatform }>) {
-    return (
-        <h3 style={providerStyle(platform)}>
-            <SimpleIconComponent
-                icon={PROVIDER_ICONS[platform]}
-                color="currentColor"
-                size={14}
-            />
-            {PLATFORM_LABELS[platform]}
-        </h3>
     );
 }
 
@@ -183,7 +170,7 @@ export default function ChatModesModule({ channelId, modes, onChange, shield: an
 
             <div className="moderation-modes">
                 <section>
-                    {kick && <ColumnTitle platform={Platform.Twitch} />}
+                    {kick && <PlatformTitle platform={Platform.Twitch} />}
 
                     <Mode
                         label="Modo lento"
@@ -258,7 +245,7 @@ export default function ChatModesModule({ channelId, modes, onChange, shield: an
 
                 {kick && (
                     <section>
-                        <ColumnTitle platform={Platform.Kick} />
+                        <PlatformTitle platform={Platform.Kick} />
 
                         <p>Los modos de Kick se cambian en su propio chat.</p>
 

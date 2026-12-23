@@ -20,7 +20,7 @@ import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponen
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import ActivityList from "@/components/Moderation/ActivityList";
 import AutoModModule from "@/components/Moderation/AutoModModule";
-import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
+import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsSection";
 import ChatModesModule from "@/components/Moderation/ChatModesModule";
 import HistoryModule, { HistoryFilter } from "@/components/Moderation/HistoryModule";
 import LayoutControls from "@/components/Moderation/LayoutControls";
@@ -28,9 +28,9 @@ import ModuleGrid, { type Module } from "@/components/Moderation/ModuleGrid";
 import { getModuleIds, type ModuleId } from "@/components/Moderation/moduleLayout";
 import RewardsModule from "@/components/Moderation/RewardsModule";
 import StreamPlayer from "@/components/Moderation/StreamPlayer";
-import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
+import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
 import ChatView from "@/components/MultiChat/ChatView";
-import PollsSection from "@/components/MultiChat/PollsSection";
+import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
 import PlatformToggles from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -166,7 +166,16 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                   link: `https://www.twitch.tv/popout/${encodeURIComponent(twitch.login)}/chat`
               },
         kickLink,
-        openLink
+        openLink,
+        updateMethod: "PUT" as const,
+        reconnect: () => (
+            <a
+                className="panel-button"
+                href={signInUrl(Platform.Twitch)}
+            >
+                Vuelve a conectar tu cuenta
+            </a>
+        )
     });
 
     const modules: Partial<Record<ModuleId, Module>> = {
@@ -305,6 +314,15 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                             extra={{ channelId: channels.twitch.id }}
                             kickLink={kickLink}
                             openLink={openLink}
+                            layout="columns"
+                            reconnect={() => (
+                                <a
+                                    className="panel-button"
+                                    href={signInUrl(Platform.Twitch)}
+                                >
+                                    Vuelve a conectar tu cuenta
+                                </a>
+                            )}
                         />
                     </div>
                 )
@@ -318,6 +336,15 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                             extra={{ channelId: channels.twitch.id }}
                             kickLink={kickLink}
                             openLink={openLink}
+                            layout="columns"
+                            reconnect={() => (
+                                <a
+                                    className="panel-button"
+                                    href={signInUrl(Platform.Twitch)}
+                                >
+                                    Vuelve a conectar tu cuenta
+                                </a>
+                            )}
                         />
                     </div>
                 )
