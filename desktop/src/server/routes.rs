@@ -729,7 +729,7 @@ async fn categories(Query(query): Params) -> Response {
             Some("kick") => kick::search_categories(&search).await?,
             _ => return Err(user_error(400, "Solo se puede buscar en Twitch y Kick.")),
         };
-        Ok(json!({ "categories": found }))
+        Ok(json!(found))
     })
     .await
 }

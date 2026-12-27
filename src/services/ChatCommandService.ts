@@ -1,16 +1,16 @@
 // src/services/ChatCommandService.ts
 
 import { apiRequest } from "@wavyn/core/lib/api";
-import type { SendPlatform } from "@/services/ChatSendService";
-import { type CommandResult, parseCommand } from "@/shared/ChatCommands";
+import type { ChatCommand, CommandResult } from "@wavyn/core/lib/chat/chatCommands";
+import type { SendPlatform } from "@wavyn/core/lib/chat/send";
 import type { Channels } from "@/shared/Profile";
 
-/** Ejecuta un comando del campo del chat (/title, /slow 30, /ban...) en el canal de cada plataforma. */
-export async function runChatCommand(channels: Channels, platforms: SendPlatform[], text: string): Promise<CommandResult[]> {
-    // Se lee aquí: la aplicación recibe el comando ya leído.
-    const command = parseCommand(text.trim());
-    if ("error" in command) throw new Error(command.error);
-
+/** Ejecuta un comando ya leído (en Wavyn-Core) en el canal de cada plataforma. */
+export async function runChatCommand(
+    channels: Channels,
+    platforms: SendPlatform[],
+    command: ChatCommand
+): Promise<CommandResult[]> {
     const targets = platforms.flatMap(platform => {
         const channel = channels[platform];
 

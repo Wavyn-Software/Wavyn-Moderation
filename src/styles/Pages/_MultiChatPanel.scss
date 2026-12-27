@@ -2,63 +2,6 @@
 //
 // El Multi Chat tiene el diseño de Wavyn-Core (styles/Pages/_MultiChatPanel.scss). Aquí, solo lo que añade Wavyn - Moderation.
 
-@use "@wavyn/core/styles/variables" as *;
-@use "@wavyn/core/styles/mixins" as *;
-
-// Un comando que solo puede usar el dueño del canal (y no es el de ningún chat seleccionado).
-.multi-chat-panel__command--locked {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-// El canal al lado de la plataforma (se modera más de uno).
-.stream-info__platform h3 small {
-  margin-left: 4px;
-  color: $text-muted;
-  font-weight: 400;
-}
-
-// Las categorías que coinciden con lo que se escribe.
-.stream-info__suggestions {
-  @include thin-scrollbar;
-
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  z-index: 5;
-  max-height: 280px;
-  margin: 0;
-  padding: 4px;
-  overflow-y: auto;
-  list-style: none;
-  border: 1px solid $border-soft;
-  border-radius: 8px;
-  background: $surface;
-  box-shadow: 0 8px 24px rgba(#000, 0.35);
-
-  button {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 8px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-  }
-}
-
-.stream-info__suggestion--active {
-  background: rgba(#fff, 0.06) !important;
-}
-
 // En los módulos de la página de moderación, la columna de Twitch ocupa el espacio que deja la de Kick.
 .moderation-tools .moderation-modes > section:first-child {
   gap: 8px;

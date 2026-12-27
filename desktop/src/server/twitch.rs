@@ -758,7 +758,7 @@ pub async fn search_categories(query: &str) -> anyhow::Result<Vec<Value>> {
             json!({
                 "id": text(&category["id"]),
                 "name": text(&category["name"]),
-                "imageUrl": category["box_art_url"].as_str().filter(|url| !url.is_empty()).map(|url| url.replace("52x72", "104x144")),
+                "image": category["box_art_url"].as_str().filter(|url| !url.is_empty()).map(|url| url.replace("52x72", "104x144")),
             })
         })
         .collect())

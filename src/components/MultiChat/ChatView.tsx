@@ -4,8 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, Check, MessageSquareText, Pause, Pin, PinOff, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import ChatComposer from "@/components/MultiChat/ChatComposer";
-import CommandReply, { type CommandReplyEntry } from "@/components/MultiChat/CommandReply";
+import ChatComposer from "@wavyn/core/components/MultiChat/ChatComposer";
+import CommandReply, { type CommandReplyEntry } from "@wavyn/core/components/MultiChat/CommandReply";
 import { PinModal, ReasonModal, TimeoutModal } from "@wavyn/core/components/MultiChat/ModerationModals";
 import MultiChatMessage, { isProtected } from "@wavyn/core/components/MultiChat/MultiChatMessage";
 import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
@@ -22,7 +22,9 @@ import type useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import type useLiveChat from "@/hooks/useLiveChat";
 import useStableCallback from "@/hooks/useStableCallback";
 import useTooltip from "@wavyn/core/hooks/useTooltip";
-import type { Chatter } from "@/lib/chat/chatSuggestions";
+import type { Chatter } from "@wavyn/core/lib/chat/chatSuggestions";
+import { runChatCommand } from "@/services/ChatCommandService";
+import { sendChatMessage } from "@/services/ChatSendService";
 import { signInUrl } from "@/lib/providers";
 import { canModerate } from "@wavyn/core/lib/chat/moderation";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
@@ -336,8 +338,12 @@ export default function ChatView({
                 />
             ) : (
                 <ChatComposer
-                    channels={channels}
                     isAvailable={isConnected}
+                    sendMessage={(platforms, text) => sendChatMessage(channels, platforms, text)}
+                    runCommand={(platforms, command) => runChatCommand(channels, platforms, command)}
+                    isOwnTarget={platforms => platforms.some(platform => channels[platform]?.own)}
+                    openLink={url => window.open(url, "_blank", "noopener")}
+                    openPage={url => window.open(url, "wavyn-platform", "popup,width=460,height=760")}
                     chatters={chatters}
                     onCommandResult={(command, results) =>
                         setCommandReplies(current => [
