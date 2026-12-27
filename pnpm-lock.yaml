@@ -187,7 +187,7 @@ importers:
     dependencies:
       '@wavyn/core':
         specifier: github:XtoManuel/Wavyn-Core
-        version: git+https://github.com/XtoManuel/Wavyn-Core.git#a71785bfa4f083c79a563a1e07e7be1268a224b1(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(simple-icons@16.41.0)
+        version: git+https://github.com/XtoManuel/Wavyn-Core.git#6056b2107fa5c866c7e446ccf03bbfdb9855b7f8(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(simple-icons@16.41.0)
       framer-motion:
         specifier: ^15.0.3
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -799,8 +799,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@wavyn/core@git+https://github.com/XtoManuel/Wavyn-Core.git#a71785bfa4f083c79a563a1e07e7be1268a224b1':
-    resolution: {commit: a71785bfa4f083c79a563a1e07e7be1268a224b1, repo: https://github.com/XtoManuel/Wavyn-Core.git, type: git}
+  '@wavyn/core@git+https://github.com/XtoManuel/Wavyn-Core.git#6056b2107fa5c866c7e446ccf03bbfdb9855b7f8':
+    resolution: {commit: 6056b2107fa5c866c7e446ccf03bbfdb9855b7f8, repo: https://github.com/XtoManuel/Wavyn-Core.git, type: git}
     version: 0.1.0
     peerDependencies:
       framer-motion: ^15.0.3
@@ -1754,7 +1754,7 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@wavyn/core@git+https://github.com/XtoManuel/Wavyn-Core.git#a71785bfa4f083c79a563a1e07e7be1268a224b1(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(simple-icons@16.41.0)':
+  '@wavyn/core@git+https://github.com/XtoManuel/Wavyn-Core.git#6056b2107fa5c866c7e446ccf03bbfdb9855b7f8(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(simple-icons@16.41.0)':
     dependencies:
       framer-motion: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 1.94.0(@types/react@19.3.4)(react@19.3.1)
