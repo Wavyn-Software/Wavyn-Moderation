@@ -1,6 +1,6 @@
 // src/components/Moderation/LogEntries.tsx
 
-import ModerationLogList from "@/components/Moderation/ModerationLogList";
+import ModerationLogList from "@wavyn/core/components/Moderation/ModerationLogList";
 import type useModerationLog from "@/hooks/useModerationLog";
 
 interface Props {

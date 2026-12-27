@@ -4,7 +4,7 @@ import ServicesConfig from "@/config/services";
 import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import { type ChatHandlers, type Disconnect, openSocket, type TwitchEventHandlers } from "@/lib/chat/connection";
 import type { ChatFragments } from "@wavyn/core/lib/chat/fragments";
-import { parseModerate, type TwitchModerateEvent } from "@/lib/chat/moderationLog";
+import { parseModerate, type TwitchModerateEvent } from "@wavyn/core/lib/chat/moderationLog";
 import type { ChatEvent, ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 import type { ModerationLogAction, RedemptionStatus } from "@/shared/ModerationLog";

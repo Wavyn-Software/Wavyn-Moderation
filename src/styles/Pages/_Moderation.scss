@@ -872,29 +872,6 @@
   }
 }
 
-.moderation-redemption-status {
-  width: fit-content;
-  margin-top: 4px;
-
-  &--pending {
-    @include pill($warning);
-
-    display: flex;
-  }
-
-  &--accepted {
-    @include pill($success);
-
-    display: flex;
-  }
-
-  &--rejected {
-    @include pill($danger);
-
-    display: flex;
-  }
-}
-
 // ============================================================
 // Historial, AutoMod y modos del chat
 // ============================================================
