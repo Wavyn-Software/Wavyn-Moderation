@@ -17,3 +17,10 @@ build
 desktop/target
 release
 dist
+
+# agentes de IA
+.agent/
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
