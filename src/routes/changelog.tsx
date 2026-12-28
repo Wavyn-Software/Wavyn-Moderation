@@ -1,5 +1,6 @@
 // src/routes/changelog.tsx
 
+import { t } from "@wavyn/core/i18n";
 import type { Route } from "./+types/changelog";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import ChangelogComponent from "@wavyn/core/components/Update/ChangelogComponent";
@@ -11,7 +12,7 @@ export default function ChangelogPage() {
         <main className="changelog-page">
             <PageHeader
                 title="Changelog"
-                subtitle="Actualización de la aplicación"
+                subtitle={t("moderation.changelog.appUpdates")}
             />
 
             <div className="changelog-page-workspace">

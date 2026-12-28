@@ -1,6 +1,7 @@
 // src/components/MultiChat/PlatformToggles.tsx
 
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { t } from "@wavyn/core/i18n";
 import type { EnabledPlatforms } from "@/hooks/useEnabledPlatforms";
 import type { ChatStatuses } from "@/hooks/useLiveChat";
 import type { ChatState } from "@/lib/chat/connection";
@@ -8,9 +9,15 @@ import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
 import { PLATFORM_LABELS, type Platform } from "@wavyn/core/shared/Platform";
 
 export const STATE_LABELS: Record<ChatState, string> = {
-    connecting: "Conectando...",
-    online: "Conectado",
-    offline: "Sin directo",
+    get connecting() {
+        return t("moderation.platformToggles.connecting");
+    },
+    get online() {
+        return t("moderation.platformToggles.connected");
+    },
+    get offline() {
+        return t("moderation.moderationPage.offline");
+    },
     error: "Error"
 };
 
@@ -33,8 +40,8 @@ export default function PlatformToggles({ platforms, enabled, statuses, onChange
                 className={`chat-platform ${enabled[platform] ? "chat-platform--active" : ""}`}
                 style={providerStyle(platform)}
                 aria-pressed={enabled[platform]}
-                aria-label={`Chat de ${PLATFORM_LABELS[platform]}`}
-                title={`${PLATFORM_LABELS[platform]}: ${status ? (status.error ?? STATE_LABELS[status.state]) : "oculto"}`}
+                aria-label={t("moderation.platformToggles.chat", { value: PLATFORM_LABELS[platform] })}
+                title={`${PLATFORM_LABELS[platform]}: ${status ? (status.error ?? STATE_LABELS[status.state]) : t("moderation.platformToggles.hidden")}`}
                 onClick={() => onChange(platform, !enabled[platform])}
             >
                 <SimpleIconComponent

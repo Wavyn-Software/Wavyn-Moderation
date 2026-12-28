@@ -4,6 +4,7 @@ import { apiRequest } from "@wavyn/core/lib/api";
 import { Platform } from "@wavyn/core/shared/Platform";
 import type { StreamInfoChanges, StreamInfoPlatform, StreamInfoState } from "@wavyn/core/shared/StreamInfo";
 
+import { t } from "@wavyn/core/i18n";
 import type { Channels } from "@/shared/Profile";
 import type { StreamInfo } from "@/shared/StreamInfo";
 
@@ -12,11 +13,11 @@ const PLATFORMS: StreamInfoPlatform[] = [Platform.Twitch, Platform.Kick, Platfor
 /** Por qué no se puede cambiar desde aquí en ese canal, o null si se puede. */
 function blockedReason(platform: StreamInfoPlatform, info: StreamInfo): string | null {
     if (info.editable) return null;
-    if (platform === Platform.YouTube) return "No hay ningún directo de YouTube en emisión ni programado.";
+    if (platform === Platform.YouTube) return t("moderation.streamInfoService.thereIsNoYouTubeStreamLive");
 
     return platform === Platform.Twitch
-        ? "Twitch solo deja cambiarlo al dueño del canal desde otras aplicaciones: sus editores, en su gestor del directo."
-        : "Kick solo deja cambiarlo en el canal propio desde otras aplicaciones: sus moderadores, desde el canal.";
+        ? t("moderation.streamInfoService.twitchOnlyLetsTheChannelOwner")
+        : t("moderation.streamInfoService.kickOnlyLetsYouChangeIt");
 }
 
 /** La información del directo del canal de cada plataforma. */
@@ -44,7 +45,7 @@ export async function loadStreamInfo(channels: Channels): Promise<Partial<Record
             } catch (error) {
                 return [
                     platform,
-                    { error: error instanceof Error ? error.message : "No se ha podido leer la información del directo." }
+                    { error: error instanceof Error ? error.message : t("streamInfoSection.couldntReadTheStreamInformation") }
                 ];
             }
         })
@@ -58,6 +59,6 @@ export async function saveStreamInfo(channels: Channels, platform: StreamInfoPla
     await apiRequest("/api/stream-info", {
         method: "PUT",
         body: { platform, channelId: channels[platform]?.id, ...changes },
-        fallbackError: "No se pudo actualizar el directo."
+        fallbackError: t("streamInfoSection.couldntUpdateTheStream")
     });
 }

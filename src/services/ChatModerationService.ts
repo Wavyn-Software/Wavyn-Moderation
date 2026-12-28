@@ -5,9 +5,9 @@ import { apiRequest } from "@wavyn/core/lib/api";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import type { ModerationAction } from "@wavyn/core/lib/chat/moderation";
 
-type ModerationRequest =
-    | CoreModerationRequest
-    | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY" };
+import { t } from "@wavyn/core/i18n";
+
+type ModerationRequest = CoreModerationRequest | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY" };
 
 /**
  * Envía una acción de moderación al canal indicado.
@@ -17,6 +17,6 @@ export async function moderate(platform: Platform, channelId: string, request: M
     await apiRequest("/api/moderation", {
         method: "POST",
         body: { platform, channelId, ...request },
-        fallbackError: `No se pudo completar la acción en ${PLATFORM_LABELS[platform]}.`
+        fallbackError: t("moderation.chatModerationService.theActionCouldNotBeCompleted", { value: PLATFORM_LABELS[platform] })
     });
 }

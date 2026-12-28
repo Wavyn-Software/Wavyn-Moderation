@@ -1,6 +1,7 @@
 //! The download of an update: the installer of the backend to %TEMP%\Wavyn-Moderation-update\Wavyn-Moderation-update.exe, with
 //! its progress for the page; the desktop app installs it (only that file, updater.rs).
 
+use crate::i18n::tr;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -86,10 +87,10 @@ async fn download() -> anyhow::Result<PathBuf> {
         .send()
         .await?;
     if !response.status().is_success() {
-        anyhow::bail!(
-            "Error descargando actualización: HTTP {}",
-            response.status().as_u16()
-        );
+        anyhow::bail!(tr!(
+            "desktop.update.errorDownloadingTheUpdateHttp",
+            status = response.status().as_u16()
+        ));
     }
     let total = response.content_length().unwrap_or(0);
     let directory = crate::updater::directory();
@@ -117,10 +118,10 @@ async fn download() -> anyhow::Result<PathBuf> {
     drop(file);
     let size = tokio::fs::metadata(&installer)
         .await
-        .map_err(|_| anyhow::anyhow!("El instalador no se creó correctamente."))?
+        .map_err(|_| anyhow::anyhow!(tr!("desktop.update.theInstallerWasntCreatedCorrectly")))?
         .len();
     if size == 0 {
-        anyhow::bail!("El instalador descargado está vacío.");
+        anyhow::bail!(tr!("desktop.update.theDownloadedInstallerIsEmpty"));
     }
     tracing::info!("Descarga completada: {size} bytes");
     Ok(installer)
@@ -133,10 +134,10 @@ pub fn installer_path() -> Option<PathBuf> {
 pub fn mark_installing() -> anyhow::Result<()> {
     let mut state = STATE.lock().unwrap();
     if state.status != "ready" {
-        anyhow::bail!("La actualización no está preparada para instalarse.");
+        anyhow::bail!(tr!("desktop.update.theUpdateIsNotReadyToBe"));
     }
     if state.installer.is_none() {
-        anyhow::bail!("No existe una ruta de instalador.");
+        anyhow::bail!(tr!("desktop.update.thereIsNoInstallerPath"));
     }
     state.status = "installing";
     Ok(())

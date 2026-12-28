@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { t } from "@wavyn/core/i18n";
 import LogEntries from "@/components/Moderation/LogEntries";
 import type useModerationLog from "@/hooks/useModerationLog";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
@@ -41,7 +42,7 @@ export default function RewardsModule({ channels, log, twitchRewards }: Readonly
                             type="button"
                             className="panel-button moderation-rewards__queue"
                             style={providerStyle(platform)}
-                            title={`Aceptar o rechazar las recompensas en la cola de ${PLATFORM_LABELS[platform]}`}
+                            title={t("moderation.rewardsModule.acceptOrRejectTheRewardsIn", { value: PLATFORM_LABELS[platform] })}
                             onClick={() =>
                                 window.open(
                                     QUEUES[platform](channel.login),
@@ -55,7 +56,7 @@ export default function RewardsModule({ channels, log, twitchRewards }: Readonly
                                 color="currentColor"
                                 size={14}
                             />
-                            Cola de {PLATFORM_LABELS[platform]}
+                            {t("moderation.rewards.queueOf", { platform: PLATFORM_LABELS[platform] })}
                             <ExternalLink size={13} />
                         </button>
                     );
@@ -64,20 +65,18 @@ export default function RewardsModule({ channels, log, twitchRewards }: Readonly
 
             {twitchRewards === "reconnect" && (
                 <p className="moderation-notice">
-                    Para ver todas las recompensas reclamadas en tu canal de Twitch, con su nombre,{" "}
-                    <a href={signInUrl(Platform.Twitch)}>vuelve a conectar tu cuenta</a>.
+                    {t("moderation.rewards.reconnectWhy")}{" "}
+                    <a href={signInUrl(Platform.Twitch)}>{t("moderation.reconnectAccount")}</a>.
                 </p>
             )}
 
             <LogEntries
                 log={log}
-                empty="Todavía no hay ninguna recompensa reclamada guardada."
+                empty={t("moderation.rewardsModule.thereAreNoSavedRedeemedRewards")}
             />
 
             {twitchRewards === "text" && (
-                <p className="moderation-hint">
-                    De Twitch solo llegan las que llevan un mensaje, sin su nombre: las demás solo las recibe el dueño del canal.
-                </p>
+                <p className="moderation-hint">{t("moderation.rewardsModule.fromTwitchOnlyTheOnesWith")}</p>
             )}
         </>
     );

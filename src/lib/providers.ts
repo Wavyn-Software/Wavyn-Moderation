@@ -2,6 +2,7 @@
 
 import { type SimpleIcon, siKick, siTwitch, siYoutube } from "simple-icons";
 
+import { t } from "@wavyn/core/i18n";
 import type { Provider } from "@/shared/Profile";
 
 export const PROVIDER_ICONS: Record<Provider, SimpleIcon> = {
@@ -12,9 +13,15 @@ export const PROVIDER_ICONS: Record<Provider, SimpleIcon> = {
 
 /** Para qué sirve vincular cada cuenta. */
 export const PROVIDER_DESCRIPTIONS: Record<Provider, string> = {
-    twitch: "Moderar, escribir y fijar mensajes en los canales de Twitch que moderas.",
-    kick: "Moderar y escribir en los canales de Kick que moderas.",
-    youtube: "Leer el chat de los directos de tu canal, borrar mensajes y responder."
+    get twitch() {
+        return t("moderation.providers.moderateWriteAndPinMessagesOn");
+    },
+    get kick() {
+        return t("moderation.providers.moderateAndWriteOnTheKick");
+    },
+    get youtube() {
+        return t("moderation.providers.readTheLiveChatOfYour");
+    }
 };
 
 /** Conecta la cuenta en la aplicación (OAuth del backend) y la vincula al perfil de las demás. */

@@ -1,6 +1,7 @@
 // src/components/Moderation/LogEntries.tsx
 
 import ModerationLogList from "@wavyn/core/components/Moderation/ModerationLogList";
+import { t } from "@wavyn/core/i18n";
 import type useModerationLog from "@/hooks/useModerationLog";
 
 interface Props {
@@ -27,7 +28,7 @@ export default function LogEntries({ log, empty }: Readonly<Props>) {
             {entries.length > 0 ? (
                 <ModerationLogList entries={entries} />
             ) : (
-                <p className="moderation-empty">{loading ? "Cargando el historial…" : empty}</p>
+                <p className="moderation-empty">{loading ? t("moderation.logEntries.loadingTheHistory") : empty}</p>
             )}
 
             {more && (
@@ -37,7 +38,7 @@ export default function LogEntries({ log, empty }: Readonly<Props>) {
                     disabled={loading}
                     onClick={loadMore}
                 >
-                    {loading ? "Cargando…" : "Ver más antiguas"}
+                    {loading ? t("userCard.loading") : t("moderation.logEntries.seeOlderOnes")}
                 </button>
             )}
         </>

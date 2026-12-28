@@ -439,7 +439,7 @@ impl AppWindow {
         });
         let (home, settings) = (self.home.clone(), self.toolbar.clone());
         let toolbar = WebViewBuilder::new_with_web_context(&mut self.context)
-            .with_html(TOOLBAR_PAGE.replace("__CONFIG__", &config.to_string()))
+            .with_html(crate::i18n::page(TOOLBAR_PAGE).replace("__CONFIG__", &config.to_string()))
             .with_ipc_handler(move |request| {
                 let (Some(page), Some(toolbar)) = (page_ref.upgrade(), toolbar_ref.upgrade())
                 else {

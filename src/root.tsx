@@ -6,6 +6,8 @@ import { ArrowLeft, Compass, House, RotateCcw, TriangleAlert } from "lucide-reac
 import type { PropsWithChildren } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 
+import { t } from "@wavyn/core/i18n";
+import useTranslation from "@wavyn/core/i18n/useTranslation";
 import type { Route } from "./+types/root";
 import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
 import LoginWindows from "@/components/Layout/LoginWindows";
@@ -15,12 +17,14 @@ export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png
 
 export const meta: Route.MetaFunction = () => [
     { title: "Wavyn - Moderation" },
-    { name: "description", content: "Modera los canales de Twitch, Kick y YouTube en los que eres moderador, desde un solo sitio." }
+    { name: "description", content: t("moderation.description") }
 ];
 
 export function Layout({ children }: Readonly<PropsWithChildren>) {
+    const { locale } = useTranslation();
+
     return (
-        <html lang="es">
+        <html lang={locale}>
             <head>
                 <meta charSet="utf-8" />
                 <meta
@@ -44,9 +48,12 @@ export function Layout({ children }: Readonly<PropsWithChildren>) {
 }
 
 export default function App() {
+    const { locale } = useTranslation();
+
     return (
         <ToastProvider>
-            <Outlet />
+            {/* Al cambiar de idioma se vuelve a montar la página: sus textos se piden al pintarla. */}
+            <Outlet key={locale} />
             <AppTooltip />
             <LoginWindows />
         </ToastProvider>
@@ -78,12 +85,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                     <Icon size={22} />
                 </span>
 
-                <h1>{notFound ? "Página no encontrada" : "Ha ocurrido un error inesperado"}</h1>
-                <p>
-                    {notFound
-                        ? "La dirección no existe o ya no está disponible."
-                        : "Algo ha fallado al cargar la página. Vuelve a intentarlo en unos segundos."}
-                </p>
+                <h1>{notFound ? t("moderation.error.notFound") : t("moderation.error.title")}</h1>
+                <p>{notFound ? t("moderation.error.notFoundMessage") : t("moderation.error.message")}</p>
 
                 {notFound && <code className="error-page__path">{pathname}</code>}
 
@@ -95,7 +98,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                             onClick={() => (history.length > 1 ? history.back() : location.assign("/"))}
                         >
                             <ArrowLeft size={14} />
-                            Volver atrás
+                            {t("moderation.error.back")}
                         </button>
                     ) : (
                         <button
@@ -104,7 +107,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                             onClick={() => location.reload()}
                         >
                             <RotateCcw size={14} />
-                            Reintentar
+                            {t("moderation.error.retry")}
                         </button>
                     )}
 
@@ -113,7 +116,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                         className="panel-button panel-button--primary"
                     >
                         <House size={14} />
-                        Ir al inicio
+                        {t("moderation.error.home")}
                     </a>
                 </div>
             </section>

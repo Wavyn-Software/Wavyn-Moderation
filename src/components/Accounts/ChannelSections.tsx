@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { t } from "@wavyn/core/i18n";
 import useModeratedChannels from "@/hooks/useModeratedChannels";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { channelTargetId, type LiveTarget } from "@/shared/Live";
@@ -46,7 +47,7 @@ function Row({ to, name, avatarUrl, live, tag, children }: Readonly<RowProps>) {
                 </div>
 
                 {tag && <span className="channel-row__own">{tag}</span>}
-                {live && <span className="channel-row__live">En directo</span>}
+                {live && <span className="channel-row__live">{t("moderation.channelSearchInput.live")}</span>}
             </Link>
         </li>
     );
@@ -105,7 +106,8 @@ function PlatformSection({ profile, targets, platform }: Readonly<Props & { plat
         >
             {!account && (
                 <p className="group-empty">
-                    <a href={signInUrl(platform)}>Vincula tu cuenta de {label}</a> para ver los canales que moderas.
+                    <a href={signInUrl(platform)}>{t("moderation.sections.linkAccount", { platform: label })}</a>{" "}
+                    {t("moderation.sections.linkAccountWhy")}
                 </p>
             )}
 
@@ -116,7 +118,7 @@ function PlatformSection({ profile, targets, platform }: Readonly<Props & { plat
                         to={`/moderate/${channelTargetId(platform, id)}`}
                         name={name}
                         avatarUrl={avatarUrl}
-                        tag={id === account?.id ? "Tu canal" : undefined}
+                        tag={id === account?.id ? t("moderation.channelPicker.yourChannel") : undefined}
                         live={targets?.some(({ streams }) => streams[platform]?.channel.id === id) ?? false}
                     />
                 ))}
@@ -126,7 +128,7 @@ function PlatformSection({ profile, targets, platform }: Readonly<Props & { plat
 
             {account && platform === Platform.Kick && others.length === 0 && (
                 <p className="group-empty">
-                    Kick no da la lista de los canales que moderas: <Link to="/profile">añádelos en tu perfil</Link>.
+                    {t("moderation.sections.kickList")} <Link to="/profile">{t("moderation.sections.kickAdd")}</Link>.
                 </p>
             )}
         </Section>
@@ -138,20 +140,20 @@ export default function ChannelSections({ profile, targets }: Readonly<Props>) {
     return (
         <div className="channel-sections">
             <Section
-                title="Grupos"
+                title={t("moderation.channelSections.groups")}
                 action={
                     <Link
                         to="/profile#grupos"
                         className="panel-button"
                     >
                         <Pencil size={14} />
-                        Editar grupos
+                        {t("moderation.channelSections.editGroups")}
                     </Link>
                 }
             >
                 {profile.groups.length === 0 && (
                     <p className="group-empty">
-                        Todavía no tienes ningún grupo. <Link to="/profile">Créalo en tu perfil</Link>.
+                        {t("moderation.sections.noGroups")} <Link to="/profile">{t("moderation.sections.createGroup")}</Link>.
                     </p>
                 )}
 
@@ -162,7 +164,7 @@ export default function ChannelSections({ profile, targets }: Readonly<Props>) {
                             to={`/moderate/${id}`}
                             name={name}
                             avatarUrl={channels.twitch?.avatarUrl ?? channels.kick?.avatarUrl}
-                            tag={own ? "Por defecto" : undefined}
+                            tag={own ? t("moderation.channelSections.default") : undefined}
                             live={targets?.some(target => target.id === id) ?? false}
                         >
                             <div className="channel-row__platforms">

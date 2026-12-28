@@ -11,6 +11,7 @@ import MultiChatMessage, { isProtected } from "@wavyn/core/components/MultiChat/
 import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
 import ReplyBar from "@wavyn/core/components/MultiChat/ReplyBar";
 import UserCard from "@wavyn/core/components/MultiChat/UserCard";
+import { formatDate, t } from "@wavyn/core/i18n";
 import {
     useAutoModDecision,
     useChatModeration,
@@ -63,7 +64,7 @@ function PausedStatus({
                     <span className="multi-chat-panel__cursor-count-value">{countdown}</span>
                 </span>
 
-                <span className="multi-chat-panel__scroll-paused-label">Chat pausado por el cursor del ratón</span>
+                <span className="multi-chat-panel__scroll-paused-label">{t("chatView.chatPausedByTheMousePointer")}</span>
             </>
         );
     }
@@ -77,7 +78,7 @@ function PausedStatus({
                 />
 
                 <span className="multi-chat-panel__scroll-paused-label">
-                    {reason === "scroll" ? "Chat pausado por el desplazamiento" : "Chat pausado por el cursor del ratón"}
+                    {reason === "scroll" ? t("chatView.chatPausedByScrolling") : t("chatView.chatPausedByTheMousePointer")}
                 </span>
             </>
         );
@@ -202,10 +203,11 @@ export default function ChatView({
                         </span>
 
                         <small>
-                            Fijado en Twitch ·{" "}
                             {pin.pinned.endsAt
-                                ? `hasta las ${new Date(pin.pinned.endsAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`
-                                : "hasta el final del directo"}
+                                ? t("chatView.pinnedUntil", {
+                                      time: formatDate(new Date(pin.pinned.endsAt), { hour: "2-digit", minute: "2-digit" })
+                                  })
+                                : t("chatView.pinnedUntilEnd")}
                         </small>
                     </div>
 
@@ -214,7 +216,7 @@ export default function ChatView({
                         onClick={() => void pin.unpin()}
                     >
                         <PinOff size={13} />
-                        Desfijar
+                        {t("chatView.unpin")}
                     </button>
                 </div>
             )}
@@ -228,8 +230,8 @@ export default function ChatView({
                     {timeline.length === 0 && heldMessages.length === 0 && (
                         <div className="multi-chat-panel__empty">
                             <MessageSquareText size={28} />
-                            <strong>{emptyMessage ? "No hay ningún chat" : "Esperando mensajes"}</strong>
-                            <span>{emptyMessage ?? "Los mensajes de las plataformas activas aparecerán aquí."}</span>
+                            <strong>{emptyMessage ? t("chatView.noChats") : t("chatView.waitingForMessages")}</strong>
+                            <span>{emptyMessage ?? t("chatView.messagesFromTheActivePlatformsWill")}</span>
                         </div>
                     )}
 
@@ -273,7 +275,7 @@ export default function ChatView({
                                     <div className="multi-chat-panel__author">
                                         <PlatformBadge platform={Platform.Twitch} />
                                         <strong className="multi-chat-panel__author-name">{message.user.displayName}:</strong>
-                                        <span className="multi-chat-panel__automod-label">Retenido por AutoMod</span>
+                                        <span className="multi-chat-panel__automod-label">{t("chatView.heldByAutoMod")}</span>
                                     </div>
 
                                     <div className="multi-chat-panel__message-text">{message.message}</div>
@@ -284,7 +286,7 @@ export default function ChatView({
                                             onClick={() => void resolveAutoModMessage(message, "ALLOW")}
                                             disabled={resolvingAutoModId !== null}
                                         >
-                                            <Check size={14} /> Aprobar
+                                            <Check size={14} /> {t("chatView.approve")}
                                         </button>
 
                                         <button
@@ -292,7 +294,7 @@ export default function ChatView({
                                             onClick={() => void resolveAutoModMessage(message, "DENY")}
                                             disabled={resolvingAutoModId !== null}
                                         >
-                                            <X size={14} /> Denegar
+                                            <X size={14} /> {t("chatView.deny")}
                                         </button>
                                     </div>
                                 </div>
@@ -316,14 +318,14 @@ export default function ChatView({
 
                             {scroll.hasNewMessages && (
                                 <span className="multi-chat-panel__scroll-paused-count">
-                                    {scroll.newMessagesCount} mensajes nuevos
+                                    {t("chatView.newMessages", { count: scroll.newMessagesCount })}
                                 </span>
                             )}
                         </span>
 
                         <span className="multi-chat-panel__scroll-paused-hover">
                             <ArrowDown size={12} />
-                            <span>Desplazarse al final del chat</span>
+                            <span>{t("chatView.scrollToTheEndOfThe")}</span>
                         </span>
                     </button>
                 )}
@@ -369,7 +371,9 @@ export default function ChatView({
                         userCard.close();
                     }}
                     reconnect={
-                        userCard.info?.needsReconnect && <a href={signInUrl(Platform.Twitch)}>Vuelve a conectar tu cuenta</a>
+                        userCard.info?.needsReconnect && (
+                            <a href={signInUrl(Platform.Twitch)}>{t("moderation.chatModesModule.reconnectYourAccount")}</a>
+                        )
                     }
                     onClose={userCard.close}
                 />

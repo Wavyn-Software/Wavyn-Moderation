@@ -3,12 +3,13 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 import { apiRequest } from "@wavyn/core/lib/api";
+import { formatNumber, t } from "@wavyn/core/i18n";
 import { type Channel, type ChannelResult, MIN_CHANNEL_SEARCH } from "@/shared/Profile";
 
 /** Una búsqueda por pausa, no por tecla. */
 const DEBOUNCE_MS = 250;
 
-const followersFormat = new Intl.NumberFormat("es", { notation: "compact", maximumFractionDigits: 1 });
+const FOLLOWERS: Intl.NumberFormatOptions = { notation: "compact", maximumFractionDigits: 1 };
 
 interface Props {
     value: string;
@@ -106,7 +107,7 @@ export default function ChannelSearchInput({ value, placeholder, disabled, added
                     ref={listRef}
                     id={listId}
                     role="listbox"
-                    aria-label="Canales encontrados"
+                    aria-label={t("moderation.channelSearchInput.channelsFound")}
                     className="channel-search"
                 >
                     {channels.map((channel, index) => (
@@ -151,11 +152,13 @@ function Suggestion({ id, channel, added, active, onHover, onPick }: Readonly<Su
 
     const details = [
         login === name.toLowerCase() ? "" : login,
-        followers === undefined ? "" : `${followersFormat.format(followers)} seguidores`
+        followers === undefined
+            ? ""
+            : t("moderation.channelSearchInput.followers", { count: followers, total: formatNumber(followers, FOLLOWERS) })
     ];
 
-    let status = live === undefined ? "" : live ? "En directo" : "Offline";
-    if (added) status = "Añadido";
+    let status = live === undefined ? "" : live ? t("moderation.channelSearchInput.live") : "Offline";
+    if (added) status = t("moderation.channelSearchInput.added");
 
     return (
         <li
@@ -216,17 +219,18 @@ function useChannelSearch(value: string): Search {
         let closed = false;
 
         // Los anteriores se quedan hasta que llegan los nuevos.
-        setSearch(({ results }) => ({ results, message: "Buscando canales..." }));
+        setSearch(({ results }) => ({ results, message: t("moderation.channelSearchInput.searchingForChannels") }));
 
         const timer = setTimeout(() => {
             apiRequest<ChannelResult[]>(`/api/kick/search?q=${encodeURIComponent(query)}`).then(
-                results => !closed && setSearch({ results, message: "No hay ningún canal de Kick con ese nombre." }),
+                results =>
+                    !closed && setSearch({ results, message: t("moderation.channelSearchInput.thereIsNoKickChannelWith") }),
                 error => {
                     console.warn("[Kick] No se pudieron buscar canales:", error);
                     if (!closed) {
                         setSearch({
                             results: [],
-                            message: "No se ha podido buscar en Kick. Escribe el nombre exacto y pulsa Añadir."
+                            message: t("moderation.channelSearchInput.couldntSearchOnKickTypeThe")
                         });
                     }
                 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Actualizando Wavyn</title>
+<title>{{desktop.install.updating}}</title>
 <style>
 	:root { color-scheme: dark; font-family: "Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 	* { box-sizing: border-box; }
@@ -45,29 +45,29 @@
 <body>
 <main>
 	<p class="eyebrow">Wavyn - Moderation</p>
-	<h1 id="title">Actualizando Wavyn</h1>
-	<p id="subtitle">Las alertas y los overlays vuelven al terminar. Puedes recargar esta página: el progreso se mantiene.</p>
+	<h1 id="title">{{desktop.install.updating}}</h1>
+	<p id="subtitle">{{moderation.desktop.install.subtitle}}</p>
 	<div class="progress" aria-live="polite">
-		<div class="progress-header"><span id="step">Preparando la instalación...</span><span id="percent">0%</span></div>
+		<div class="progress-header"><span id="step">{{desktop.install.preparing}}</span><span id="percent">0%</span></div>
 		<div class="bar"><div id="bar"></div></div>
 		<ol id="steps"></ol>
 	</div>
 	<div id="message" class="message empty"></div>
 	<details id="details" open>
-		<summary>Registro de la instalación</summary>
-		<pre id="log">Esperando al instalador...</pre>
+		<summary>{{desktop.install.log}}</summary>
+		<pre id="log">{{desktop.install.waiting}}</pre>
 	</details>
 </main>
 <script>
 	// Served by the updater while the installer runs, and by the app afterwards (desktop/src/updater.rs): everything
 	// comes from /api/update/install-log, so reloading the page shows the same progress.
 	const STEPS = [
-		"Cerrando Wavyn",
-		"Preparando la instalación",
-		"Borrando archivos antiguos",
-		"Copiando archivos de Wavyn",
-		"Actualizando configuración y accesos directos",
-		"Abriendo la nueva versión"
+		"{{desktop.install.step1}}",
+		"{{desktop.install.step2}}",
+		"{{desktop.install.step3}}",
+		"{{desktop.install.step4}}",
+		"{{desktop.install.step5}}",
+		"{{desktop.install.step6}}"
 	];
 	// Read by the page /update to say that the update went fine (src/routes/update/page.tsx).
 	const UPDATED_VERSION_STORAGE_KEY = "wavyn-updated-version";
@@ -76,18 +76,21 @@
 
 	function render(data) {
 		const { state, log } = data;
-		const version = state.version ? ` a la v${state.version}` : "";
-		// "Paso 3/5: ..." lines of the installer
+		// "Paso 3/5: ..." lines of the installer, in its language
 		let reached = 0;
 		for (const line of log) {
-			const match = /^Paso (\d+)\/\d+/.exec(line);
+			const match = /^(?:Paso|Step) (\d+)\/\d+/.exec(line);
 			if (match) reached = Math.max(reached, Number(match[1]));
 		}
 		const done = state.status === "done";
 		const failed = state.status === "error";
 		const current = done ? STEPS.length : Math.max(reached, 1);
 
-		$("title").textContent = failed ? "No se ha podido actualizar Wavyn" : done ? `Wavyn actualizado${version}` : `Actualizando Wavyn${version}`;
+		$("title").textContent = failed
+			? "{{desktop.install.failedTitle}}"
+			: state.version
+				? (done ? "{{desktop.install.updatedTo}}" : "{{desktop.install.updatingTo}}") + state.version
+				: done ? "{{desktop.install.updated}}" : "{{desktop.install.updating}}";
 		$("steps").innerHTML = "";
 		STEPS.forEach((label, index) => {
 			const item = document.createElement("li");
@@ -103,17 +106,17 @@
 		$("step").textContent = STEPS[current - 1] ?? "";
 		const pre = $("log");
 		const atBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
-		pre.textContent = log.length ? log.join("\n") : "Esperando al instalador...";
+		pre.textContent = log.length ? log.join("\n") : "{{desktop.install.waiting}}";
 		if (atBottom) pre.scrollTop = pre.scrollHeight;
 
 		const message = $("message");
 		if (failed) {
 			message.className = "message error";
-			message.textContent = `${state.error ?? "La instalación ha fallado."} Wavyn se vuelve a abrir con la versión anterior.`;
-			$("subtitle").textContent = "Revisa el registro de la instalación.";
+			message.textContent = `${state.error ?? "{{desktop.install.failed}}"} {{desktop.install.failedPrevious}}`;
+			$("subtitle").textContent = "{{desktop.install.checkLog}}";
 		} else if (done) {
 			message.className = "message ok";
-			message.textContent = "Instalación completada. Abriendo la nueva versión...";
+			message.textContent = "{{desktop.install.done}}";
 		}
 	}
 
@@ -142,7 +145,7 @@
 			finished = true;
 			// An old installation (the page of the last one opened later): it stays here, with a link
 			if (state.finishedAt && Date.now() - state.finishedAt > 10 * 60_000) {
-				$("subtitle").innerHTML = '<a href="/update">Volver a las actualizaciones</a>';
+				$("subtitle").innerHTML = '<a href="/update">{{desktop.install.backToUpdates}}</a>';
 				return;
 			}
 			$("steps").lastElementChild?.classList.replace("current", "done");

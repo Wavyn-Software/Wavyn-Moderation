@@ -1,5 +1,6 @@
 // src/lib/chat/kick.ts
 
+import { t } from "@wavyn/core/i18n";
 import ServicesConfig from "@/config/services";
 import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import { type ChatHandlers, type Disconnect, openSocket } from "@/lib/chat/connection";
@@ -141,7 +142,7 @@ export function connectKickChat(channel: Channel, handlers: ChatHandlers): Disco
             handlers.onActivity({
                 id,
                 kind: "follow",
-                text: `${follower.username} ha empezado a seguir el canal`,
+                text: t("moderation.kick.startedFollowingTheChannel", { username: follower.username }),
                 timestamp: Date.now()
             });
         } else if (type === "channel.reward.redemption.updated" && redeemer) {
@@ -213,7 +214,7 @@ export function connectKickChat(channel: Channel, handlers: ChatHandlers): Disco
             connection = null;
             handlers.onStatus({
                 state: "error",
-                error: error instanceof Error ? error.message : "No se puede leer el chat de Kick."
+                error: error instanceof Error ? error.message : t("moderation.kick.cantReadTheKickChat")
             });
 
             // Sin sesión o sin la cuenta conectada, repetir no lo arregla.

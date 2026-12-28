@@ -2,6 +2,7 @@
 
 import { Link } from "react-router";
 
+import { t } from "@wavyn/core/i18n";
 import ChannelSections from "@/components/Accounts/ChannelSections";
 import LiveSection from "@/components/Accounts/LiveSection";
 import UserMenu from "@/components/Accounts/UserMenu";
@@ -24,7 +25,7 @@ export default function HomePage({ initialProfile }: Readonly<{ initialProfile: 
                     />
                     <div>
                         <h1>Wavyn - Moderation</h1>
-                        <p>Modera los canales de los streamers que te han hecho moderador.</p>
+                        <p>{t("moderation.homePage.moderateTheChannelsOfTheStreamers")}</p>
                     </div>
                 </div>
 
@@ -32,7 +33,7 @@ export default function HomePage({ initialProfile }: Readonly<{ initialProfile: 
                     <Link
                         to="/update"
                         className="home-header-version"
-                        title="Buscar actualizaciones"
+                        title={t("moderation.homePage.checkForUpdates")}
                     >
                         v{APP_VERSION}
                     </Link>

@@ -1,6 +1,7 @@
 //! The channels the account moderates and are live, and what is moderated in /moderate/:id (src/.server/live.ts of the
 //! web). The profile is the one of store.rs.
 
+use crate::i18n::tr;
 use serde_json::{Map, Value, json};
 
 use super::{KICK, TWITCH, error_parts, kick, label, twitch};
@@ -102,9 +103,9 @@ pub async fn get_live_targets(profile: &Value) -> Value {
                 );
                 errors.push(match e.downcast_ref::<super::UserError>() {
                     Some(_) => error_parts(&e).1,
-                    None => format!(
-                        "No se han podido consultar los directos de {}.",
-                        label(platform)
+                    None => tr!(
+                        "moderation.desktop.live.couldntGetTheStreams",
+                        platform = label(platform)
                     ),
                 });
                 continue;

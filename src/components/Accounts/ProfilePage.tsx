@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
+import { t } from "@wavyn/core/i18n";
 import AccountsSection from "@/components/Accounts/AccountsSection";
 import AppSettingsSection from "@/components/Accounts/AppSettingsSection";
 import ChannelList from "@/components/Accounts/ChannelList";
@@ -36,7 +37,7 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
     return (
         <main className="home">
             <PageHeader
-                title="Perfil"
+                title={t("moderation.profilePage.profile")}
                 subtitle={profile.name}
             />
 
@@ -47,8 +48,8 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
 
             <section className="home-pages">
                 <div className="home-pages-header">
-                    <h2>Canales que moderas</h2>
-                    <p>El chat que se abre de cada plataforma se elige en la configuración del Multi Chat.</p>
+                    <h2>{t("moderation.profilePage.channelsYouModerate")}</h2>
+                    <p>{t("moderation.profilePage.theChatThatOpensForEach")}</p>
                 </div>
 
                 <ChannelList

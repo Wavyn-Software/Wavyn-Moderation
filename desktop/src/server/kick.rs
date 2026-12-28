@@ -2,6 +2,7 @@
 //! searching channels, knowing who moderates, the data of a viewer (src/.server/kick.ts of the web). From the PC of the
 //! moderator, the API of the web answers better than from a server.
 
+use crate::i18n::tr;
 use std::time::Duration;
 
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
@@ -64,7 +65,10 @@ async fn site_request(path: &str) -> anyhow::Result<Value> {
         .send()
         .await?;
     if !response.status().is_success() {
-        anyhow::bail!("Respuesta {}", response.status().as_u16());
+        anyhow::bail!(tr!(
+            "moderation.desktop.kick.answer",
+            status = response.status().as_u16()
+        ));
     }
     Ok(response.json().await?)
 }
@@ -82,22 +86,24 @@ async fn request(method: Method, path: &str, body: Option<Value>) -> anyhow::Res
         return Err(match answer.status {
             401 => user_error(
                 409,
-                "A tu cuenta de Kick le faltan permisos. Vuelve a conectarla desde tu perfil y acéptalos todos.",
+                tr!("moderation.desktop.kick.yourKickAccountIsMissingPermissionsReconnect"),
             ),
             403 => user_error(
                 403,
-                format!(
-                    "Kick ha denegado la acción: comprueba que eres moderador del canal. {details}"
+                tr!(
+                    "moderation.desktop.kick.kickDeniedTheActionCheckThatYou",
+                    details = details
                 )
                 .trim()
                 .to_string(),
             ),
             status => user_error(
                 if status == 429 { 429 } else { 502 },
-                format!(
-                    "Error de Kick ({status}): {}",
-                    if details.is_empty() {
-                        "sin detalles"
+                tr!(
+                    "moderation.desktop.kick.kickError2",
+                    status = status,
+                    details = if details.is_empty() {
+                        tr!("moderation.desktop.kick.noDetails")
                     } else {
                         details
                     }
@@ -300,13 +306,15 @@ pub async fn is_moderator(login: &str) -> anyhow::Result<bool> {
         .into_iter()
         .next();
     let checked: anyhow::Result<bool> = async {
-        let account = account.ok_or_else(|| anyhow::anyhow!("Kick no ha devuelto la cuenta"))?;
+        let account = account.ok_or_else(|| {
+            anyhow::anyhow!(tr!("moderation.desktop.kick.kickDidntReturnTheAccount"))
+        })?;
         let found = member(login, &text(&account["name"])).await?;
         let Some(moderator) = found["is_moderator"].as_bool() else {
-            anyhow::bail!("Respuesta inesperada");
+            anyhow::bail!(tr!("moderation.desktop.kick.unexpectedAnswer"));
         };
         if text(&found["id"]) != text(&account["user_id"]) {
-            anyhow::bail!("Respuesta inesperada");
+            anyhow::bail!(tr!("moderation.desktop.kick.unexpectedAnswer"));
         }
         Ok(moderator || found["is_channel_owner"].as_bool() == Some(true))
     }
@@ -315,7 +323,7 @@ pub async fn is_moderator(login: &str) -> anyhow::Result<bool> {
         tracing::error!("[Kick] No se pudo comprobar si la cuenta modera {login}: {e}");
         user_error(
             502,
-            "No se ha podido comprobar en Kick si eres moderador de ese canal. Inténtalo de nuevo en unos minutos.",
+            tr!("moderation.desktop.kick.couldntCheckOnKickWhetherYouAre"),
         )
     })
 }
@@ -403,7 +411,7 @@ pub async fn send_message(
     )
     .await?;
     if result["is_sent"].as_bool() == Some(false) {
-        return Err(user_error(422, "Kick no ha enviado el mensaje."));
+        return Err(user_error(422, tr!("desktop.kick.kickDidntSendTheMessage")));
     }
     Ok(())
 }
@@ -421,10 +429,10 @@ pub async fn open_chat(channel_id: &str) -> anyhow::Result<Value> {
             .send()
             .await?;
         if !response.status().is_success() {
-            anyhow::bail!(
-                "El backend no ha activado el chat de Kick (HTTP {})",
-                response.status().as_u16()
-            );
+            anyhow::bail!(tr!(
+                "moderation.desktop.kick.theBackendDidntTurnOnTheKick",
+                status = response.status().as_u16()
+            ));
         }
         Ok(response.json().await?)
     }
@@ -433,7 +441,7 @@ pub async fn open_chat(channel_id: &str) -> anyhow::Result<Value> {
         tracing::error!("[Kick] No se pudo abrir el chat de {channel_id}: {e}");
         user_error(
             502,
-            "No se puede recibir el chat de Kick en este momento. Se volverá a intentar automáticamente.",
+            tr!("moderation.desktop.kick.theKickChatCantBeReceivedRight"),
         )
     })
 }
@@ -500,7 +508,7 @@ pub async fn update_stream_info(
     if channel_id != accounts::account_id(KICK).await? {
         return Err(user_error(
             403,
-            "Kick solo deja cambiar el título y la categoría del canal propio desde otras aplicaciones.",
+            tr!("moderation.desktop.kick.kickOnlyLetsYouChangeTheTitle"),
         ));
     }
     if let Some(title) = &changes.title
@@ -508,7 +516,10 @@ pub async fn update_stream_info(
     {
         return Err(user_error(
             400,
-            format!("El título de Kick no puede superar los {MAX_KICK_TITLE} caracteres."),
+            tr!(
+                "moderation.desktop.kick.theKickTitleCantBeLongerThan",
+                max = MAX_KICK_TITLE
+            ),
         ));
     }
     let mut body = Map::new();
@@ -554,18 +565,18 @@ pub async fn search_categories(query: &str) -> anyhow::Result<Vec<Value>> {
 /// What Kick answers when it doesn't start the ad break, for the user.
 fn ad_break_error(code: &str) -> Option<&'static str> {
     Some(match code {
-        "CHANNEL_IS_NOT_LIVE" => "El canal no está en directo.",
+        "CHANNEL_IS_NOT_LIVE" => tr!("desktop.kick.theChannelIsNotLive"),
         "CHANNEL_NOT_OPTED_IN" => {
-            "El canal no tiene activados los anuncios de Kick: actívalos en su panel de creador."
+            tr!("desktop.kick.theChannelDoesntHaveKickAdsTurned")
         }
-        "ADS_BLOCKED" => "Kick tiene bloqueados los anuncios en este canal.",
-        "ADS_RESTRICTED" => "Kick no deja poner anuncios en este canal ahora mismo.",
-        "AD_BREAK_ACTIVE" => "Ya hay una pausa publicitaria en marcha.",
+        "ADS_BLOCKED" => tr!("desktop.kick.kickHasBlockedAdsOnThisChannel"),
+        "ADS_RESTRICTED" => tr!("desktop.kick.kickDoesntAllowAdsOnThisChannel"),
+        "AD_BREAK_ACTIVE" => tr!("desktop.kick.anAdBreakIsAlreadyRunning"),
         "MAX_AD_BREAKS_REACHED" => {
-            "No quedan pausas publicitarias: se ha llegado al máximo que deja Kick."
+            tr!("desktop.kick.thereAreNoAdBreaksLeftThe")
         }
         "AUTO_ADS_ACTIVE" => {
-            "El canal tiene los anuncios automáticos: Kick no deja lanzarlos a mano."
+            tr!("desktop.kick.theChannelHasAutomaticAdsKickDoesnt")
         }
         _ => return None,
     })
@@ -577,7 +588,11 @@ pub async fn start_ad_break(seconds: i64) -> anyhow::Result<Option<i64>> {
     if !(min..=max).contains(&seconds) {
         return Err(user_error(
             400,
-            format!("En Kick las pausas publicitarias duran de {min} a {max} s."),
+            tr!(
+                "desktop.kick.onKickAdBreaksLastFromTo",
+                min = min,
+                max = max
+            ),
         ));
     }
     let body = json!({
@@ -600,13 +615,16 @@ pub async fn start_ad_break(seconds: i64) -> anyhow::Result<Option<i64>> {
     Err(match answer.status {
         401 | 403 => user_error(
             409,
-            "Para lanzar pausas publicitarias, vuelve a conectar Kick desde tu perfil y concede el permiso de los anuncios.",
+            tr!("moderation.desktop.kick.toStartAdBreaksReconnectKickFrom"),
         ),
         status => user_error(
             502,
-            format!(
-                "Error de Kick ({status}): {}",
-                answer.body["message"].as_str().unwrap_or("sin detalles")
+            tr!(
+                "moderation.desktop.kick.kickError",
+                status = status,
+                message = answer.body["message"]
+                    .as_str()
+                    .unwrap_or(tr!("moderation.desktop.kick.noDetails"))
             ),
         ),
     })
@@ -644,12 +662,12 @@ pub fn reward_fields(body: &Value, create: bool) -> anyhow::Result<Value> {
         if title.is_empty() || title.chars().count() > 50 {
             return Err(user_error(
                 400,
-                "El nombre debe tener entre 1 y 50 caracteres.",
+                tr!("desktop.kick.theNameMustHaveBetween1And"),
             ));
         }
         fields.insert("title".into(), json!(title));
     } else if create {
-        return Err(user_error(400, "Escribe el nombre de la recompensa."));
+        return Err(user_error(400, tr!("desktop.kick.enterTheNameOfTheReward")));
     }
 
     match body.get("cost") {
@@ -657,9 +675,14 @@ pub fn reward_fields(body: &Value, create: bool) -> anyhow::Result<Value> {
             Some(cost) if cost >= 1 && body["cost"].as_f64() == Some(cost as f64) => {
                 fields.insert("cost".into(), json!(cost));
             }
-            _ => return Err(user_error(400, "El coste debe ser de al menos 1 punto.")),
+            _ => return Err(user_error(400, tr!("desktop.kick.theCostMustBeAtLeast1"))),
         },
-        _ if create => return Err(user_error(400, "Indica cuántos puntos cuesta.")),
+        _ if create => {
+            return Err(user_error(
+                400,
+                tr!("desktop.kick.enterHowManyPointsItCosts"),
+            ));
+        }
         _ => {}
     }
 
@@ -667,7 +690,7 @@ pub fn reward_fields(body: &Value, create: bool) -> anyhow::Result<Value> {
         if description.chars().count() > 200 {
             return Err(user_error(
                 400,
-                "La descripción no puede pasar de 200 caracteres.",
+                tr!("desktop.kick.theDescriptionCantBeLongerThan200"),
             ));
         }
         fields.insert("description".into(), json!(description.trim()));
@@ -678,7 +701,12 @@ pub fn reward_fields(body: &Value, create: bool) -> anyhow::Result<Value> {
             Some(color) => {
                 fields.insert("background_color".into(), json!(color));
             }
-            None => return Err(user_error(400, "El color debe ser como #00e701.")),
+            None => {
+                return Err(user_error(
+                    400,
+                    tr!("desktop.kick.theColorMustLookLike00e701"),
+                ));
+            }
         }
     }
 
@@ -697,7 +725,7 @@ pub fn reward_fields(body: &Value, create: bool) -> anyhow::Result<Value> {
     }
 
     if fields.is_empty() {
-        return Err(user_error(400, "No hay nada que cambiar."));
+        return Err(user_error(400, tr!("desktop.api.thereIsNothingToChange")));
     }
     Ok(Value::Object(fields))
 }
@@ -710,12 +738,12 @@ pub async fn create_reward(fields: Value) -> anyhow::Result<()> {
 /// Kick only lets change or delete the rewards created by the same application.
 async fn change_reward(method: Method, id: &str, fields: Option<Value>) -> anyhow::Result<()> {
     if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric()) {
-        return Err(user_error(400, "La recompensa no es válida."));
+        return Err(user_error(400, tr!("desktop.kick.theRewardIsNotValid")));
     }
     match request(method, &format!("/channels/rewards/{id}"), fields).await {
         Err(e) if super::error_parts(&e).0 == 403 => Err(user_error(
             403,
-            "Kick solo deja editar o borrar las recompensas creadas desde Wavyn: esta se cambia en su panel.",
+            tr!("desktop.kick.kickOnlyLetsYouEditOrDelete"),
         )),
         result => result.map(|_| ()),
     }

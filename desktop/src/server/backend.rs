@@ -2,6 +2,7 @@
 //! the profile kept there until 0.2.34 (store.rs). The app proves who it is with the token of each account connected,
 //! in its header.
 
+use crate::i18n::tr;
 use std::time::Duration;
 
 use reqwest::Method;
@@ -54,7 +55,7 @@ async fn send_once(
         tracing::error!("[Backend] {method} {path}: {e}");
         user_error(
             502,
-            "No se ha podido conectar con el servidor de Wavyn. Inténtalo de nuevo en unos minutos.",
+            tr!("moderation.desktop.backend.couldntConnectToTheWavynServerTry"),
         )
     })?;
     let status = response.status().as_u16();
@@ -69,7 +70,7 @@ pub async fn call(method: Method, path: &str, body: Option<Value>) -> anyhow::Re
     if tokens.is_empty() {
         return Err(user_error(
             401,
-            "Conecta una cuenta de Twitch, Kick o YouTube.",
+            tr!("moderation.desktop.backend.connectATwitchKickOrYoutubeAccount"),
         ));
     }
     let (mut status, mut data) = send_once(&method, path, body.as_ref(), &tokens).await?;
@@ -90,10 +91,12 @@ pub async fn call(method: Method, path: &str, body: Option<Value>) -> anyhow::Re
         }
     }
     if !(200..300).contains(&status) {
-        let message = data["error"]
-            .as_str()
-            .map(String::from)
-            .unwrap_or_else(|| format!("El servidor de Wavyn ha respondido con HTTP {status}."));
+        let message = data["error"].as_str().map(String::from).unwrap_or_else(|| {
+            tr!(
+                "moderation.desktop.backend.theWavynServerAnsweredWithHttp",
+                status = status
+            )
+        });
         return Err(user_error(status, message));
     }
     Ok(data)

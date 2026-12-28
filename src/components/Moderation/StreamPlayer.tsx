@@ -1,6 +1,7 @@
 // src/components/Moderation/StreamPlayer.tsx
 
 import { Platform } from "@wavyn/core/shared/Platform";
+import { t } from "@wavyn/core/i18n";
 import type { Channel, ModeratedPlatform } from "@/shared/Profile";
 
 function getPlayerUrl(platform: ModeratedPlatform, login: string) {
@@ -25,7 +26,7 @@ export default function StreamPlayer({ platform, channel }: Readonly<{ platform:
             key={platform}
             className="moderation-player"
             src={getPlayerUrl(platform, channel.login)}
-            title={`Directo de ${channel.name}`}
+            title={t("moderation.streamPlayer.sStream", { name: channel.name })}
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen
         />

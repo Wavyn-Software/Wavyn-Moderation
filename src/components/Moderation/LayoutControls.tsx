@@ -2,6 +2,7 @@
 
 import { Check, Lock, LockOpen, Plus, RotateCcw } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import type { Module } from "@/components/Moderation/ModuleGrid";
 import {
     addModule,
@@ -44,17 +45,17 @@ export default function LayoutControls({
                         <button
                             type="button"
                             className="panel-button"
-                            title="Volver a las secciones, el orden y el tamaño originales"
+                            title={t("moderation.layoutControls.goBackToTheOriginalSections")}
                             onClick={onReset}
                         >
                             <RotateCcw size={14} />
-                            Restablecer
+                            {t("common.reset")}
                         </button>
                     )}
 
                     <fieldset
                         className="moderation-tabs moderation-sections"
-                        aria-label="Secciones de la página"
+                        aria-label={t("moderation.layoutControls.pageSections")}
                     >
                         {MODULE_IDS.map(id => {
                             const module = modules[id];
@@ -65,10 +66,10 @@ export default function LayoutControls({
                             const StateIcon = !removable ? Lock : present ? Check : Plus;
                             const { icon: ModuleIcon, title } = module;
                             const hint = !removable
-                                ? "no se puede quitar"
+                                ? t("moderation.layoutControls.cantBeRemoved")
                                 : present
-                                  ? "quitar de la página"
-                                  : "añadir a la página";
+                                  ? t("moderation.layoutControls.removeFromThePage")
+                                  : t("moderation.layoutControls.addToThePage");
 
                             return (
                                 <button
@@ -99,11 +100,11 @@ export default function LayoutControls({
                 type="button"
                 className="panel-button moderation-lock"
                 aria-pressed={!editing}
-                aria-label="Bloquear la edición de la página"
+                aria-label={t("moderation.layoutControls.lockPageEditing")}
                 title={
                     editing
-                        ? "Bloquear la edición"
-                        : "Desbloquear para mover las secciones, cambiar su tamaño, añadirlas o quitarlas"
+                        ? t("moderation.layoutControls.lockEditing")
+                        : t("moderation.layoutControls.unlockToMoveTheSectionsResize")
                 }
                 onClick={() => onEditingChange(!editing)}
             >

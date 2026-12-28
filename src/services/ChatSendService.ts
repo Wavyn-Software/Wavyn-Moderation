@@ -2,6 +2,7 @@
 
 import { apiRequest } from "@wavyn/core/lib/api";
 import type { SendPlatform, SendResult } from "@wavyn/core/lib/chat/send";
+import { t } from "@wavyn/core/i18n";
 import type { Channels } from "@/shared/Profile";
 
 /** Envía un mensaje nuevo al chat del canal de cada plataforma, con la cuenta vinculada. */
@@ -12,7 +13,7 @@ export function sendChatMessage(channels: Channels, platforms: SendPlatform[], t
                 await apiRequest("/api/chat/send", {
                     method: "POST",
                     body: { platform, channelId: channels[platform]?.id, text },
-                    fallbackError: "No se pudo enviar el mensaje."
+                    fallbackError: t("moderation.chatSendService.couldntSendTheMessage")
                 });
 
                 return { platform, success: true };

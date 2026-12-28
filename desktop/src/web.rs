@@ -1,6 +1,7 @@
 //! The HTTP server of the app (localhost:5190): the page (the SPA of pnpm build, build/client), the files of public/ and
 //! the API of the server (/api, server/api.rs).
 
+use crate::i18n::tr;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
@@ -62,7 +63,11 @@ async fn forward(app: &App, base: &str, request: Request) -> Response {
         Ok(response) => response,
         Err(error) => {
             tracing::warn!("{base} no responde: {error}");
-            return (StatusCode::BAD_GATEWAY, "Vite no responde (pnpm dev:web).").into_response();
+            return (
+                StatusCode::BAD_GATEWAY,
+                tr!("desktop.app.viteIsNotRespondingPnpmDevWeb"),
+            )
+                .into_response();
         }
     };
     let status =
@@ -90,7 +95,22 @@ async fn page(State(app): State<Arc<App>>, request: Request) -> Response {
         return StatusCode::METHOD_NOT_ALLOWED.into_response();
     }
     if app.vite {
-        return forward(&app, VITE, request).await;
+        let response = forward(&app, VITE, request).await;
+        let is_page = response
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .is_some_and(|kind| kind.as_bytes().starts_with(b"text/html"));
+        if !is_page {
+            return response;
+        }
+        // The page in its language, as the installed one below
+        let (mut parts, body) = response.into_parts();
+        let html = axum::body::to_bytes(body, usize::MAX)
+            .await
+            .unwrap_or_default();
+        parts.headers.remove(header::CONTENT_LENGTH);
+        let html = crate::i18n::page(&String::from_utf8_lossy(&html));
+        return Response::from_parts(parts, Body::from(html));
     }
 
     let path = request.uri().path().to_string();
@@ -124,14 +144,14 @@ async fn page(State(app): State<Arc<App>>, request: Request) -> Response {
                 (header::CONTENT_TYPE, "text/html; charset=utf-8"),
                 (header::CACHE_CONTROL, "no-cache"),
             ],
-            html,
+            crate::i18n::page(&String::from_utf8_lossy(&html)),
         )
             .into_response(),
         Err(error) => {
             tracing::error!("No se encuentra la página de la aplicación: {error}");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "Falta la página de la aplicación. Vuelve a instalar Wavyn - Moderation.",
+                tr!("moderation.desktop.app.thePageOfTheApplicationIsMissing"),
             )
                 .into_response()
         }

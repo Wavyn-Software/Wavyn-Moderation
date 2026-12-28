@@ -4,6 +4,7 @@ import { CalendarDays, CheckCircle2, CircleCheck, Download, LoaderCircle, Refres
 import { Link } from "react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { formatNumber, t } from "@wavyn/core/i18n";
 import type { Route } from "./+types/update";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import Skeleton from "@wavyn/core/components/ui/Skeleton";
@@ -11,7 +12,7 @@ import ChangelogDataComponent from "@wavyn/core/components/Update/ChangelogDataC
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import { APP_VERSION } from "@/config/app";
 
-export const meta: Route.MetaFunction = () => [{ title: "Actualización · Wavyn - Moderation" }];
+export const meta: Route.MetaFunction = () => [{ title: t("moderation.update.updateWavynModeration") }];
 
 type VersionResponse = {
     version: string;
@@ -109,7 +110,8 @@ export default function UpdatePage() {
         // la dirección para que recargar no lo vuelva a avisar.
         const fromUrl = new URLSearchParams(window.location.search).get("updated");
 
-        if (fromUrl !== null) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+        if (fromUrl !== null)
+            window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
 
         const updatedVersion = fromUrl ?? readStorage("sessionStorage", UPDATED_VERSION_STORAGE_KEY);
 
@@ -118,8 +120,10 @@ export default function UpdatePage() {
         writeStorage("sessionStorage", UPDATED_VERSION_STORAGE_KEY, null);
 
         toast.success({
-            title: "Aplicación actualizada",
-            message: updatedVersion ? `Wavyn - Moderation se ha actualizado a la v${updatedVersion}.` : undefined
+            title: t("moderation.update.appUpdated"),
+            message: updatedVersion
+                ? t("moderation.update.wavynModerationHasBeenUpdatedTo", { version: updatedVersion })
+                : undefined
         });
     }, [toast]);
 
@@ -183,7 +187,7 @@ export default function UpdatePage() {
             const data = (await response.json()) as VersionResponse;
 
             if (!data.version) {
-                throw new Error("La respuesta no contiene una versión.");
+                throw new Error(t("moderation.update.theResponseDoesntContainAVersion"));
             }
 
             setLatestVersion(data.version);
@@ -339,8 +343,8 @@ export default function UpdatePage() {
     return (
         <main className="update-page">
             <PageHeader
-                title="Actualización"
-                subtitle="Comprueba si existe una nueva versión de Wavyn - Moderation."
+                title={t("moderation.update.update")}
+                subtitle={t("moderation.update.checkWhetherThereIsANew")}
             />
 
             <div className="update-page-workspace">
@@ -351,17 +355,17 @@ export default function UpdatePage() {
                         </div>
 
                         <div className="update-card-header-content">
-                            <h2>Actualización de Wavyn - Moderation</h2>
+                            <h2>{t("moderation.update.wavynModerationUpdate")}</h2>
 
-                            <p>Consulta y gestiona la versión de la aplicación.</p>
+                            <p>{t("moderation.update.checkAndManageTheAppVersion")}</p>
                         </div>
                     </div>
 
                     <div className="update-card-body">
                         <div className="update-info">
-                            <InfoRow label="Versión instalada">v{currentVersion}</InfoRow>
+                            <InfoRow label={t("moderation.update.installedVersion")}>v{currentVersion}</InfoRow>
 
-                            <InfoRow label="Última versión">
+                            <InfoRow label={t("moderation.update.latestVersion")}>
                                 {isChecking ? (
                                     <Skeleton
                                         width={48}
@@ -391,16 +395,16 @@ export default function UpdatePage() {
                                 </div>
 
                                 <div className="update-info-row-content">
-                                    <span className="update-info-row-label">Estado</span>
+                                    <span className="update-info-row-label">{t("moderation.update.status")}</span>
 
                                     <span className="update-info-row-value">
-                                        {isChecking && "Comprobando versión..."}
+                                        {isChecking && t("moderation.update.checkingVersion")}
 
-                                        {updateAvailable && "Nueva versión disponible"}
+                                        {updateAvailable && t("moderation.update.newVersionAvailable")}
 
-                                        {upToDate && "Estás usando la última versión"}
+                                        {upToDate && t("moderation.update.youAreUsingTheLatestVersion")}
 
-                                        {status === "error" && "No se pudo comprobar la versión"}
+                                        {status === "error" && t("moderation.update.couldntCheckTheVersion")}
                                     </span>
                                 </div>
                             </div>
@@ -422,7 +426,9 @@ export default function UpdatePage() {
                                         size={14}
                                         className={isChecking ? "update-status-spinner" : undefined}
                                     />
-                                    {isChecking ? "Buscando actualizaciones..." : "Buscar actualizaciones"}
+                                    {isChecking
+                                        ? t("moderation.update.checkingForUpdates")
+                                        : t("moderation.homePage.checkForUpdates")}
                                 </button>
                             </div>
                         )}
@@ -435,7 +441,7 @@ export default function UpdatePage() {
                                             <div className="update-download-progress-label">
                                                 <Download size={14} />
 
-                                                <span>Descargando actualización...</span>
+                                                <span>{t("moderation.update.downloadingUpdate")}</span>
                                             </div>
 
                                             <span>{Math.round(update.progress)}%</span>
@@ -444,7 +450,7 @@ export default function UpdatePage() {
                                         <div
                                             className="update-download-progress-bar"
                                             role="progressbar"
-                                            aria-label="Descarga de la actualización"
+                                            aria-label={t("moderation.update.updateDownload")}
                                             aria-valuemin={0}
                                             aria-valuemax={100}
                                             aria-valuenow={Math.round(update.progress)}
@@ -459,8 +465,16 @@ export default function UpdatePage() {
 
                                         {update.total > 0 && (
                                             <div className="update-download-progress-size">
-                                                {(update.downloaded / 1024 / 1024).toFixed(1)} MB /{" "}
-                                                {(update.total / 1024 / 1024).toFixed(1)} MB
+                                                {formatNumber(update.downloaded / 1024 / 1024, {
+                                                    minimumFractionDigits: 1,
+                                                    maximumFractionDigits: 1
+                                                })}{" "}
+                                                MB /{" "}
+                                                {formatNumber(update.total / 1024 / 1024, {
+                                                    minimumFractionDigits: 1,
+                                                    maximumFractionDigits: 1
+                                                })}{" "}
+                                                MB
                                             </div>
                                         )}
                                     </div>
@@ -475,7 +489,7 @@ export default function UpdatePage() {
                                         }}
                                     >
                                         <CircleCheck size={14} />
-                                        Instalar actualización
+                                        {t("moderation.update.installUpdate")}
                                     </button>
                                 )}
 
@@ -489,7 +503,7 @@ export default function UpdatePage() {
                                             size={14}
                                             className="update-status-spinner"
                                         />
-                                        Instalando actualización...
+                                        {t("moderation.update.installingUpdate")}
                                     </button>
                                 )}
 
@@ -503,7 +517,7 @@ export default function UpdatePage() {
                                         disabled={updating}
                                     >
                                         <Download size={14} />
-                                        Descargar actualización
+                                        {t("moderation.update.downloadUpdate")}
                                     </button>
                                 )}
 
@@ -516,7 +530,7 @@ export default function UpdatePage() {
                                         }}
                                     >
                                         <RotateCcw size={14} />
-                                        Reintentar descarga
+                                        {t("moderation.update.retryDownload")}
                                     </button>
                                 )}
                             </div>
@@ -532,16 +546,16 @@ export default function UpdatePage() {
                             </div>
 
                             <div className="update-changelog-header-content">
-                                <h2>Último cambio</h2>
+                                <h2>{t("moderation.update.latestChange")}</h2>
 
-                                <p>Novedades de la versión más reciente.</p>
+                                <p>{t("moderation.update.whatsNewInTheMostRecent")}</p>
                             </div>
 
                             <Link
                                 to="/changelog"
                                 className="update-changelog-header-link"
                             >
-                                Ver todos los cambios
+                                {t("moderation.update.seeAllChanges")}
                             </Link>
                         </div>
 
@@ -550,7 +564,7 @@ export default function UpdatePage() {
                                 <div
                                     className="update-changelog-skeleton"
                                     role="status"
-                                    aria-label="Cargando último cambio"
+                                    aria-label={t("moderation.update.loadingLatestChange")}
                                 >
                                     <Skeleton
                                         width={150}
@@ -588,7 +602,7 @@ export default function UpdatePage() {
                                 </>
                             ) : (
                                 <div className="update-changelog-empty">
-                                    <span>No hay información disponible.</span>
+                                    <span>{t("moderation.update.noInformationAvailable")}</span>
                                 </div>
                             )}
                         </div>

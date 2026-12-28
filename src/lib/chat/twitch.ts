@@ -1,5 +1,6 @@
 // src/lib/chat/twitch.ts
 
+import { t } from "@wavyn/core/i18n";
 import ServicesConfig from "@/config/services";
 import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import { type ChatHandlers, type Disconnect, openSocket, type TwitchEventHandlers } from "@/lib/chat/connection";
@@ -148,9 +149,7 @@ const CHEER_TOKEN = /(?<=^|\s)([A-Za-z0-9]*[A-Za-z])(\d+)(?=\s|$)/g;
 export function parseCheers(fragments: ChatFragments, bits: number): ChatFragments {
     if (bits <= 0) return fragments;
 
-    const candidates = fragments.flatMap(fragment =>
-        fragment.type === "text" ? [...fragment.text.matchAll(CHEER_TOKEN)] : []
-    );
+    const candidates = fragments.flatMap(fragment => (fragment.type === "text" ? [...fragment.text.matchAll(CHEER_TOKEN)] : []));
     const total = candidates.reduce((sum, match) => sum + Number(match[2]), 0);
     const isCheer = (prefix: string) => total === bits || CHEER_PREFIXES.has(prefix.toLowerCase());
 
@@ -181,35 +180,34 @@ export function parseCheers(fragments: ChatFragments, bits: number): ChatFragmen
 }
 
 const number = (value: string | undefined) => Number(value) || 0;
-const plural = (count: number, one: string, many: string) => `${count.toLocaleString("es-ES")} ${count === 1 ? one : many}`;
 
 function tier(plan: string | undefined) {
     if (plan === "Prime") return "Prime";
 
-    return `nivel ${plan === "3000" ? 3 : plan === "2000" ? 2 : 1}`;
+    return t("moderation.twitch.tier", { tier: plan === "3000" ? 3 : plan === "2000" ? 2 : 1 });
 }
 
 /** El aviso de un USERNOTICE (suscripciones, regalos, raids, anuncios). */
 export function describeNotice(tags: Tags): ChatEvent {
-    const name = tags["display-name"] || tags.login || "Anónimo";
+    const name = tags["display-name"] || tags.login || t("moderation.twitch.anonymous");
     const plan = tier(tags["msg-param-sub-plan"]);
 
     switch (tags["msg-id"]) {
         case "sub":
-            return { kind: "subscription", text: `${name} se ha suscrito con ${plan}` };
+            return { kind: "subscription", text: t("moderation.twitch.subscribedWith", { name, plan }) };
         case "resub": {
             const months = number(tags["msg-param-cumulative-months"]);
-            return { kind: "resubscription", text: `${name} ha renovado con ${plan}. ¡Lleva ${plural(months, "mes", "meses")}!` };
+            return { kind: "resubscription", text: t("moderation.twitch.resub", { name, plan, count: months }) };
         }
         case "subgift": {
             const recipient = tags["msg-param-recipient-display-name"] || tags["msg-param-recipient-user-name"];
-            return { kind: "gift", text: `${name} ha regalado una suscripción de ${plan} a ${recipient}`, amount: 1 };
+            return { kind: "gift", text: t("moderation.twitch.giftedASubscriptionTo", { name, plan, recipient }), amount: 1 };
         }
         case "submysterygift": {
             const count = number(tags["msg-param-mass-gift-count"]);
             return {
                 kind: "community-gift",
-                text: `${name} ha regalado ${plural(count, "suscripción", "suscripciones")} de ${plan} a la comunidad`,
+                text: t("moderation.twitch.gifts", { name, plan, count }),
                 amount: count
             };
         }
@@ -217,14 +215,14 @@ export function describeNotice(tags: Tags): ChatEvent {
             const viewers = number(tags["msg-param-viewerCount"]);
             return {
                 kind: "raid",
-                text: `${tags["msg-param-displayName"] || name} ha hecho un raid con ${plural(viewers, "espectador", "espectadores")}`,
+                text: t("moderation.twitch.raid", { name: tags["msg-param-displayName"] || name, count: viewers }),
                 amount: viewers
             };
         }
         case "announcement":
-            return { kind: "announcement", text: `Anuncio de ${name}` };
+            return { kind: "announcement", text: t("moderation.twitch.announcementFrom", { name }) };
         default:
-            return { kind: "other", text: tags["system-msg"] || `Aviso de ${name}` };
+            return { kind: "other", text: tags["system-msg"] || t("moderation.twitch.noticeFrom", { name }) };
     }
 }
 
@@ -246,7 +244,7 @@ function getSource(tags: Tags): ChatMessage["source"] {
     const known = sources.get(id);
     if (known) return known;
 
-    const unknown = { id, login: "", displayName: "otro canal" };
+    const unknown = { id, login: "", displayName: t("moderation.twitch.anotherChannel") };
     sources.set(id, unknown);
 
     void apiRequest<Channel | null>(`/api/twitch/users?id=${id}`)
@@ -261,7 +259,7 @@ function getSource(tags: Tags): ChatMessage["source"] {
 export function toMessage({ tags, params }: IrcMessage, badges: Record<string, string>): ChatMessage {
     // "/me hace algo" llega como \u0001ACTION hace algo\u0001.
     const text = (params[1] ?? "").replace(/^\u0001ACTION (.*)\u0001$/, "$1");
-    const name = tags["display-name"] || tags.login || "Anónimo";
+    const name = tags["display-name"] || tags.login || t("moderation.twitch.anonymous");
     const badgeIds = (tags.badges ?? "").split(",").filter(Boolean);
     const bits = number(tags.bits);
 
@@ -282,9 +280,10 @@ export function toMessage({ tags, params }: IrcMessage, badges: Record<string, s
         fragments: parseCheers(parseEmotes(text, tags.emotes ?? ""), bits)
     };
 
-    if (bits > 0) message.event = { kind: "bits", text: `${name} ha enviado ${plural(bits, "bit", "bits")}`, amount: bits };
+    if (bits > 0) message.event = { kind: "bits", text: t("moderation.twitch.bits", { name, count: bits }), amount: bits };
     // Solo llegan por el chat los canjes de recompensas que piden un texto. No dice de cuál es.
-    else if (tags["custom-reward-id"]) message.event = { kind: "redemption", text: `${name} ha reclamado una recompensa` };
+    else if (tags["custom-reward-id"])
+        message.event = { kind: "redemption", text: t("moderation.twitch.redeemedAReward", { name }) };
 
     return message;
 }
@@ -323,7 +322,7 @@ export function connectTwitchChat(channel: Channel, handlers: ChatHandlers): Dis
                 break;
             case "NOTICE":
                 if (tags["msg-id"] === "msg_channel_suspended") {
-                    handlers.onStatus({ state: "error", error: "Este canal de Twitch no existe o está suspendido." });
+                    handlers.onStatus({ state: "error", error: t("moderation.twitch.thisTwitchChannelDoesntExistOr") });
                 }
                 break;
             case "PRIVMSG": {
@@ -482,7 +481,10 @@ export function connectTwitchEvents(channel: Channel, handlers: TwitchEventHandl
             handlers.onAvailable(events);
         } catch (error) {
             console.warn("[Twitch] Los avisos de moderación no están disponibles en este canal:", error);
-            handlers.onAvailable(null, error instanceof Error ? error.message : "Los avisos de Twitch no están disponibles.");
+            handlers.onAvailable(
+                null,
+                error instanceof Error ? error.message : t("moderation.twitch.twitchNoticesAreNotAvailable")
+            );
 
             // Sin ser moderador del canal (o sin el permiso) no hay avisos; el chat funciona igual. Con cualquier otro
             // fallo, Twitch cierra la conexión sin suscripciones y se vuelve a intentar.
@@ -532,7 +534,7 @@ export function connectTwitchEvents(channel: Channel, handlers: TwitchEventHandl
                 handlers.onFollow({
                     id,
                     kind: "follow",
-                    text: `${event.user_name} ha empezado a seguir el canal`,
+                    text: t("moderation.twitch.startedFollowingTheChannel", { user_name: event.user_name }),
                     timestamp: Date.parse(event.followed_at ?? "") || at
                 });
                 break;

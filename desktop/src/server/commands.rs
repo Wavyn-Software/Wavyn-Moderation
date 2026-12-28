@@ -1,6 +1,7 @@
 //! The commands of the chat field (/title, /slow 30, /ban...) in the chats chosen (src/.server/commands.ts of the web).
 //! The page parses the text (src/shared/ChatCommands.ts) and sends the command already read.
 
+use crate::i18n::tr;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -105,7 +106,10 @@ fn failed(platform: &str, error: impl Into<String>, link: Option<String>) -> Val
 fn kick_chat(login: &str, what: &str) -> Value {
     failed(
         KICK,
-        format!("Kick no deja {what} desde otras aplicaciones: se abre su chat."),
+        tr!(
+            "desktop.commands.kickDoesntLetOtherAppsItsChat",
+            what = what
+        ),
         Some(kick::popout_chat_url(login)),
     )
 }
@@ -116,7 +120,7 @@ async fn user_id(target: &CommandTarget, name: &str) -> anyhow::Result<String> {
     } else {
         kick::get_user_id_by_name(&target.login, name).await
     };
-    found.ok_or_else(|| user_error(404, format!("No se ha encontrado al usuario {name}.")))
+    found.ok_or_else(|| user_error(404, tr!("desktop.commands.userWasNotFound", name = name)))
 }
 
 /// The category with that name, or else the first one found.
@@ -132,7 +136,7 @@ async fn find_category(platform: &str, name: &str) -> anyhow::Result<Value> {
         .find(|item| item["name"].as_str().unwrap_or_default().to_lowercase() == lower)
         .or_else(|| found.first())
         .cloned()
-        .ok_or_else(|| user_error(404, format!("No hay ninguna categoría «{name}».")))
+        .ok_or_else(|| user_error(404, tr!("desktop.commands.thereIsNoCategory", name = name)))
 }
 
 /// If the channel is the one of the account itself: only there Twitch and Kick let change the title and the category.
@@ -145,13 +149,13 @@ fn stream_page(target: &CommandTarget) -> Value {
     if target.platform == TWITCH {
         failed(
             TWITCH,
-            "Twitch solo deja cambiar el título y la categoría al dueño del canal desde otras aplicaciones: se abre su gestor del directo.",
+            tr!("moderation.desktop.commands.twitchOnlyLetsTheChannelOwnerChange"),
             Some(twitch::stream_manager_url(&target.login)),
         )
     } else {
         failed(
             KICK,
-            "Kick solo deja cambiar el título y la categoría del canal propio desde otras aplicaciones: se abre el canal.",
+            tr!("moderation.desktop.commands.kickOnlyLetsYouChangeTheTitle"),
             Some(kick::channel_url(&target.login)),
         )
     }
@@ -184,7 +188,7 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
                 },
             )
             .await?;
-            done(platform, "Título cambiado.")
+            done(platform, tr!("desktop.commands.titleChanged"))
         }
         ChatCommand::Category { text } => {
             if !is_own(target).await? {
@@ -201,39 +205,41 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
             .await?;
             done(
                 platform,
-                format!(
-                    "Categoría: {}.",
-                    category["name"].as_str().unwrap_or_default()
+                tr!(
+                    "moderation.desktop.commands.category",
+                    name = category["name"].as_str().unwrap_or_default()
                 ),
             )
         }
         ChatCommand::Modes { modes } => {
             if is_kick {
-                return Ok(kick_chat(login, "cambiar los modos del chat"));
+                return Ok(kick_chat(login, tr!("desktop.commands.changeTheChatModes")));
             }
             let modes: ChatModes = twitch::read_modes(modes)?;
             twitch::update_chat_modes(channel_id, &modes).await?;
-            done(platform, "Modo del chat cambiado.")
+            done(platform, tr!("desktop.commands.chatModeChanged"))
         }
         ChatCommand::Shield { active } => {
             if is_kick {
-                return Ok(kick_chat(login, "activar el modo escudo"));
+                return Ok(kick_chat(login, tr!("desktop.commands.turnOnShieldMode")));
             }
             twitch::set_shield_mode(channel_id, *active).await?;
             done(
                 platform,
-                format!(
-                    "Modo escudo {}.",
-                    if *active { "activado" } else { "desactivado" }
-                ),
+                if *active {
+                    tr!("desktop.commands.shieldOn")
+                } else {
+                    tr!("desktop.commands.shieldOff")
+                }
+                .to_string(),
             )
         }
         ChatCommand::Clear => {
             if is_kick {
-                return Ok(kick_chat(login, "vaciar el chat"));
+                return Ok(kick_chat(login, tr!("desktop.commands.clearTheChat")));
             }
             twitch::clear_chat(channel_id).await?;
-            done(platform, "Chat vaciado.")
+            done(platform, tr!("desktop.commands.chatCleared"))
         }
         ChatCommand::Announcement { color, text } => {
             // Kick has no announcements: it goes as a message.
@@ -241,46 +247,61 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
                 kick::send_message(channel_id, text, None).await?;
                 return Ok(done(
                     platform,
-                    "Kick no tiene anuncios: se ha enviado como mensaje.",
+                    tr!("desktop.commands.kickHasNoAnnouncementsItWasSent"),
                 ));
             }
             if !ANNOUNCEMENT_COLORS.contains(&color.as_str()) {
-                return Err(user_error(400, "Ese color de anuncio no existe."));
+                return Err(user_error(
+                    400,
+                    tr!("desktop.commands.thatAnnouncementColorDoesntExist"),
+                ));
             }
             twitch::send_announcement(channel_id, text, color).await?;
-            done(platform, "Anuncio enviado.")
+            done(platform, tr!("desktop.commands.announcementSent"))
         }
         ChatCommand::Pin { seconds, text } => {
             if is_kick {
-                return Ok(kick_chat(login, "fijar mensajes"));
+                return Ok(kick_chat(login, tr!("desktop.commands.pinMessages")));
             }
             // Before sending anything: with a duration that isn't valid, the message would go out without being pinned.
             let duration = twitch::pin_duration(seconds.as_ref())?;
             let message_id = twitch::send_message(channel_id, text, None).await?;
             twitch::pin_message(channel_id, &message_id, duration).await?;
-            done(platform, "Mensaje enviado y fijado.")
+            done(platform, tr!("desktop.commands.messageSentAndPinned"))
         }
         ChatCommand::Warn { user, reason } => {
             if is_kick {
-                return Ok(kick_chat(login, "advertir a usuarios"));
+                return Ok(kick_chat(
+                    login,
+                    tr!("moderation.desktop.commands.warnUsers"),
+                ));
             }
             let id = user_id(target, user).await?;
             twitch::warn_user(channel_id, &id, reason).await?;
-            done(platform, format!("Advertencia enviada a {user}."))
+            done(platform, tr!("desktop.commands.warningSentTo", user = user))
         }
         ChatCommand::Shoutout { channel } => {
             if is_kick {
-                return Ok(kick_chat(login, "recomendar otros canales"));
+                return Ok(kick_chat(
+                    login,
+                    tr!("moderation.desktop.commands.shoutOutOtherChannels"),
+                ));
             }
             let id = user_id(target, channel).await?;
             twitch::shoutout(channel_id, &id).await?;
-            done(platform, format!("Recomendación de {channel} enviada."))
+            done(
+                platform,
+                tr!("desktop.commands.shoutoutToSent", channel = channel),
+            )
         }
         ChatCommand::Clip => {
             if is_kick {
-                return Ok(kick_chat(login, "crear clips"));
+                return Ok(kick_chat(
+                    login,
+                    tr!("moderation.desktop.commands.createClips"),
+                ));
             }
-            let mut value = done(platform, "Clip creado.");
+            let mut value = done(platform, tr!("desktop.commands.clipCreated"));
             value["link"] = json!(twitch::create_clip(channel_id).await?);
             value
         }
@@ -289,13 +310,17 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
             if !is_own(target).await? {
                 return Ok(failed(
                     platform,
-                    "Kick solo deja lanzar pausas publicitarias al dueño del canal.",
+                    tr!("moderation.desktop.commands.kickOnlyLetsTheChannelOwnerStart"),
                     None,
                 ));
             }
             let message = match kick::start_ad_break(*length).await? {
-                Some(left) => format!("Pausa publicitaria de {length} s. Quedan {left}."),
-                None => format!("Pausa publicitaria de {length} s."),
+                Some(left) => tr!(
+                    "desktop.commands.sAdBreakLeft",
+                    length = length,
+                    left = left
+                ),
+                None => tr!("desktop.commands.sAdBreak", length = length),
             };
             done(platform, message)
         }
@@ -306,7 +331,7 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
         | ChatCommand::Vip { .. }
         | ChatCommand::Mod { .. } => {
             if is_kick {
-                return Ok(kick_chat(login, "hacerlo"));
+                return Ok(kick_chat(login, tr!("moderation.desktop.commands.doThat")));
             }
             // Twitch only lets the owner of the channel (and the markers, breaks and raids its editors, in its manager).
             if !is_own(target).await? {
@@ -320,13 +345,13 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
                 return Ok(if manager {
                     failed(
                         platform,
-                        "Twitch solo deja hacerlo al dueño del canal desde otras aplicaciones: se abre su gestor del directo.",
+                        tr!("moderation.desktop.commands.twitchOnlyLetsTheChannelOwnerDo2"),
                         Some(twitch::stream_manager_url(login)),
                     )
                 } else {
                     failed(
                         platform,
-                        "Twitch solo deja hacerlo al dueño del canal.",
+                        tr!("moderation.desktop.commands.twitchOnlyLetsTheChannelOwnerDo"),
                         None,
                     )
                 });
@@ -340,7 +365,7 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
             } else {
                 twitch::ban_user(channel_id, &id, None, reason.as_deref()).await?;
             }
-            done(platform, format!("{user} baneado."))
+            done(platform, tr!("desktop.commands.banned", user = user))
         }
         ChatCommand::Timeout {
             user,
@@ -354,7 +379,7 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
             } else {
                 twitch::ban_user(channel_id, &id, Some(*seconds), reason.as_deref()).await?;
             }
-            done(platform, format!("Timeout a {user}."))
+            done(platform, tr!("desktop.commands.timedOut", user = user))
         }
         ChatCommand::Unban { user } => {
             let id = user_id(target, user).await?;
@@ -363,7 +388,10 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
             } else {
                 twitch::unban_user(channel_id, &id).await?;
             }
-            done(platform, format!("Sanción de {user} quitada."))
+            done(
+                platform,
+                tr!("desktop.commands.sSanctionRemoved", user = user),
+            )
         }
     })
 }
@@ -374,40 +402,43 @@ async fn run_own_twitch(target: &CommandTarget, command: &ChatCommand) -> anyhow
     Ok(match command {
         ChatCommand::Marker { note } => {
             twitch::create_marker(channel_id, note.as_deref()).await?;
-            "Marcador creado.".into()
+            tr!("desktop.commands.markerCreated").into()
         }
         ChatCommand::Commercial { length } => {
             twitch::start_commercial(channel_id, *length).await?;
-            format!("Pausa publicitaria de {length} s.")
+            tr!("desktop.commands.sAdBreak", length = length)
         }
         ChatCommand::Raid { channel } => {
             twitch::start_raid(channel_id, &user_id(target, channel).await?).await?;
-            format!("Raid a {channel} preparada: sale en 90 s o al confirmarla en Twitch.")
+            tr!(
+                "desktop.commands.raidToReadyItStartsIn90",
+                channel = channel
+            )
         }
         ChatCommand::Unraid => {
             twitch::cancel_raid(channel_id).await?;
-            "Raid cancelada.".into()
+            tr!("desktop.commands.raidCanceled").into()
         }
         ChatCommand::Vip { user, on } => {
             twitch::set_vip(channel_id, &user_id(target, user).await?, *on).await?;
             if *on {
-                format!("{user} ahora es VIP.")
+                tr!("desktop.commands.vipOn", user = user)
             } else {
-                format!("{user} ya no es VIP.")
+                tr!("desktop.commands.vipOff", user = user)
             }
         }
         ChatCommand::Mod { user, on } => {
             twitch::set_moderator(channel_id, &user_id(target, user).await?, *on).await?;
             if *on {
-                format!("{user} ahora es moderador.")
+                tr!("desktop.commands.modOn", user = user)
             } else {
-                format!("{user} ya no es moderador.")
+                tr!("desktop.commands.modOff", user = user)
             }
         }
         _ => {
             return Err(user_error(
                 400,
-                "Ese comando no es de los del dueño del canal.",
+                tr!("moderation.desktop.commands.thatCommandIsNotOneOfThe"),
             ));
         }
     })
@@ -426,7 +457,7 @@ pub async fn run_command(targets: &[CommandTarget], command: &ChatCommand) -> Ve
                 failed(
                     target.platform,
                     if status == 500 {
-                        "Ha ocurrido un error inesperado.".to_string()
+                        tr!("moderation.desktop.commands.anUnexpectedErrorHasOccurred").to_string()
                     } else {
                         message
                     },

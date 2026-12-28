@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { apiRequest } from "@wavyn/core/lib/api";
+import { t } from "@wavyn/core/i18n";
 import type { LiveResponse, LiveTarget } from "@/shared/Live";
 
 const REFRESH_MS = 60_000;
@@ -34,7 +35,7 @@ export default function useLiveTargets() {
                 if (closed) return;
 
                 setTargets(current => current ?? []);
-                setErrors(["No se han podido cargar los directos. Se volverá a intentar en un minuto."]);
+                setErrors([t("moderation.liveTargets.couldntLoadTheStreamsTryingAgain")]);
             }
         }
 

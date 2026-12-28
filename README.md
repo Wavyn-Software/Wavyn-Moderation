@@ -124,6 +124,14 @@ Cada push a `dev` sube la versión con GitHub Actions según los mensajes de los
 | `feat:`, `feature:`, `add:`, `new:` | MINOR |
 | Los demás (también `feat(ámbito):`) | PATCH |
 
+El changelog sale en todos los idiomas: en español, el asunto del commit; en inglés, una línea al final del mensaje:
+
+```text
+feat(chat): emotes de 7TV en el Multi Chat
+
+Changelog-en: feat(chat): 7TV emotes in the Multi Chat
+```
+
 `pnpm desktop:dist` integra `dev` en `main`, crea el instalador, lo sube y avisa a las aplicaciones abiertas. Usa estas
 variables de `.env`: `WAVYN_APP_GITHUB_TOKEN`, `WAVYN_APP_SFTP_*`, `WAVYN_MODERATION_SFTP_DIRECTORY`, `REDIS_WS_URL` y
 `REDIS_TOKEN`.

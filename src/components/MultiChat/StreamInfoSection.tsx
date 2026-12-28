@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import CoreStreamInfoSection from "@wavyn/core/components/MultiChat/StreamInfoSection";
 import type { StreamInfoChanges, StreamInfoPlatform } from "@wavyn/core/shared/StreamInfo";
 
+import { t } from "@wavyn/core/i18n";
 import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
 import type { Channels } from "@/shared/Profile";
 
@@ -19,7 +20,7 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
         <CoreStreamInfoSection
             load={load}
             save={(platform: StreamInfoPlatform, changes: StreamInfoChanges) => saveStreamInfo(channels, platform, changes)}
-            emptyText="Vincula Twitch, Kick o YouTube para cambiar el título del directo."
+            emptyText={t("moderation.streamInfoSection.linkTwitchKickOrYouTubeTo")}
             openLink={url => window.open(url, "_blank", "noopener")}
         />
     );

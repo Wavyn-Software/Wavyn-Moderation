@@ -7,6 +7,7 @@ import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 import { Platform } from "@wavyn/core/shared/Platform";
 
+import { t } from "@wavyn/core/i18n";
 import { signInUrl } from "@/lib/providers";
 import type { Channel } from "@/shared/Profile";
 
@@ -41,7 +42,7 @@ export default function ChatModesModule({ channelId, modes, onChange, shield: an
                 if (!active) return;
 
                 setProblem({
-                    message: error instanceof Error ? error.message : "No se ha podido consultar el modo escudo.",
+                    message: error instanceof Error ? error.message : t("moderation.chatModesModule.couldntCheckShieldMode"),
                     reconnect: error instanceof ApiError && error.status === 409
                 });
             }
@@ -71,14 +72,14 @@ export default function ChatModesModule({ channelId, modes, onChange, shield: an
                 shield={shield}
                 update={update}
                 disabled={problem?.reconnect === true}
-                notice={problem?.reconnect ? "A la cuenta de Twitch le faltan los permisos de los modos del chat." : problem?.message}
+                notice={problem?.reconnect ? t("moderation.chatModesModule.theTwitchAccountIsMissingThe") : problem?.message}
                 reconnect={
                     problem?.reconnect && (
                         <a
                             className="panel-button"
                             href={signInUrl(Platform.Twitch)}
                         >
-                            Vuelve a conectar tu cuenta
+                            {t("moderation.chatModesModule.reconnectYourAccount")}
                         </a>
                     )
                 }

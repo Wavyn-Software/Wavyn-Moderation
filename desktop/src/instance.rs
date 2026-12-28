@@ -2,6 +2,7 @@
 //! as wavyn-moderation://...) passes its arguments to the running one and closes. The running one listens on
 //! 127.0.0.1 on a random port, written with a token in launcher.json.
 
+use crate::i18n::tr;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::Path;
@@ -65,7 +66,7 @@ pub fn forward(launcher: &Path, argv: Vec<String>) -> anyhow::Result<()> {
     let mut response = String::new();
     let _ = stream.read_to_string(&mut response);
     if !response.starts_with("HTTP/1.1 2") {
-        anyhow::bail!("La instancia abierta no ha aceptado los argumentos.");
+        anyhow::bail!(tr!("desktop.app.theOpenInstanceDidntAcceptTheArguments"));
     }
     Ok(())
 }

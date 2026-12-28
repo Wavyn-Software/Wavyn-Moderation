@@ -7,6 +7,7 @@ import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponen
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
 import { apiRequest } from "@wavyn/core/lib/api";
+import { t } from "@wavyn/core/i18n";
 import { PROVIDER_DESCRIPTIONS, PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { type LinkedAccount, type Profile, type Provider, PROVIDER_LABELS, PROVIDERS } from "@/shared/Profile";
 
@@ -27,13 +28,11 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
         setChoosing(provider);
 
         try {
-            onChange(
-                await apiRequest<Profile>("/api/profile/display", { method: "PUT", body: { platform: provider } })
-            );
+            onChange(await apiRequest<Profile>("/api/profile/display", { method: "PUT", body: { platform: provider } }));
         } catch (error) {
             toast.error({
-                title: "No se pudo cambiar la cuenta del perfil",
-                message: error instanceof Error ? error.message : "Error al cambiar la cuenta del perfil."
+                title: t("moderation.accountsSection.couldntChangeTheProfileAccount"),
+                message: error instanceof Error ? error.message : t("moderation.accountsSection.errorChangingTheProfileAccount")
             });
         } finally {
             setChoosing(null);
@@ -49,8 +48,8 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
             onChange(await apiRequest<Profile>(`/api/accounts/${unlinking.provider}`, { method: "DELETE" }));
         } catch (error) {
             toast.error({
-                title: "No se pudo desvincular la cuenta",
-                message: error instanceof Error ? error.message : "Error al desvincular la cuenta."
+                title: t("moderation.accountsSection.couldntUnlinkTheAccount"),
+                message: error instanceof Error ? error.message : t("moderation.accountsSection.errorUnlinkingTheAccount")
             });
         } finally {
             setLoading(false);
@@ -63,11 +62,8 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
     return (
         <section className="home-pages">
             <div className="home-pages-header">
-                <h2>Cuentas vinculadas</h2>
-                <p>
-                    Puedes iniciar sesión con cualquiera de ellas y entrar siempre en este mismo perfil. Tu perfil muestra el
-                    apodo y la imagen de la que elijas.
-                </p>
+                <h2>{t("moderation.accountsSection.linkedAccounts")}</h2>
+                <p>{t("moderation.accountsSection.youCanSignInWithAny")}</p>
             </div>
 
             <ul className="account-list">
@@ -91,7 +87,9 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                             <div className="account__info">
                                 <strong>
                                     {PROVIDER_LABELS[provider]}
-                                    {shown && !onlyOne && <span className="account__tag">En tu perfil</span>}
+                                    {shown && !onlyOne && (
+                                        <span className="account__tag">{t("moderation.accountsSection.onYourProfile")}</span>
+                                    )}
                                 </strong>
                                 {account ? (
                                     <span className="account__who">
@@ -109,7 +107,9 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                                 )}
 
                                 {account?.needsReconnect && (
-                                    <span className="account__problem">La conexión ya no es válida: vuelve a conectar la cuenta.</span>
+                                    <span className="account__problem">
+                                        {t("moderation.accountsSection.theConnectionIsNoLongerValid")}
+                                    </span>
                                 )}
                             </div>
 
@@ -120,7 +120,7 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                                         className="panel-button panel-button--primary"
                                     >
                                         <RotateCw size={14} />
-                                        Reconectar
+                                        {t("moderation.accountsSection.reconnect")}
                                     </a>
                                 )}
 
@@ -129,11 +129,13 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                                         type="button"
                                         className="panel-button"
                                         disabled={choosing !== null}
-                                        title="Mostrar en tu perfil el apodo y la imagen de esta cuenta"
+                                        title={t("moderation.accountsSection.showThisAccountsNameAndImage")}
                                         onClick={() => void showInProfile(provider)}
                                     >
                                         <UserRound size={14} />
-                                        {choosing === provider ? "Cambiando..." : "Usar en el perfil"}
+                                        {choosing === provider
+                                            ? t("moderation.accountsSection.changing")
+                                            : t("moderation.accountsSection.useOnProfile")}
                                     </button>
                                 )}
 
@@ -142,11 +144,11 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                                         type="button"
                                         className="panel-button panel-button--danger"
                                         disabled={onlyOne}
-                                        title={onlyOne ? "Es tu única cuenta: vincula otra antes de quitarla" : undefined}
+                                        title={onlyOne ? t("moderation.accountsSection.thisIsYourOnlyAccountLink") : undefined}
                                         onClick={() => setUnlinking(account)}
                                     >
                                         <Unlink size={14} />
-                                        Desvincular
+                                        {t("moderation.accountsSection.unlink")}
                                     </button>
                                 ) : (
                                     <a
@@ -154,7 +156,7 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                                         className="panel-button"
                                     >
                                         <Link2 size={14} />
-                                        Vincular
+                                        {t("moderation.accountsSection.link")}
                                     </a>
                                 )}
                             </div>
@@ -165,10 +167,10 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
 
             <ConfirmModal
                 open={unlinking !== null}
-                title={`Desvincular ${unlinking ? PROVIDER_LABELS[unlinking.provider] : ""}`}
-                message={`Dejarás de poder entrar y moderar con la cuenta ${unlinking?.displayName ?? ""}. Puedes volver a vincularla cuando quieras.`}
-                confirmText="Desvincular"
-                loadingText="Desvinculando..."
+                title={t("moderation.accountsSection.unlink2", { value: unlinking ? PROVIDER_LABELS[unlinking.provider] : "" })}
+                message={t("moderation.accountsSection.youWillNoLongerBeAble", { value: unlinking?.displayName ?? "" })}
+                confirmText={t("moderation.accountsSection.unlink")}
+                loadingText={t("moderation.accountsSection.unlinking")}
                 loading={loading}
                 onConfirm={() => void unlink()}
                 onCancel={() => setUnlinking(null)}

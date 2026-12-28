@@ -2,21 +2,42 @@
 
 import { Check, X } from "lucide-react";
 
+import { formatDate, t } from "@wavyn/core/i18n";
 import { useAutoModDecision } from "@/components/MultiChat/useMultiChatActions";
 import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
 
 /** Las categorías de AutoMod en español; las que no estén, como las da Twitch. */
 const CATEGORIES: Record<string, string> = {
-    aggressive: "Agresividad",
-    bullying: "Acoso",
-    disability: "Discapacidad",
-    misogyny: "Misoginia",
-    namecalling: "Insultos",
-    profanity: "Palabrotas",
-    racism: "Racismo",
-    sexual: "Contenido sexual",
-    sexwordsorphrases: "Contenido sexual",
-    swearing: "Palabrotas"
+    get aggressive() {
+        return t("moderation.autoModModule.aggression");
+    },
+    get bullying() {
+        return t("moderation.autoModModule.bullying");
+    },
+    get disability() {
+        return t("moderation.autoModModule.disability");
+    },
+    get misogyny() {
+        return t("moderation.autoModModule.misogyny");
+    },
+    get namecalling() {
+        return t("moderation.autoModModule.nameCalling");
+    },
+    get profanity() {
+        return t("moderation.autoModModule.profanity");
+    },
+    get racism() {
+        return t("moderation.autoModModule.racism");
+    },
+    get sexual() {
+        return t("moderation.autoModModule.sexualContent");
+    },
+    get sexwordsorphrases() {
+        return t("moderation.autoModModule.sexualContent");
+    },
+    get swearing() {
+        return t("moderation.autoModModule.profanity");
+    }
 };
 
 interface Props {
@@ -36,7 +57,7 @@ export default function AutoModModule({ channelId, messages, onResolved, error }
             {error && <p className="moderation-notice">{error}</p>}
 
             {messages.length === 0 && !error && (
-                <p className="moderation-empty">Aquí aparecerán los mensajes que AutoMod retenga.</p>
+                <p className="moderation-empty">{t("moderation.autoModModule.messagesHeldByAutoModWillAppear")}</p>
             )}
 
             {messages.map(message => (
@@ -50,13 +71,11 @@ export default function AutoModModule({ channelId, messages, onResolved, error }
                         {message.category && (
                             <span className="moderation-held__category">
                                 {CATEGORIES[message.category.toLowerCase()] ?? message.category}
-                                {message.level > 0 && ` · nivel ${message.level}`}
+                                {message.level > 0 && ` · ${t("moderation.autoModModule.level", { level: message.level })}`}
                             </span>
                         )}
 
-                        <time>
-                            {new Date(message.heldAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}
-                        </time>
+                        <time>{formatDate(new Date(message.heldAt), { hour: "2-digit", minute: "2-digit" })}</time>
                     </header>
 
                     <p>{message.message}</p>
@@ -67,7 +86,7 @@ export default function AutoModModule({ channelId, messages, onResolved, error }
                             disabled={resolvingAutoModId !== null}
                             onClick={() => void resolveAutoModMessage(message, "ALLOW")}
                         >
-                            <Check size={14} /> Aprobar
+                            <Check size={14} /> {t("chatView.approve")}
                         </button>
 
                         <button
@@ -75,7 +94,7 @@ export default function AutoModModule({ channelId, messages, onResolved, error }
                             disabled={resolvingAutoModId !== null}
                             onClick={() => void resolveAutoModMessage(message, "DENY")}
                         >
-                            <X size={14} /> Denegar
+                            <X size={14} /> {t("chatView.deny")}
                         </button>
                     </div>
                 </article>

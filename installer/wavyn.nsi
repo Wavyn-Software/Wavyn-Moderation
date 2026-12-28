@@ -58,6 +58,9 @@ VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
 !define MUI_ICON "${SOURCE}\icons\Wavyn-Moderation.ico"
 !define MUI_UNICON "${SOURCE}\icons\Wavyn-Moderation.ico"
 !define MUI_ABORTWARNING
+; The language is asked at the beginning (.onInit), before knowing which one to ask it in
+!define MUI_LANGDLL_WINDOWTITLE "${APP_NAME}"
+!define MUI_LANGDLL_INFO "Elige el idioma · Choose your language"
 
 ; "1" or "0": the choice of the previous installation (checked by default).
 Var DesktopShortcut
@@ -77,7 +80,7 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
 !define MUI_FINISHPAGE_RUN_FUNCTION StartApp
 ; The readme checkbox is reused for the desktop shortcut: its state is applied when leaving the page.
 !define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Crear un acceso directo en el escritorio"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(DesktopShortcutText)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION FinishPageShortcut
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishPageShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE FinishPageLeave
@@ -86,7 +89,79 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 
+; The first one is what is shown in the languages that aren't here.
 !insertmacro MUI_LANGUAGE "Spanish"
+!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_RESERVEFILE_LANGDLL
+
+; ── Texts ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+; The page of the installation (desktop/src/install.html) reads the number of the "Paso n/5" ("Step n/5") lines.
+
+LangString DesktopShortcutText ${LANG_SPANISH} "Crear un acceso directo en el escritorio"
+LangString DesktopShortcutText ${LANG_ENGLISH} "Create a desktop shortcut"
+LangString Closing ${LANG_SPANISH} "Cerrando Wavyn..."
+LangString Closing ${LANG_ENGLISH} "Closing Wavyn..."
+LangString NotRunning ${LANG_SPANISH} "Wavyn no está en ejecución."
+LangString NotRunning ${LANG_ENGLISH} "Wavyn is not running."
+LangString Step1 ${LANG_SPANISH} "Paso 1/5: Cerrando Wavyn..."
+LangString Step1 ${LANG_ENGLISH} "Step 1/5: Closing Wavyn..."
+LangString Step2 ${LANG_SPANISH} "Paso 2/5: Preparando la instalación..."
+LangString Step2 ${LANG_ENGLISH} "Step 2/5: Preparing the installation..."
+LangString Step3 ${LANG_SPANISH} "Paso 3/5: Borrando archivos antiguos..."
+LangString Step3 ${LANG_ENGLISH} "Step 3/5: Deleting old files..."
+LangString Step4 ${LANG_SPANISH} "Paso 4/5: Copiando archivos de Wavyn..."
+LangString Step4 ${LANG_ENGLISH} "Step 4/5: Copying Wavyn files..."
+LangString Step5 ${LANG_SPANISH} "Paso 5/5: Actualizando configuración y accesos directos..."
+LangString Step5 ${LANG_ENGLISH} "Step 5/5: Updating settings and shortcuts..."
+LangString InstallFolder ${LANG_SPANISH} "Carpeta de instalación: $INSTDIR"
+LangString InstallFolder ${LANG_ENGLISH} "Installation folder: $INSTDIR"
+LangString RemoveResources ${LANG_SPANISH} "Eliminando los recursos de versiones anteriores..."
+LangString RemoveResources ${LANG_ENGLISH} "Deleting the resources of previous versions..."
+LangString RemoveLocales ${LANG_SPANISH} "Eliminando los idiomas de versiones anteriores..."
+LangString RemoveLocales ${LANG_ENGLISH} "Deleting the languages of previous versions..."
+LangString RemoveOldPage ${LANG_SPANISH} "Eliminando la página de la versión anterior..."
+LangString RemoveOldPage ${LANG_ENGLISH} "Deleting the page of the previous version..."
+LangString RemoveOldIcons ${LANG_SPANISH} "Eliminando los iconos de la versión anterior..."
+LangString RemoveOldIcons ${LANG_ENGLISH} "Deleting the icons of the previous version..."
+LangString RemoveOldServer ${LANG_SPANISH} "Eliminando el servidor de Node.js de la versión anterior..."
+LangString RemoveOldServer ${LANG_ENGLISH} "Deleting the Node.js server of the previous version..."
+LangString Copying ${LANG_SPANISH} "Copiando la aplicación, la página y los iconos..."
+LangString Copying ${LANG_ENGLISH} "Copying the application, the page and the icons..."
+LangString Copied ${LANG_SPANISH} "Archivos copiados."
+LangString Copied ${LANG_ENGLISH} "Files copied."
+LangString ShortcutNotCreated ${LANG_SPANISH} "Acceso directo del escritorio no creado."
+LangString ShortcutNotCreated ${LANG_ENGLISH} "Desktop shortcut not created."
+LangString ShortcutUpdated ${LANG_SPANISH} "Acceso directo del escritorio actualizado."
+LangString ShortcutUpdated ${LANG_ENGLISH} "Desktop shortcut updated."
+LangString Installed ${LANG_SPANISH} "Instalación de la v${VERSION} completada."
+LangString Installed ${LANG_ENGLISH} "Installation of v${VERSION} completed."
+LangString SelectFolder ${LANG_SPANISH} "Selecciona la carpeta donde se instalará ${APP_NAME}"
+LangString SelectFolder ${LANG_ENGLISH} "Select the folder where ${APP_NAME} will be installed"
+LangString BaseFolder ${LANG_SPANISH} "Elige una carpeta base. La ruta final incluirá ${APP_FILENAME} al final:"
+LangString BaseFolder ${LANG_ENGLISH} "Choose a base folder. The final path will end with ${APP_FILENAME}:"
+LangString Browse ${LANG_SPANISH} "Examinar..."
+LangString Browse ${LANG_ENGLISH} "Browse..."
+LangString PathCompleted ${LANG_SPANISH} "La ruta final se completará automáticamente al salir del campo."
+LangString PathCompleted ${LANG_ENGLISH} "The final path is completed automatically when you leave the field."
+LangString FolderRequired ${LANG_SPANISH} "Selecciona una carpeta para instalar ${APP_NAME}."
+LangString FolderRequired ${LANG_ENGLISH} "Select a folder to install ${APP_NAME}."
+LangString UnStep1 ${LANG_SPANISH} "Paso 1/3: Cerrando Wavyn..."
+LangString UnStep1 ${LANG_ENGLISH} "Step 1/3: Closing Wavyn..."
+LangString UnStep2 ${LANG_SPANISH} "Paso 2/3: Eliminando archivos..."
+LangString UnStep2 ${LANG_ENGLISH} "Step 2/3: Deleting files..."
+LangString UnStep3 ${LANG_SPANISH} "Paso 3/3: Eliminando accesos directos y registro..."
+LangString UnStep3 ${LANG_ENGLISH} "Step 3/3: Deleting shortcuts and registry data..."
+LangString RemoveApp ${LANG_SPANISH} "Eliminando los archivos de la aplicación..."
+LangString RemoveApp ${LANG_ENGLISH} "Deleting the application files..."
+LangString RemovePage ${LANG_SPANISH} "Eliminando la página..."
+LangString RemovePage ${LANG_ENGLISH} "Deleting the page..."
+LangString RemoveIcons ${LANG_SPANISH} "Eliminando los iconos..."
+LangString RemoveIcons ${LANG_ENGLISH} "Deleting the icons..."
+LangString RemoveServer ${LANG_SPANISH} "Eliminando el servidor..."
+LangString RemoveServer ${LANG_ENGLISH} "Deleting the server..."
+LangString FolderRemoved ${LANG_SPANISH} "Carpeta eliminada: $INSTDIR"
+LangString FolderRemoved ${LANG_ENGLISH} "Folder deleted: $INSTDIR"
+
 
 ; A line of the details list.
 ; A line of the details list, also in the log of --log.
@@ -127,7 +202,7 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
       ${ExitDo}
     ${EndIf}
     ${If} $R9 >= 6
-      !insertmacro Log "Cerrando Wavyn..."
+      !insertmacro Log "$(Closing)"
       nsExec::ExecToStack `"$SYSDIR\taskkill.exe" /F /T /IM "${APP_EXE}"`
       Pop $R8
       Pop $R7
@@ -140,9 +215,9 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
 !macroend
 
 ; Deletes a folder listing only the action: RMDir /r would print every deleted file.
-!macro RemoveDirectory DIR DESCRIPTION
+!macro RemoveDirectory DIR TEXT
   ${If} ${FileExists} "${DIR}\*.*"
-    !insertmacro Log "Eliminando ${DESCRIPTION}..."
+    !insertmacro Log "${TEXT}"
     SetDetailsPrint none
     RMDir /r "${DIR}"
     SetDetailsPrint listonly
@@ -279,6 +354,27 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
 !insertmacro RemoveOldRegistryDataFunction ""
 !insertmacro RemoveOldRegistryDataFunction "un."
 
+; The language chosen in the last installation or in the settings of the app (desktop/src/i18n.rs), in $LANGUAGE.
+; Pushes "1" if there was one, "0" when not.
+!macro ReadLanguageFunction PREFIX
+  Function ${PREFIX}ReadLanguage
+    Push $0
+    ReadRegStr $0 HKCU "${INSTALL_REGISTRY_KEY}" "Language"
+    ${If} $0 == "en"
+      StrCpy $LANGUAGE ${LANG_ENGLISH}
+      StrCpy $0 "1"
+    ${ElseIf} $0 == "es"
+      StrCpy $LANGUAGE ${LANG_SPANISH}
+      StrCpy $0 "1"
+    ${Else}
+      StrCpy $0 "0"
+    ${EndIf}
+    Exch $0
+  FunctionEnd
+!macroend
+!insertmacro ReadLanguageFunction ""
+!insertmacro ReadLanguageFunction "un."
+
 Function .onInit
   ${GetParameters} $R0
   ClearErrors
@@ -304,26 +400,43 @@ Function .onInit
     FileClose $R6
   ${EndIf}
   ReadRegStr $DesktopShortcut HKCU "${INSTALL_REGISTRY_KEY}" "WavynDesktopShortcut"
+
+  Call ReadLanguage
+  Pop $R1
+  ${If} ${Silent}
+  ${OrIf} $Updated == "1"
+    ; An update never asks: the installations from before there were languages stay in Spanish
+    ${If} $R1 == "0"
+      StrCpy $LANGUAGE ${LANG_SPANISH}
+    ${EndIf}
+  ${Else}
+    !insertmacro MUI_LANGDLL_DISPLAY
+  ${EndIf}
+FunctionEnd
+
+Function un.onInit
+  Call un.ReadLanguage
+  Pop $R1
 FunctionEnd
 
 Section "Install"
-  !insertmacro SetStatus "Paso 1/5: Cerrando Wavyn..."
+  !insertmacro SetStatus "$(Step1)"
   !insertmacro CloseApp
-  !insertmacro Log "Wavyn no está en ejecución."
+  !insertmacro Log "$(NotRunning)"
 
-  !insertmacro SetStatus "Paso 2/5: Preparando la instalación..."
-  DetailPrint "Carpeta de instalación: $INSTDIR"
+  !insertmacro SetStatus "$(Step2)"
+  DetailPrint "$(InstallFolder)"
   ; Out of $INSTDIR, so its files can be deleted
   SetOutPath $TEMP
 
-  !insertmacro SetStatus "Paso 3/5: Borrando archivos antiguos..."
+  !insertmacro SetStatus "$(Step3)"
   ; What the previous versions installed
-  !insertmacro RemoveDirectory "$INSTDIR\resources" "los recursos de versiones anteriores"
-  !insertmacro RemoveDirectory "$INSTDIR\locales" "los idiomas de versiones anteriores"
-  !insertmacro RemoveDirectory "$INSTDIR\web" "la página de la versión anterior"
-  !insertmacro RemoveDirectory "$INSTDIR\icons" "los iconos de la versión anterior"
+  !insertmacro RemoveDirectory "$INSTDIR\resources" "$(RemoveResources)"
+  !insertmacro RemoveDirectory "$INSTDIR\locales" "$(RemoveLocales)"
+  !insertmacro RemoveDirectory "$INSTDIR\web" "$(RemoveOldPage)"
+  !insertmacro RemoveDirectory "$INSTDIR\icons" "$(RemoveOldIcons)"
   ; The Node.js server until 1.8: the server is now in the exe
-  !insertmacro RemoveDirectory "$INSTDIR\runtime" "el servidor de Node.js de la versión anterior"
+  !insertmacro RemoveDirectory "$INSTDIR\runtime" "$(RemoveOldServer)"
   ; The loose files (DLLs, the exe...), only in the folder of the app: never in another one
   Call IsAppFolder
   Pop $0
@@ -336,8 +449,8 @@ Section "Install"
     Delete "$INSTDIR\${UNINSTALLER}"
   ${EndIf}
 
-  !insertmacro SetStatus "Paso 4/5: Copiando archivos de Wavyn..."
-  !insertmacro Log "Copiando la aplicación, la página y los iconos..."
+  !insertmacro SetStatus "$(Step4)"
+  !insertmacro Log "$(Copying)"
   SetOverwrite on
   SetOutPath "$INSTDIR"
   File "${SOURCE}\${APP_EXE}"
@@ -347,15 +460,20 @@ Section "Install"
   File /r "${SOURCE}\icons\*.*"
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\${UNINSTALLER}"
-  !insertmacro Log "Archivos copiados."
+  !insertmacro Log "$(Copied)"
 
-  !insertmacro SetStatus "Paso 5/5: Actualizando configuración y accesos directos..."
+  !insertmacro SetStatus "$(Step5)"
   ; The keys are written again from scratch, without the values of previous versions ($DesktopShortcut is already read)
   DeleteRegKey HKCU "${INSTALL_REGISTRY_KEY}"
   DeleteRegKey HKCU "${UNINSTALL_REGISTRY_KEY}"
   DeleteRegValue HKCU "Software\Classes\AppUserModelId\${APP_ID}" "CustomActivator"
   Call RemoveOldRegistryData
   WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "InstallLocation" "$INSTDIR"
+  ${If} $LANGUAGE == ${LANG_ENGLISH}
+    WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "Language" "en"
+  ${Else}
+    WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "Language" "es"
+  ${EndIf}
   WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayName" "${APP_NAME} ${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_REGISTRY_KEY}" "Publisher" "${PUBLISHER}"
@@ -373,16 +491,16 @@ Section "Install"
   ; The finish page can change it; the silent installations keep the previous choice
   ${If} $DesktopShortcut == "0"
     Delete "$DESKTOP\${APP_NAME}.lnk"
-    !insertmacro Log "Acceso directo del escritorio no creado."
+    !insertmacro Log "$(ShortcutNotCreated)"
   ${Else}
     StrCpy $DesktopShortcut "1"
     CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
-    !insertmacro Log "Acceso directo del escritorio actualizado."
+    !insertmacro Log "$(ShortcutUpdated)"
   ${EndIf}
   WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "WavynDesktopShortcut" "$DesktopShortcut"
   System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
 
-  !insertmacro Log "Instalación de la v${VERSION} completada."
+  !insertmacro Log "$(Installed)"
 
   ; Updated from an app until 1.7.12: it opens again by itself (the updater opens it since then)
   ${If} ${Silent}
@@ -466,7 +584,7 @@ Function InstallDirectoryBrowse
     ${GetParent} "$0" $0
   ${EndIf}
 
-  nsDialogs::SelectFolderDialog "Selecciona la carpeta donde se instalará ${APP_NAME}" "$0"
+  nsDialogs::SelectFolderDialog "$(SelectFolder)" "$0"
   Pop $0
   ${If} $0 == "error"
   ${OrIf} $0 == ""
@@ -514,14 +632,14 @@ Function InstallDirectoryPageShow
     Abort
   ${EndIf}
 
-  ${NSD_CreateLabel} 0 0 100% 18u "Elige una carpeta base. La ruta final incluirá ${APP_FILENAME} al final:"
+  ${NSD_CreateLabel} 0 0 100% 18u "$(BaseFolder)"
   Pop $0
   ${NSD_CreateText} 0 24u 78% 14u "$INSTDIR"
   Pop $InstallDirectoryControl
-  ${NSD_CreateButton} 80% 24u 20% 14u "Examinar..."
+  ${NSD_CreateButton} 80% 24u 20% 14u "$(Browse)"
   Pop $InstallDirectoryBrowseButton
   ${NSD_OnClick} $InstallDirectoryBrowseButton InstallDirectoryBrowse
-  ${NSD_CreateLabel} 0 48u 100% 18u "La ruta final se completará automáticamente al salir del campo."
+  ${NSD_CreateLabel} 0 48u 100% 18u "$(PathCompleted)"
   Pop $0
 
   StrCpy $InstallDirectoryWasFocused "true"
@@ -535,7 +653,7 @@ Function InstallDirectoryPageLeave
   Call CompleteInstallDirectory
   ${NSD_GetText} $InstallDirectoryControl $0
   ${If} $0 == ""
-    MessageBox MB_ICONEXCLAMATION "Selecciona una carpeta para instalar ${APP_NAME}."
+    MessageBox MB_ICONEXCLAMATION "$(FolderRequired)"
     Abort
   ${EndIf}
   Push $0
@@ -547,27 +665,27 @@ FunctionEnd
 ; ── Uninstaller ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 Section "Uninstall"
-  !insertmacro SetStatus "Paso 1/3: Cerrando Wavyn..."
+  !insertmacro SetStatus "$(UnStep1)"
   !insertmacro CloseApp
 
-  !insertmacro SetStatus "Paso 2/3: Eliminando archivos..."
+  !insertmacro SetStatus "$(UnStep2)"
   SetOutPath $TEMP
   Call un.IsAppFolder
   Pop $0
   ${If} $0 == "1"
-    !insertmacro RemoveDirectory "$INSTDIR" "los archivos de la aplicación"
+    !insertmacro RemoveDirectory "$INSTDIR" "$(RemoveApp)"
   ${Else}
     ; Not a folder of its own: only what the installer copied
-    !insertmacro RemoveDirectory "$INSTDIR\web" "la página"
-    !insertmacro RemoveDirectory "$INSTDIR\icons" "los iconos"
-    !insertmacro RemoveDirectory "$INSTDIR\runtime" "el servidor"
+    !insertmacro RemoveDirectory "$INSTDIR\web" "$(RemovePage)"
+    !insertmacro RemoveDirectory "$INSTDIR\icons" "$(RemoveIcons)"
+    !insertmacro RemoveDirectory "$INSTDIR\runtime" "$(RemoveServer)"
     Delete "$INSTDIR\${APP_EXE}"
     Delete "$INSTDIR\${UNINSTALLER}"
     RMDir "$INSTDIR"
   ${EndIf}
-  DetailPrint "Carpeta eliminada: $INSTDIR"
+  DetailPrint "$(FolderRemoved)"
 
-  !insertmacro SetStatus "Paso 3/3: Eliminando accesos directos y registro..."
+  !insertmacro SetStatus "$(UnStep3)"
   Delete "$SMPROGRAMS\${APP_NAME}.lnk"
   Delete "$DESKTOP\${APP_NAME}.lnk"
   System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'

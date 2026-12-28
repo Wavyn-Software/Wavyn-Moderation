@@ -3,6 +3,7 @@
 //! page doesn't change: /api/auth/:provider/start, the `?provider=&error=` / `&linked=1` of the return, /api/auth/signout
 //! and DELETE /api/accounts/:provider.
 
+use crate::i18n::tr;
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -153,7 +154,7 @@ async fn missing_kick_scopes(access_token: &str) -> anyhow::Result<Vec<&'static 
         .await?;
     let data: Value = response.json().await.unwrap_or(Value::Null);
     if data["data"]["active"].as_bool() != Some(true) {
-        anyhow::bail!("Kick no reconoce el token de la cuenta.");
+        anyhow::bail!(tr!("desktop.kick.kickDoesntRecognizeTheAccountToken"));
     }
     let granted: Vec<&str> = data["data"]["scope"]
         .as_str()
@@ -182,9 +183,11 @@ fn finish_page(target: &str) -> Response {
     let target = serde_json::to_string(target)
         .unwrap_or_else(|_| "\"/\"".into())
         .replace('<', "\\u003c");
+    let language = crate::i18n::language();
+    let returning = tr!("moderation.desktop.login.returning");
     let page = format!(
         r#"<!DOCTYPE html>
-<html lang="es">
+<html lang="{language}">
 <head>
     <meta charset="utf-8">
     <title>Wavyn - Moderation</title>
@@ -194,7 +197,7 @@ fn finish_page(target: &str) -> Response {
     </style>
 </head>
 <body>
-    <p>Volviendo a Wavyn - Moderation…</p>
+    <p>{returning}</p>
     <script>
         const target = {target};
         if (window.opener && !window.opener.closed) {{
@@ -327,7 +330,10 @@ pub async fn sign_out() -> Response {
 pub async fn unlink(Path(provider): Path<String>) -> Response {
     super::api::respond(async {
         let Some(platform) = platform_of(&provider) else {
-            return Err(super::user_error(404, "Esa plataforma no existe."));
+            return Err(super::user_error(
+                404,
+                tr!("moderation.desktop.auth.thatPlatformDoesntExist"),
+            ));
         };
         super::store::unlink(platform).await
     })

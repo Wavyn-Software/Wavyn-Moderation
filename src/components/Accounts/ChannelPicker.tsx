@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import ChannelOption from "@/components/Accounts/ChannelOption";
 import ChannelSearchInput from "@/components/Accounts/ChannelSearchInput";
 import { useToast } from "@wavyn/core/toast/ToastContext";
@@ -41,7 +42,10 @@ export default function ChannelPicker({ platform, profile, selectable, onChange 
 
             return true;
         } catch (error) {
-            toast.error({ title: errorTitle, message: error instanceof Error ? error.message : "Inténtalo de nuevo." });
+            toast.error({
+                title: errorTitle,
+                message: error instanceof Error ? error.message : t("moderation.channelPicker.tryAgain")
+            });
 
             return false;
         } finally {
@@ -51,7 +55,8 @@ export default function ChannelPicker({ platform, profile, selectable, onChange 
 
     const label = PLATFORM_LABELS[platform];
     const select = (id: string) => {
-        if (id !== (selected.own ? "" : selected.id)) void send("PUT", { id }, `No se pudo cambiar el canal de ${label}`);
+        if (id !== (selected.own ? "" : selected.id))
+            void send("PUT", { id }, t("moderation.channelPicker.couldntChangeTheChannel", { label }));
     };
 
     const listed = platform === Platform.Twitch ? moderated.channels : profile.savedChannels;
@@ -63,7 +68,7 @@ export default function ChannelPicker({ platform, profile, selectable, onChange 
             <ul className="channel-picker__list">
                 <ChannelOption
                     channel={{ id: "", login: account.username, name: account.displayName, avatarUrl: account.avatarUrl }}
-                    tag="Tu canal"
+                    tag={t("moderation.channelPicker.yourChannel")}
                     active={!selectable || selected.own}
                     disabled={saving}
                     onSelect={selectable ? select : undefined}
@@ -79,7 +84,7 @@ export default function ChannelPicker({ platform, profile, selectable, onChange 
                         onRemove={
                             platform === Platform.Twitch
                                 ? undefined
-                                : id => void send("DELETE", { id }, "No se pudo quitar el canal de Kick")
+                                : id => void send("DELETE", { id }, t("moderation.channelPicker.couldntRemoveTheKickChannel"))
                         }
                     />
                 ))}
@@ -91,7 +96,7 @@ export default function ChannelPicker({ platform, profile, selectable, onChange 
                 <AddChannel
                     added={profile.savedChannels}
                     disabled={saving}
-                    onAdd={value => send("POST", { value }, "No se pudo añadir el canal de Kick")}
+                    onAdd={value => send("POST", { value }, t("moderation.channelPicker.couldntAddTheKickChannel"))}
                 />
             )}
         </div>
@@ -126,7 +131,7 @@ function AddChannel({ added, disabled, onAdd }: Readonly<AddProps>) {
             >
                 <ChannelSearchInput
                     value={value}
-                    placeholder="Busca un canal de Kick o pega su dirección"
+                    placeholder={t("moderation.channelPicker.searchForAKickChannelOr")}
                     disabled={disabled}
                     added={added}
                     onChange={setValue}
@@ -142,13 +147,11 @@ function AddChannel({ added, disabled, onAdd }: Readonly<AddProps>) {
                     disabled={disabled || !value.trim()}
                 >
                     <Plus size={14} />
-                    {adding ? "Comprobando..." : "Añadir"}
+                    {adding ? t("moderation.channelPicker.checking") : t("moderation.channelPicker.add")}
                 </button>
             </form>
 
-            <p className="channel-picker__hint">
-                Kick no da la lista de los canales que moderas: añádelos una vez. Se comprueba que eres moderador.
-            </p>
+            <p className="channel-picker__hint">{t("moderation.channelPicker.kickDoesntProvideTheListOf")}</p>
         </>
     );
 }

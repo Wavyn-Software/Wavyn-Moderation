@@ -3,6 +3,7 @@
 //! history of moderation (90 days), which is shared in server-backend. Until 0.2.34 the rest was there too:
 //! `import_once` brings it the first time.
 
+use crate::i18n::tr;
 use std::collections::BTreeSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -27,16 +28,21 @@ const MAX_SAVED_CHANNELS: usize = 50;
 /// The platforms whose channels are chosen and grouped. YouTube is always the live of the account itself.
 const MODERATED: [&str; 2] = [TWITCH, KICK];
 
-const NO_ACCOUNT: &str = "Conecta una cuenta de Twitch, Kick o YouTube.";
-const GROUP_NOT_FOUND: &str = "Ese grupo ya no existe.";
-const OWN_GROUP_FIXED: &str =
-    "«Mis canales» se crea solo con tus cuentas vinculadas: no se puede cambiar ni eliminar.";
+fn no_account() -> &'static str {
+    tr!("moderation.desktop.backend.connectATwitchKickOrYoutubeAccount")
+}
+fn group_not_found() -> &'static str {
+    tr!("moderation.desktop.store.thatGroupNoLongerExists")
+}
+fn own_group_fixed() -> &'static str {
+    tr!("moderation.desktop.store.myChannelsIsCreatedAutomaticallyWithYour")
+}
 
 fn database_error(e: rusqlite::Error) -> anyhow::Error {
     tracing::error!("[Store] {e}");
     user_error(
         500,
-        "No se ha podido guardar en la base de datos de la aplicación.",
+        tr!("moderation.desktop.store.couldntSaveToTheApplicationDatabase"),
     )
 }
 
@@ -173,7 +179,7 @@ fn own_group(accounts: &[Value]) -> Option<Value> {
         }
     }
     (!channels.is_empty()).then(
-        || json!({ "id": OWN_GROUP_ID, "name": "Mis canales", "channels": channels, "own": true }),
+        || json!({ "id": OWN_GROUP_ID, "name": tr!("moderation.desktop.store.myChannels"), "channels": channels, "own": true }),
     )
 }
 
@@ -182,7 +188,7 @@ pub async fn profile() -> anyhow::Result<Value> {
     import_once().await;
     let accounts = linked_accounts();
     if accounts.is_empty() {
-        return Err(user_error(401, NO_ACCOUNT));
+        return Err(user_error(401, no_account()));
     }
     let display = settings::get_non_empty(DISPLAY_KEY);
     let shown = accounts
@@ -212,7 +218,10 @@ pub async fn set_display(platform: &'static str) -> anyhow::Result<Value> {
     if accounts::account(platform).is_none() {
         return Err(user_error(
             409,
-            format!("Tu perfil no tiene ninguna cuenta de {}.", label(platform)),
+            tr!(
+                "moderation.desktop.store.yourProfileDoesntHaveAnyAccount",
+                platform = label(platform)
+            ),
         ));
     }
     settings::set(DISPLAY_KEY, platform).map_err(database_error)?;
@@ -228,7 +237,7 @@ pub async fn unlink(platform: &'static str) -> anyhow::Result<Value> {
     if accounts::connected().len() <= 1 {
         return Err(user_error(
             409,
-            "Es tu única cuenta vinculada: añade otra antes de desvincularla.",
+            tr!("moderation.desktop.store.itIsYourOnlyLinkedAccountAdd"),
         ));
     }
     accounts::remove(platform);
@@ -263,7 +272,10 @@ pub async fn choose_channel(platform: &'static str, id: Option<String>) -> anyho
             Some(found.ok_or_else(|| {
                 user_error(
                     404,
-                    format!("No se ha encontrado ese canal de {}.", label(platform)),
+                    tr!(
+                        "moderation.desktop.store.thatChannelWasNotFound",
+                        platform = label(platform)
+                    ),
                 )
             })?)
         }
@@ -292,7 +304,10 @@ pub async fn save_channel(channel: &Value) -> anyhow::Result<Value> {
     if others >= MAX_SAVED_CHANNELS {
         return Err(user_error(
             409,
-            format!("No puedes guardar más de {MAX_SAVED_CHANNELS} canales."),
+            tr!(
+                "moderation.desktop.store.youCantSaveMoreThanChannels",
+                max = MAX_SAVED_CHANNELS
+            ),
         ));
     }
     insert_saved(&channel).map_err(database_error)?;
@@ -368,7 +383,10 @@ async fn group_channel(
     else {
         return Err(user_error(
             409,
-            format!("Vincula tu cuenta de {} desde tu perfil.", label(platform)),
+            tr!(
+                "moderation.desktop.store.linkYourAccountFromYourProfile",
+                platform = label(platform)
+            ),
         ));
     };
     if str_of(&account["id"]) == id {
@@ -389,9 +407,9 @@ async fn group_channel(
         .ok_or_else(|| {
             user_error(
                 403,
-                format!(
-                    "Ese canal de {} no está entre los que moderas.",
-                    label(platform)
+                tr!(
+                    "moderation.desktop.store.thatChannelIsNotOneOfThose",
+                    platform = label(platform)
                 ),
             )
         })
@@ -409,12 +427,18 @@ async fn read_group(
         .trim()
         .to_string();
     if name.is_empty() {
-        return Err(user_error(400, "Escribe un nombre para el grupo."));
+        return Err(user_error(
+            400,
+            tr!("moderation.desktop.store.enterANameForTheGroup"),
+        ));
     }
     if name.chars().count() > MAX_GROUP_NAME {
         return Err(user_error(
             400,
-            format!("El nombre del grupo no puede tener más de {MAX_GROUP_NAME} caracteres."),
+            tr!(
+                "moderation.desktop.store.theGroupNameCantHaveMoreThan",
+                max = MAX_GROUP_NAME
+            ),
         ));
     }
     let mut channels = Map::new();
@@ -429,7 +453,10 @@ async fn read_group(
         }
     }
     if channels.is_empty() {
-        return Err(user_error(400, "Elige al menos un canal."));
+        return Err(user_error(
+            400,
+            tr!("moderation.desktop.store.chooseAtLeastOneChannel"),
+        ));
     }
     Ok((name, Value::Object(channels)))
 }
@@ -443,7 +470,10 @@ pub async fn add_group(fields: &Value) -> anyhow::Result<Value> {
     if stored_groups().len() >= MAX_GROUPS {
         return Err(user_error(
             409,
-            format!("No puedes tener más de {MAX_GROUPS} grupos."),
+            tr!(
+                "moderation.desktop.store.youCantHaveMoreThanGroups",
+                max = MAX_GROUPS
+            ),
         ));
     }
     let (name, channels) = read_group(&current, fields, None).await?;
@@ -462,11 +492,11 @@ fn insert_group(id: &str, name: &str, channels: &Value) -> rusqlite::Result<usiz
 
 pub async fn update_group(id: &str, fields: &Value) -> anyhow::Result<Value> {
     if id == OWN_GROUP_ID {
-        return Err(user_error(400, OWN_GROUP_FIXED));
+        return Err(user_error(400, own_group_fixed()));
     }
     let current = profile().await?;
     let Some(group) = stored_groups().into_iter().find(|g| g["id"] == id) else {
-        return Err(user_error(404, GROUP_NOT_FOUND));
+        return Err(user_error(404, group_not_found()));
     };
     let (name, channels) = read_group(&current, fields, Some(&group)).await?;
     let changed = db::with(|db| {
@@ -477,14 +507,14 @@ pub async fn update_group(id: &str, fields: &Value) -> anyhow::Result<Value> {
     })
     .map_err(database_error)?;
     if changed == 0 {
-        return Err(user_error(404, GROUP_NOT_FOUND));
+        return Err(user_error(404, group_not_found()));
     }
     profile().await
 }
 
 pub async fn remove_group(id: &str) -> anyhow::Result<Value> {
     if id == OWN_GROUP_ID {
-        return Err(user_error(400, OWN_GROUP_FIXED));
+        return Err(user_error(400, own_group_fixed()));
     }
     db::with(|db| db.execute("DELETE FROM channel_groups WHERE id = ?", [id]))
         .map_err(database_error)?;
@@ -702,7 +732,10 @@ fn write_entry(
 /// Saves what the page has seen happen in the channel (`platform:id`).
 pub fn add_entries(channel: &str, platform: &str, values: &Value) -> anyhow::Result<()> {
     let Some(values) = values.as_array().filter(|v| v.len() <= MAX_LOG_ENTRIES) else {
-        return Err(user_error(400, "El historial enviado no es válido."));
+        return Err(user_error(
+            400,
+            tr!("moderation.desktop.store.theHistorySentIsNotValid"),
+        ));
     };
     let now = db::now_ms();
     db::with(|db| db.execute("DELETE FROM moderation_log WHERE at < ?", [now - KEEP_MS]))

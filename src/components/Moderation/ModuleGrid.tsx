@@ -3,6 +3,7 @@
 import { GripVertical, type LucideIcon, X } from "lucide-react";
 import { type CSSProperties, type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import { createGrid, type Drop, type Rect, type Size } from "@/components/Moderation/gridGeometry";
 import {
     isRemovable,
@@ -243,7 +244,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                         <div
                             className="moderation-module__tabs"
                             role="tablist"
-                            aria-label="Secciones en este sitio"
+                            aria-label={t("moderation.moduleGrid.sectionsInThisSpot")}
                         >
                             {tabs.map(tab => {
                                 const other = modules[tab];
@@ -259,7 +260,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                         aria-selected={tab === id}
                                         title={
                                             editing
-                                                ? `${other.title}: déjala pulsada o arrástrala para sacarla de aquí`
+                                                ? t("moderation.moduleGrid.holdItOrDragItTo", { title: other.title })
                                                 : other.title
                                         }
                                         onClick={() => {
@@ -304,11 +305,11 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                     <button
                                         type="button"
                                         className={`moderation-module__title moderation-module__handle ${tabs ? "moderation-module__handle--grip" : ""}`}
-                                        aria-label={`Mover ${title}`}
+                                        aria-label={t("moderation.moduleGrid.move", { title })}
                                         title={
                                             tabs
-                                                ? `Arrastra para sacar ${title} de aquí, o usa las flechas del teclado`
-                                                : "Arrastra para mover, o usa las flechas del teclado. En el centro de otra sección, comparten sitio"
+                                                ? t("moderation.moduleGrid.dragToTakeOutOfHere", { title })
+                                                : t("moderation.moduleGrid.dragToMoveOrUseThe")
                                         }
                                         onPointerDown={event => startDrag(event, id)}
                                         onPointerMove={moveDrag}
@@ -348,8 +349,8 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                                         <button
                                             type="button"
                                             className="panel-button"
-                                            title="Quitar de la página"
-                                            aria-label={`Quitar ${title}`}
+                                            title={t("moderation.moduleGrid.removeFromThePage")}
+                                            aria-label={t("moderation.moduleGrid.remove", { title })}
                                             onClick={() => onChange(removeModule(layout, id))}
                                         >
                                             <X size={14} />
@@ -367,7 +368,7 @@ export default function ModuleGrid({ modules, layout, editing, onChange }: Reado
                     grid?.handles.map(({ key, orientation, ids, rect, value, resize }) => (
                         <ResizeHandle
                             key={key}
-                            label={`${orientation === "vertical" ? "Ancho" : "Alto"} de ${ids.map(id => modules[id]?.title).join(" y ")}`}
+                            label={`${orientation === "vertical" ? t("moderation.moduleGrid.width") : t("moderation.moduleGrid.height")} de ${ids.map(id => modules[id]?.title).join(" y ")}`}
                             orientation={orientation}
                             style={toStyle(rect)}
                             value={value}

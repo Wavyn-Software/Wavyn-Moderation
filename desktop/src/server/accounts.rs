@@ -1,6 +1,7 @@
 //! The accounts connected in the app, one per platform: their tokens (in the settings, never sent to the page),
 //! renewed through the backend when they expire, and who they are (name and picture).
 
+use crate::i18n::tr;
 use std::collections::HashMap;
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -110,9 +111,9 @@ pub fn remove(platform: &str) {
 fn reconnect_error(platform: &str) -> anyhow::Error {
     user_error(
         409,
-        format!(
-            "La conexión con {} ha caducado. Vuelve a conectar la cuenta desde tu perfil.",
-            label(platform)
+        tr!(
+            "moderation.desktop.accounts.theConnectionWithHasExpiredReconnectThe",
+            platform = label(platform)
         ),
     )
 }
@@ -164,10 +165,10 @@ async fn refresh(platform: &str, refresh_token: &str) -> Result<Tokens, RefreshE
         .map_err(|e| RefreshError::Failed(e.into()))?;
     let access_token = data["accessToken"].as_str().unwrap_or_default().to_string();
     if access_token.is_empty() {
-        return Err(RefreshError::Failed(anyhow::anyhow!(
-            "El backend no ha devuelto el token de {}",
-            label(platform)
-        )));
+        return Err(RefreshError::Failed(anyhow::anyhow!(tr!(
+            "moderation.desktop.accounts.theBackendDidntReturnTheToken",
+            platform = label(platform)
+        ))));
     }
     Ok(Tokens {
         access_token,
@@ -189,7 +190,10 @@ pub async fn credentials(
     let Some(account) = account(platform) else {
         return Err(user_error(
             409,
-            format!("Conecta tu cuenta de {} desde tu perfil.", label(platform)),
+            tr!(
+                "moderation.desktop.accounts.connectYourAccountFromYourProfile",
+                platform = label(platform)
+            ),
         ));
     };
     let _guard = LOCKS[platform].lock().await;
@@ -231,9 +235,9 @@ pub async fn credentials(
             tracing::error!("[Cuentas] No se pudo renovar {platform}: {e:#}");
             Err(user_error(
                 502,
-                format!(
-                    "No se pudo renovar la conexión con {}. Inténtalo de nuevo en unos segundos.",
-                    label(platform)
+                tr!(
+                    "moderation.desktop.accounts.couldntRenewTheConnectionWithTryAgain",
+                    platform = label(platform)
                 ),
             ))
         }
