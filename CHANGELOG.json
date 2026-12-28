@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.3.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(actualización): el último cambio de la página de actualización sale en el idioma elegido",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.3.1\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(update): the latest change on the update page is shown in the chosen language"
+    }
+  },
+  {
     "version": "0.3.0",
     "type": "minor",
     "description": "# ✨ MINOR: versión 0.3.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat: la aplicación, el instalador y el changelog, en español e inglés; el idioma se elige al instalar y en los ajustes",
