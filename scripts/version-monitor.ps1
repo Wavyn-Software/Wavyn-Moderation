@@ -3,7 +3,7 @@
 #
 # Uso: .\scripts\version-monitor.ps1
 #
-# SEGURIDAD: Solo funciona en repositorios del propietario XtoManuel en rama dev
+# SEGURIDAD: Solo funciona en repositorios del propietario Wavyn-Software en rama dev
 
 # Configurar la codificacion para caracteres especiales
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -105,8 +105,8 @@ if ($owner -and $currentBranch) {
     $branchText = "Rama actual: {0}" -f $currentBranch
     Write-Host $branchText -ForegroundColor Yellow
     
-    if ($owner -ne "XtoManuel" -or $currentBranch -ne "dev") {
-        $warningText = "ADVERTENCIA: Este monitor solo funciona para repositorios del propietario 'XtoManuel' en rama 'dev'"
+    if ($owner -ne "Wavyn-Software" -or $currentBranch -ne "dev") {
+        $warningText = "ADVERTENCIA: Este monitor solo funciona para repositorios del propietario 'Wavyn-Software' en rama 'dev'"
         Write-Host $warningText -ForegroundColor Red
         Write-Host "Monitor deshabilitado para otras configuraciones" -ForegroundColor Red
         $currentOrgText = "Configuraci{0}n actual: {1}/{2}" -f [char]0x00F3, $owner, $currentBranch

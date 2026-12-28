@@ -108,3 +108,8 @@ los commits, actualiza `package.json`, `CHANGELOG.json` y este README, y crea la
 | Los demás (también `feat(ámbito):`)            | PATCH   |
 
 Al abrir el proyecto en VS Code, el monitor de versiones hace pull de cada versión nueva.
+
+## Licencia
+
+[GPL-3.0](LICENSE). El nombre y el logo de Wavyn, y las imágenes y marcas de otras plataformas (los bits de Twitch
+y las insignias de Kick, por ejemplo), no están incluidos: son de sus dueños.

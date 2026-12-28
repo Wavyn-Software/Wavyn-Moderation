@@ -6,6 +6,7 @@
         "url": "https://github.com/XtoManuel"
     },
     "version": "0.2.39",
+    "license": "GPL-3.0-only",
     "private": true,
     "type": "module",
     "scripts": {
@@ -17,7 +18,7 @@
         "desktop:dist": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && node scripts/package-desktop.mjs && node scripts/dist-new-version.mjs"
     },
     "dependencies": {
-        "@wavyn/core": "github:XtoManuel/Wavyn-Core",
+        "@wavyn/core": "github:Wavyn-Software/Wavyn-Core",
         "framer-motion": "^15.0.3",
         "lucide-react": "^1.96.0",
         "react": "19.3.1",
