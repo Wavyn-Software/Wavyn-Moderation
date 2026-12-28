@@ -3,7 +3,6 @@
 import type { ModerationRequest as CoreModerationRequest } from "@wavyn/core/components/MultiChat/useMultiChatActions";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
-import type { ModerationAction } from "@wavyn/core/lib/chat/moderation";
 
 import { t } from "@wavyn/core/i18n";
 

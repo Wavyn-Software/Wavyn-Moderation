@@ -206,6 +206,27 @@ pub async fn get_badges(channel_id: &str) -> anyhow::Result<Value> {
     Ok(Value::Object(badges))
 }
 
+/// The emotes of the channel and the global ones, for the picker of the chat.
+pub async fn get_emotes(channel_id: &str) -> anyhow::Result<Value> {
+    let query = [("broadcaster_id", channel_id.to_string())];
+    let (channel, global) =
+        tokio::try_join!(get("/chat/emotes", &query), get("/chat/emotes/global", &[]))?;
+    let list = |page: &Page| -> Vec<Value> {
+        page.data
+            .iter()
+            .map(|emote| {
+                let id = text(&emote["id"]);
+                json!({
+                    "name": text(&emote["name"]),
+                    "imageUrl": format!("https://static-cdn.jtvnw.net/emoticons/v2/{id}/default/dark/2.0"),
+                    "id": id,
+                })
+            })
+            .collect()
+    };
+    Ok(json!({ "channel": list(&channel), "global": list(&global) }))
+}
+
 /// The permissions the account connected has.
 async fn get_scopes() -> anyhow::Result<Vec<String>> {
     let credentials = accounts::credentials(TWITCH, None).await?;

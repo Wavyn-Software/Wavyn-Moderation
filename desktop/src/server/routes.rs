@@ -84,6 +84,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
             "/api/twitch/chat-modes",
             get(twitch_shield).put(twitch_chat_modes),
         )
+        .route("/api/twitch/emotes", get(twitch_emotes))
         .route("/api/twitch/events", post(twitch_events))
         .route(
             "/api/twitch/pin",
@@ -871,6 +872,13 @@ async fn kick_reward_delete(bytes: Bytes) -> Response {
 async fn twitch_badges(Query(query): Params) -> Response {
     respond(
         async move { twitch::get_badges(&query_id(&query, "channelId", channel_required())?).await },
+    )
+    .await
+}
+
+async fn twitch_emotes(Query(query): Params) -> Response {
+    respond(
+        async move { twitch::get_emotes(&query_id(&query, "channelId", channel_required())?).await },
     )
     .await
 }
