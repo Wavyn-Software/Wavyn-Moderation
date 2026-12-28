@@ -85,8 +85,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                     <Icon size={22} />
                 </span>
 
-                <h1>{notFound ? t("moderation.error.notFound") : t("moderation.error.title")}</h1>
-                <p>{notFound ? t("moderation.error.notFoundMessage") : t("moderation.error.message")}</p>
+                <h1>{notFound ? t("error.notFound") : t("error.title")}</h1>
+                <p>{notFound ? t("error.notFoundMessage") : t("error.message")}</p>
 
                 {notFound && <code className="error-page__path">{pathname}</code>}
 
@@ -98,7 +98,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                             onClick={() => (history.length > 1 ? history.back() : location.assign("/"))}
                         >
                             <ArrowLeft size={14} />
-                            {t("moderation.error.back")}
+                            {t("error.back")}
                         </button>
                     ) : (
                         <button
@@ -107,7 +107,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                             onClick={() => location.reload()}
                         >
                             <RotateCcw size={14} />
-                            {t("moderation.error.retry")}
+                            {t("error.retry")}
                         </button>
                     )}
 
@@ -116,7 +116,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                         className="panel-button panel-button--primary"
                     >
                         <House size={14} />
-                        {t("moderation.error.home")}
+                        {t("error.home")}
                     </a>
                 </div>
             </section>
