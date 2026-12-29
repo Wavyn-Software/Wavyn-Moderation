@@ -1,12 +1,10 @@
 // src/shared/StreamInfo.ts
 
-export interface StreamCategory {
-    id: string;
-    name: string;
-    imageUrl?: string;
-}
+import type { StreamCategory } from "@wavyn/core/shared/StreamCategory";
 
-/** El título y la categoría de un canal de Twitch o de Kick. */
+export type { StreamCategory };
+
+/** El título y la categoría de un canal de Twitch, Kick o YouTube (GET /api/stream-info). */
 export interface StreamInfo {
     title: string;
     category: StreamCategory | null;

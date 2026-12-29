@@ -1,27 +1,12 @@
 // src/services/ChatModerationService.ts
 
-import { apiRequest } from "@/lib/api";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import type { ModerationRequest as CoreModerationRequest } from "@wavyn/core/components/MultiChat/useMultiChatActions";
+import { apiRequest } from "@wavyn/core/lib/api";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 
-export type ModerationAction = "ban" | "timeout" | "warn" | "deleteMessage";
+import { t } from "@wavyn/core/i18n";
 
-/** Acciones de moderación disponibles en cada plataforma. */
-const CAPABILITIES: Record<Platform, readonly ModerationAction[]> = {
-    [Platform.Twitch]: ["ban", "timeout", "warn", "deleteMessage"],
-    [Platform.Kick]: ["ban", "timeout", "deleteMessage"],
-    [Platform.YouTube]: ["deleteMessage"]
-};
-
-type ModerationRequest =
-    | { action: "ban"; userId: string; reason?: string }
-    | { action: "timeout"; userId: string; duration: number; reason?: string }
-    | { action: "warn"; userId: string; reason: string }
-    | { action: "deleteMessage"; messageId: string }
-    | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY" };
-
-export function canModerate(platform: Platform, action: ModerationAction) {
-    return CAPABILITIES[platform].includes(action);
-}
+type ModerationRequest = CoreModerationRequest | { action: "automod"; messageId: string; decision: "ALLOW" | "DENY" };
 
 /**
  * Envía una acción de moderación al canal indicado.
@@ -31,6 +16,6 @@ export async function moderate(platform: Platform, channelId: string, request: M
     await apiRequest("/api/moderation", {
         method: "POST",
         body: { platform, channelId, ...request },
-        fallbackError: `No se pudo completar la acción en ${PLATFORM_LABELS[platform]}.`
+        fallbackError: t("moderation.chatModerationService.theActionCouldNotBeCompleted", { value: PLATFORM_LABELS[platform] })
     });
 }

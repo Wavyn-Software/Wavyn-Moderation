@@ -1,7 +1,7 @@
 // src/styles/Pages/_Home.scss
 
-@use "../variables" as *;
-@use "../mixins" as *;
+@use "@wavyn/core/styles/variables" as *;
+@use "@wavyn/core/styles/mixins" as *;
 
 .home {
   @include app-page;
@@ -63,27 +63,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    &-version {
-      @include pill;
-
-      padding: 5px 10px;
-      font-size: 11px;
-      text-decoration: none;
-
-      &--update {
-        @include pill($success);
-
-        padding: 5px 10px;
-        font-size: 11px;
-        text-decoration: none;
-        transition: background 0.15s ease;
-
-        &:hover {
-          background: rgba($success, 0.18);
-        }
-      }
     }
   }
 

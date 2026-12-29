@@ -1,39 +1,46 @@
 // src/components/Moderation/ActivityList.tsx
 
+import { Heart } from "lucide-react";
 import { memo } from "react";
 
-import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import { ActivityFeedDays, ActivityFeedItem } from "@wavyn/core/components/Activity/ActivityFeed";
+import { CHAT_EVENT_COLORS, CHAT_EVENT_LABELS } from "@wavyn/core/lib/chat/chatEvents";
+
+import { t } from "@wavyn/core/i18n";
 import { ACTIVITY_ICONS } from "@/lib/eventIcons";
-import type { Activity } from "@/shared/Activity";
+import type { Activity, ActivityKind } from "@/shared/Activity";
 
-const formatTime = (timestamp: number) => new Date(timestamp).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+/** El color y el nombre de cada evento: los de los avisos del chat y, el de los seguidores, el de Wavyn - APP. */
+const COLORS: Record<ActivityKind, string> = { ...CHAT_EVENT_COLORS, follow: "#548cff" };
+const LABELS: Record<ActivityKind, string> = {
+    ...CHAT_EVENT_LABELS,
+    get follow() {
+        return t("moderation.activityList.follow");
+    }
+};
 
+/** Lo que ha pasado en el canal, por días, con el diseño de las listas de eventos de Wavyn-Core. */
 function ActivityList({ items }: Readonly<{ items: Activity[] }>) {
     return (
-        <ul className="moderation-activity">
-            {items.map(({ id, platform, kind, text, detail, timestamp }) => {
-                const Icon = ACTIVITY_ICONS[kind];
-
-                return (
-                    <li
+        <div className="activity-feed">
+            <ActivityFeedDays
+                items={items}
+                timeOf={item => item.timestamp}
+                render={({ id, platform, kind, text, detail, timestamp }) => (
+                    <ActivityFeedItem
                         key={id}
-                        className={`moderation-activity__item moderation-activity__item--${kind}`}
-                    >
-                        <span className="moderation-activity__icon">
-                            <Icon size={14} />
-                        </span>
-
-                        <div className="moderation-activity__text">
-                            <span>{text}</span>
-                            {detail && <small>{detail}</small>}
-                        </div>
-
-                        <PlatformBadge platform={platform} />
-                        <time>{formatTime(timestamp)}</time>
-                    </li>
-                );
-            })}
-        </ul>
+                        platform={platform}
+                        icon={ACTIVITY_ICONS[kind] ?? Heart}
+                        color={COLORS[kind]}
+                        label={LABELS[kind]}
+                        at={timestamp}
+                        who={<strong>{text}</strong>}
+                        whoTitle={text}
+                        message={detail}
+                    />
+                )}
+            />
+        </div>
     );
 }
 

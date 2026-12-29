@@ -2,13 +2,16 @@
 
 import { data, redirect } from "react-router";
 
+import { t } from "@wavyn/core/i18n";
 import type { Route } from "./+types/moderate";
 import ModerationPage from "@/components/Moderation/ModerationPage";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import type { Channels, Profile } from "@/shared/Profile";
 
 export const meta: Route.MetaFunction = ({ loaderData }) => [
-    { title: `${(loaderData as { name?: string } | undefined)?.name ?? "Moderación"} · Wavyn - Moderation` }
+    {
+        title: `${(loaderData as { name?: string } | undefined)?.name ?? t("moderation.moderate.moderation")} · Wavyn - Moderation`
+    }
 ];
 
 interface ModerationTarget {

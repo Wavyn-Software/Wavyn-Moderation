@@ -5,9 +5,10 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 
-import { useToast } from "@/components/Toast/ToastContext";
-import useDropdownPosition from "@/hooks/useDropdownPosition";
-import { apiRequest } from "@/lib/api";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
+import { apiRequest } from "@wavyn/core/lib/api";
+import { t } from "@wavyn/core/i18n";
 import type { Profile } from "@/shared/Profile";
 
 /** Tu perfil en la cabecera del inicio: un menú con «Perfil» y «Cerrar sesión». */
@@ -21,7 +22,7 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const style = useDropdownPosition(open, triggerRef, menuRef);
+    const style = useDropdownPosition(open, triggerRef, menuRef, { fitContent: true });
     const visible = style !== null && style.visibility !== "hidden";
 
     useEffect(() => {
@@ -73,8 +74,8 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
         } catch (error) {
             setSigningOut(false);
             toast.error({
-                title: "No se pudo cerrar la sesión",
-                message: error instanceof Error ? error.message : "Error al cerrar la sesión."
+                title: t("moderation.userMenu.couldntSignOut"),
+                message: error instanceof Error ? error.message : t("moderation.userMenu.errorSigningOut")
             });
         }
     }
@@ -87,7 +88,7 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
                 className="home-user"
                 aria-haspopup="menu"
                 aria-expanded={open}
-                title="Tu perfil"
+                title={t("moderation.userMenu.yourProfile")}
                 onClick={() => setOpen(current => !current)}
                 onKeyDown={event => {
                     if (event.key !== "ArrowDown") return;
@@ -115,7 +116,7 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
                         className="form-select-dropdown user-menu"
                         style={style}
                         role="menu"
-                        aria-label="Tu perfil"
+                        aria-label={t("moderation.userMenu.yourProfile")}
                         onKeyDown={onKeyDown}
                     >
                         <button
@@ -129,7 +130,7 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
                             }}
                         >
                             <UserRound size={14} />
-                            Perfil
+                            {t("moderation.profilePage.profile")}
                         </button>
 
                         <button
@@ -141,7 +142,7 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
                             onClick={() => void signOut()}
                         >
                             <LogOut size={14} />
-                            {signingOut ? "Cerrando sesión..." : "Cerrar sesión"}
+                            {signingOut ? t("moderation.userMenu.signingOut") : t("moderation.userMenu.signOut")}
                         </button>
                     </div>,
                     document.body

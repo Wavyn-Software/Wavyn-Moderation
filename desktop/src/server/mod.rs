@@ -1,6 +1,8 @@
 //! The server of the app, in this process: the database (the accounts connected, the settings, the channels, the groups
 //! and the history of moderation), the API (/api, in the router of web.rs) and the updates.
 
+use crate::i18n::tr;
+
 pub mod accounts;
 pub mod api;
 pub mod auth;
@@ -48,7 +50,7 @@ pub fn label(platform: &str) -> &'static str {
         TWITCH => "Twitch",
         KICK => "Kick",
         YOUTUBE => "YouTube",
-        _ => "la plataforma",
+        _ => tr!("moderation.desktop.mod.thePlatform"),
     }
 }
 
@@ -91,7 +93,7 @@ pub fn error_parts(error: &anyhow::Error) -> (u16, String) {
         Some(e) => (e.status, e.message.clone()),
         None => (
             500,
-            "Ha ocurrido un error inesperado. Inténtalo de nuevo.".into(),
+            tr!("moderation.desktop.mod.anUnexpectedErrorHasOccurredTryAgain").into(),
         ),
     }
 }
@@ -117,7 +119,11 @@ pub fn http() -> &'static reqwest::Client {
 
 /// What the server asks of the desktop app: applying the auto-start setting and running the downloaded installer.
 pub trait Host: Send + Sync {
+    /// The texts outside the page (the menu of the tray) are in another language.
+    fn language_changed(&self);
     fn apply_auto_start(&self, enabled: bool);
+    /// The new version, if there is one: the page says so.
+    fn available_version(&self) -> Option<String>;
     fn install_update(&self, installer: &Path, version: Option<&str>) -> anyhow::Result<()>;
 }
 
@@ -137,6 +143,7 @@ pub fn bootstrap(host: Box<dyn Host>) -> anyhow::Result<()> {
     paths::create();
     db::init()?;
     settings::initialize_defaults()?;
+    settings::set_logged(settings::LANGUAGE, crate::i18n::language());
     Ok(())
 }
 
@@ -168,7 +175,7 @@ pub async fn restart() -> anyhow::Result<()> {
 /// updater runs the installer.
 pub fn install_update(version: Option<&str>) -> anyhow::Result<PathBuf> {
     let installer = update::installer_path()
-        .ok_or_else(|| anyhow::anyhow!("No hay ningún instalador preparado."))?;
+        .ok_or_else(|| anyhow::anyhow!(tr!("desktop.mod.thereIsNoInstallerReady")))?;
     update::mark_installing()?;
     if let Some(host) = host()
         && let Err(e) = host.install_update(&installer, version)

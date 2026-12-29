@@ -2,7 +2,8 @@
 
 import { TriangleAlert } from "lucide-react";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { t } from "@wavyn/core/i18n";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import { PROVIDER_LABELS, PROVIDERS } from "@/shared/Profile";
 
@@ -16,7 +17,7 @@ export default function LoginPage({ error }: Readonly<{ error?: string }>) {
                 />
 
                 <h1>Wavyn - Moderation</h1>
-                <p>Modera los canales de Twitch, Kick y YouTube en los que eres moderador, desde un solo sitio.</p>
+                <p>{t("moderation.description")}</p>
 
                 {error && (
                     <p
@@ -41,12 +42,12 @@ export default function LoginPage({ error }: Readonly<{ error?: string }>) {
                                 icon={PROVIDER_ICONS[provider]}
                                 size={18}
                             />
-                            Continuar con {PROVIDER_LABELS[provider]}
+                            {t("moderation.login.continueWith", { provider: PROVIDER_LABELS[provider] })}
                         </a>
                     ))}
                 </div>
 
-                <small>Conecta cualquiera de ellas; después podrás vincular las demás desde tu perfil.</small>
+                <small>{t("moderation.loginPage.connectAnyOfThemYouCan")}</small>
             </section>
         </main>
     );

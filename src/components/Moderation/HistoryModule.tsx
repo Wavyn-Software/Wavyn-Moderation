@@ -1,26 +1,48 @@
 // src/components/Moderation/HistoryModule.tsx
 
+import { t } from "@wavyn/core/i18n";
 import LogEntries from "@/components/Moderation/LogEntries";
-import Select from "@/components/ui/Select";
+import Select from "@wavyn/core/components/ui/Select";
 import type useModerationLog from "@/hooks/useModerationLog";
 import { signInUrl } from "@/lib/providers";
 import type { ModerationCategory } from "@/shared/ModerationLog";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 type ModerationLog = ReturnType<typeof useModerationLog>;
 
 const FILTERS: { value: ModerationCategory | ""; label: string }[] = [
-    { value: "", label: "Todo" },
-    { value: "sanctions", label: "Sanciones" },
-    { value: "messages", label: "Mensajes" },
-    { value: "channel", label: "Ajustes" }
+    {
+        value: "",
+        get label() {
+            return t("moderation.historyModule.all");
+        }
+    },
+    {
+        value: "sanctions",
+        get label() {
+            return t("userCard.sanctions");
+        }
+    },
+    {
+        value: "messages",
+        get label() {
+            return t("userCard.messages");
+        }
+    },
+    {
+        value: "channel",
+        get label() {
+            return t("moderation.historyModule.settings");
+        }
+    }
 ];
 
 /** Qué parte del historial se ve. */
 export function HistoryFilter({ log }: Readonly<{ log: ModerationLog }>) {
     return (
         <Select
-            label="Qué mostrar en el historial"
+            size="sm"
+            label={t("moderation.historyModule.whatToShowInTheHistory")}
             value={log.category ?? ""}
             options={FILTERS}
             onChange={value => log.changeCategory(value || undefined)}
@@ -40,14 +62,14 @@ export default function HistoryModule({ log, limited }: Readonly<Props>) {
         <div className="moderation-scroll">
             {limited && (
                 <p className="moderation-notice">
-                    Para ver y guardar todas las acciones de Twitch, con quién las hace,{" "}
-                    <a href={signInUrl(Platform.Twitch)}>vuelve a conectar tu cuenta</a>.
+                    {t("moderation.history.reconnectWhy")}{" "}
+                    <a href={signInUrl(Platform.Twitch)}>{t("moderation.reconnectAccount")}</a>.
                 </p>
             )}
 
             <LogEntries
                 log={log}
-                empty="Todavía no hay ninguna acción de moderación guardada."
+                empty={t("moderation.historyModule.thereAreNoSavedModerationActions")}
             />
         </div>
     );

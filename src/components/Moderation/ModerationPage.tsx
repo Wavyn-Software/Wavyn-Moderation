@@ -16,11 +16,12 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import PageHeader from "@/components/Layout/PageHeader";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import { t } from "@wavyn/core/i18n";
 import ActivityList from "@/components/Moderation/ActivityList";
 import AutoModModule from "@/components/Moderation/AutoModModule";
-import BlockedTermsSection from "@/components/Moderation/BlockedTermsSection";
+import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsSection";
 import ChatModesModule from "@/components/Moderation/ChatModesModule";
 import HistoryModule, { HistoryFilter } from "@/components/Moderation/HistoryModule";
 import LayoutControls from "@/components/Moderation/LayoutControls";
@@ -28,24 +29,24 @@ import ModuleGrid, { type Module } from "@/components/Moderation/ModuleGrid";
 import { getModuleIds, type ModuleId } from "@/components/Moderation/moduleLayout";
 import RewardsModule from "@/components/Moderation/RewardsModule";
 import StreamPlayer from "@/components/Moderation/StreamPlayer";
-import UnbanRequestsSection from "@/components/Moderation/UnbanRequestsSection";
+import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
 import ChatView from "@/components/MultiChat/ChatView";
-import PollsSection from "@/components/MultiChat/PollsSection";
+import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
 import PlatformToggles from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
-import useChatScrollPause from "@/hooks/useChatScrollPause";
+import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import type { EnabledPlatforms } from "@/hooks/useEnabledPlatforms";
 import useLiveChat, { type ModerationHandler } from "@/hooks/useLiveChat";
 import useLiveTargets from "@/hooks/useLiveTargets";
 import useModerationLog from "@/hooks/useModerationLog";
 import useModuleLayout from "@/hooks/useModuleLayout";
 import useProfile from "@/hooks/useProfile";
-import useStableCallback from "@/hooks/useStableCallback";
+import useStableCallback from "@wavyn/core/hooks/useStableCallback";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
-import type { AutoModMessage } from "@/shared/AutoModMessage";
-import type { ChatMessage } from "@/shared/ChatMessage";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
 
 const ALL_ENABLED: EnabledPlatforms = { [Platform.Twitch]: true, [Platform.Kick]: true, [Platform.YouTube]: true };
@@ -162,21 +163,30 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
         blocked: twitch.own
             ? null
             : {
-                  reason: "Twitch solo deja hacer encuestas y predicciones desde otras aplicaciones al dueño del canal. Sus moderadores pueden hacerlas desde su chat.",
+                  reason: t("moderation.moderationPage.twitchOnlyLetsTheChannelOwner"),
                   link: `https://www.twitch.tv/popout/${encodeURIComponent(twitch.login)}/chat`
               },
         kickLink,
-        openLink
+        openLink,
+        updateMethod: "PUT" as const,
+        reconnect: () => (
+            <a
+                className="panel-button"
+                href={signInUrl(Platform.Twitch)}
+            >
+                {t("moderation.chatModesModule.reconnectYourAccount")}
+            </a>
+        )
     });
 
     const modules: Partial<Record<ModuleId, Module>> = {
         stream: {
-            title: "Directo",
+            title: t("moderation.moderationPage.stream"),
             icon: Tv,
             actions: platforms.length > 1 && (
                 <fieldset
                     className="moderation-tabs moderation-platforms"
-                    aria-label="Plataforma del directo"
+                    aria-label={t("moderation.moderationPage.streamPlatform")}
                 >
                     {platforms.map(platform => (
                         <button
@@ -184,7 +194,11 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                             type="button"
                             style={providerStyle(platform)}
                             aria-pressed={platform === playing}
-                            title={getStream(platform) ? "En directo" : "Sin directo"}
+                            title={
+                                getStream(platform)
+                                    ? t("moderation.channelSearchInput.live")
+                                    : t("moderation.moderationPage.offline")
+                            }
                             onClick={() => setPlaying(platform)}
                         >
                             <SimpleIconComponent
@@ -231,27 +245,27 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
             )
         },
         activity: {
-            title: "Actividad",
+            title: t("moderation.moderationPage.activity"),
             icon: ActivityIcon,
             content: (
                 <div className="moderation-scroll">
                     {events.available?.follows === false && (
                         <p className="moderation-notice">
-                            Para ver los nuevos seguidores de Twitch,{" "}
-                            <a href={signInUrl(Platform.Twitch)}>vuelve a conectar tu cuenta</a>.
+                            {t("moderation.page.reconnectWhy")}{" "}
+                            <a href={signInUrl(Platform.Twitch)}>{t("moderation.reconnectAccount")}</a>.
                         </p>
                     )}
 
                     {activity.length > 0 ? (
                         <ActivityList items={activity} />
                     ) : (
-                        <p className="moderation-empty">Aquí aparecerá lo que pase en el canal desde ahora.</p>
+                        <p className="moderation-empty">{t("moderation.moderationPage.whatHappensOnTheChannelFrom")}</p>
                     )}
                 </div>
             )
         },
         rewards: {
-            title: "Recompensas",
+            title: t("moderation.moderationPage.rewards"),
             icon: Award,
             content: (
                 <div className="moderation-scroll">
@@ -264,7 +278,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
             )
         },
         info: {
-            title: "Información del directo",
+            title: t("moderation.moderationPage.streamInformation"),
             icon: Radio,
             content: (
                 <div className="moderation-scroll">
@@ -273,7 +287,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
             )
         },
         history: {
-            title: "Historial",
+            title: t("moderation.moderationPage.history"),
             icon: History,
             actions: <HistoryFilter log={log} />,
             content: (
@@ -297,7 +311,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                 )
             },
             unban: {
-                title: "Desbaneos",
+                title: t("moderation.moderationPage.unbans"),
                 icon: UserCheck,
                 content: (
                     <div className="moderation-scroll moderation-tools">
@@ -305,12 +319,21 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                             extra={{ channelId: channels.twitch.id }}
                             kickLink={kickLink}
                             openLink={openLink}
+                            layout="columns"
+                            reconnect={() => (
+                                <a
+                                    className="panel-button"
+                                    href={signInUrl(Platform.Twitch)}
+                                >
+                                    {t("moderation.chatModesModule.reconnectYourAccount")}
+                                </a>
+                            )}
                         />
                     </div>
                 )
             },
             terms: {
-                title: "Términos bloqueados",
+                title: t("blockedTermsSection.blockedTerms"),
                 icon: ShieldOff,
                 content: (
                     <div className="moderation-scroll moderation-tools">
@@ -318,12 +341,21 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                             extra={{ channelId: channels.twitch.id }}
                             kickLink={kickLink}
                             openLink={openLink}
+                            layout="columns"
+                            reconnect={() => (
+                                <a
+                                    className="panel-button"
+                                    href={signInUrl(Platform.Twitch)}
+                                >
+                                    {t("moderation.chatModesModule.reconnectYourAccount")}
+                                </a>
+                            )}
                         />
                     </div>
                 )
             },
             polls: {
-                title: "Encuestas",
+                title: t("pollsSection.polls"),
                 icon: Vote,
                 content: (
                     <div className="moderation-scroll">
@@ -335,7 +367,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                 )
             },
             predictions: {
-                title: "Predicciones",
+                title: t("pollsSection.predictions"),
                 icon: Trophy,
                 content: (
                     <div className="moderation-scroll">
@@ -347,7 +379,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                 )
             },
             modes: {
-                title: "Modos del chat",
+                title: t("moderation.moderationPage.chatModes"),
                 icon: SlidersHorizontal,
                 content: (
                     <ChatModesModule

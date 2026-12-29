@@ -9,6 +9,8 @@ use super::db;
 const DEFAULTS: &[(&str, &str)] = &[(AUTO_START, "false"), (AUTO_OPEN_BROWSER, "false")];
 
 pub const AUTO_START: &str = "application.auto_start";
+/// The language, for the page: the one that counts is the one of the registry (i18n.rs).
+pub const LANGUAGE: &str = "application.language";
 pub const AUTO_OPEN_BROWSER: &str = "application.auto_open_browser";
 
 #[derive(Serialize)]

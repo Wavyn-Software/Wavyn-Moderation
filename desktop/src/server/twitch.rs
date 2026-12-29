@@ -1,6 +1,7 @@
 //! Twitch (Helix) with the account connected: the channels it moderates, the streams, the moderation actions, the chat
 //! modes, the polls... (src/.server/twitch.ts of the web).
 
+use crate::i18n::tr;
 use std::time::Duration;
 
 use reqwest::Method;
@@ -47,20 +48,24 @@ async fn request(
         return Err(match answer.status {
             401 => user_error(
                 409,
-                "A tu cuenta de Twitch le faltan permisos. Vuelve a conectarla desde tu perfil y acéptalos todos.",
+                tr!("moderation.desktop.twitch.yourTwitchAccountIsMissingPermissionsReconnect"),
             ),
             403 => user_error(
                 403,
-                format!("Twitch ha denegado la acción: comprueba que eres moderador del canal. {details}")
-                    .trim()
-                    .to_string(),
+                tr!(
+                    "moderation.desktop.twitch.twitchDeniedTheActionCheckThatYou",
+                    details = details
+                )
+                .trim()
+                .to_string(),
             ),
             status => user_error(
                 if status == 429 { 429 } else { 502 },
-                format!(
-                    "Error de Twitch ({status}): {}",
-                    if details.is_empty() {
-                        "sin detalles"
+                tr!(
+                    "moderation.desktop.twitch.twitchError",
+                    status = status,
+                    details = if details.is_empty() {
+                        tr!("moderation.desktop.kick.noDetails")
                     } else {
                         details
                     }
@@ -201,6 +206,27 @@ pub async fn get_badges(channel_id: &str) -> anyhow::Result<Value> {
     Ok(Value::Object(badges))
 }
 
+/// The emotes of the channel and the global ones, for the picker of the chat.
+pub async fn get_emotes(channel_id: &str) -> anyhow::Result<Value> {
+    let query = [("broadcaster_id", channel_id.to_string())];
+    let (channel, global) =
+        tokio::try_join!(get("/chat/emotes", &query), get("/chat/emotes/global", &[]))?;
+    let list = |page: &Page| -> Vec<Value> {
+        page.data
+            .iter()
+            .map(|emote| {
+                let id = text(&emote["id"]);
+                json!({
+                    "name": text(&emote["name"]),
+                    "imageUrl": format!("https://static-cdn.jtvnw.net/emoticons/v2/{id}/default/dark/2.0"),
+                    "id": id,
+                })
+            })
+            .collect()
+    };
+    Ok(json!({ "channel": list(&channel), "global": list(&global) }))
+}
+
 /// The permissions the account connected has.
 async fn get_scopes() -> anyhow::Result<Vec<String>> {
     let credentials = accounts::credentials(TWITCH, None).await?;
@@ -214,10 +240,10 @@ async fn get_scopes() -> anyhow::Result<Vec<String>> {
         .send()
         .await?;
     if !response.status().is_success() {
-        anyhow::bail!(
-            "Twitch no ha validado el token (HTTP {})",
-            response.status()
-        );
+        anyhow::bail!(tr!(
+            "desktop.twitch.twitchDidntValidateTheTokenHttp",
+            status = response.status()
+        ));
     }
     let data: Value = response.json().await?;
     Ok(data["scopes"]
@@ -327,7 +353,7 @@ pub async fn ban_user(
     {
         return Err(user_error(
             400,
-            "La duración del timeout debe estar entre 1 segundo y 14 días.",
+            tr!("desktop.twitch.theTimeoutMustLastBetween1Second"),
         ));
     }
     request(
@@ -490,7 +516,11 @@ pub fn read_modes(body: &Value) -> anyhow::Result<ChatModes> {
             slow,
             min,
             max,
-            &format!("El modo lento debe estar entre {min} y {max} segundos."),
+            &tr!(
+                "moderation.desktop.twitch.slowModeMustBeBetweenAndSeconds",
+                min = min,
+                max = max
+            ),
         )?);
     }
     if let Some(followers) = body.get("followers") {
@@ -498,7 +528,7 @@ pub fn read_modes(body: &Value) -> anyhow::Result<ChatModes> {
             followers,
             0,
             MAX_FOLLOWER_MINUTES,
-            "El tiempo de seguidor no puede pasar de 3 meses.",
+            tr!("desktop.twitch.theFollowerTimeCantBeLongerThan"),
         )?);
     }
     for (key, slot) in [
@@ -510,7 +540,7 @@ pub fn read_modes(body: &Value) -> anyhow::Result<ChatModes> {
             *slot = Some(
                 value
                     .as_bool()
-                    .ok_or_else(|| user_error(400, "El modo del chat no es válido."))?,
+                    .ok_or_else(|| user_error(400, tr!("desktop.twitch.theChatModeIsNotValid")))?,
             );
         }
     }
@@ -595,9 +625,12 @@ pub async fn send_message(
         let reason = sent["drop_reason"]["message"].as_str().unwrap_or_default();
         return Err(user_error(
             422,
-            format!("Twitch no ha enviado el mensaje. {reason}")
-                .trim()
-                .to_string(),
+            tr!(
+                "moderation.desktop.twitch.twitchDidntSendTheMessage",
+                reason = reason
+            )
+            .trim()
+            .to_string(),
         ));
     }
     Ok(text(&sent["message_id"]))
@@ -624,7 +657,7 @@ pub fn pin_duration(value: Option<&Value>) -> anyhow::Result<Option<i64>> {
             Some(seconds) if (30..=1800).contains(&seconds) => Ok(Some(seconds)),
             _ => Err(user_error(
                 400,
-                "La duración debe estar entre 30 segundos y 30 minutos.",
+                tr!("desktop.twitch.theDurationMustBeBetween30Seconds"),
             )),
         },
     }
@@ -714,7 +747,7 @@ pub async fn update_stream_info(channel_id: &str, changes: &StreamChanges) -> an
     if channel_id != accounts::account_id(TWITCH).await? {
         return Err(user_error(
             403,
-            "Twitch solo deja cambiar el título y la categoría al dueño del canal desde otras aplicaciones.",
+            tr!("moderation.desktop.twitch.twitchOnlyLetsTheChannelOwnerChange"),
         ));
     }
     if let Some(title) = &changes.title
@@ -722,7 +755,10 @@ pub async fn update_stream_info(channel_id: &str, changes: &StreamChanges) -> an
     {
         return Err(user_error(
             400,
-            format!("El título de Twitch no puede superar los {MAX_TWITCH_TITLE} caracteres."),
+            tr!(
+                "moderation.desktop.twitch.theTwitchTitleCantBeLongerThan",
+                max = MAX_TWITCH_TITLE
+            ),
         ));
     }
     let mut body = Map::new();
@@ -758,7 +794,7 @@ pub async fn search_categories(query: &str) -> anyhow::Result<Vec<Value>> {
             json!({
                 "id": text(&category["id"]),
                 "name": text(&category["name"]),
-                "imageUrl": category["box_art_url"].as_str().filter(|url| !url.is_empty()).map(|url| url.replace("52x72", "104x144")),
+                "image": category["box_art_url"].as_str().filter(|url| !url.is_empty()).map(|url| url.replace("52x72", "104x144")),
             })
         })
         .collect())
@@ -786,7 +822,7 @@ pub async fn create_marker(channel_id: &str, description: Option<&str>) -> anyho
     if description.is_some_and(|text| text.chars().count() > 140) {
         return Err(user_error(
             400,
-            "La nota del marcador no puede superar los 140 caracteres.",
+            tr!("desktop.twitch.theMarkerNoteCantBeLongerThan"),
         ));
     }
     request(
@@ -806,7 +842,7 @@ pub async fn start_commercial(channel_id: &str, length: i64) -> anyhow::Result<(
     if !COMMERCIAL_LENGTHS.contains(&length) {
         return Err(user_error(
             400,
-            "La pausa publicitaria debe durar 30, 60, 90, 120, 150 o 180 segundos.",
+            tr!("desktop.twitch.theAdBreakMustLast3060"),
         ));
     }
     request(
@@ -896,7 +932,10 @@ pub async fn create_clip(channel_id: &str) -> anyhow::Result<String> {
         .map(|clip| text(&clip["id"]))
         .unwrap_or_default();
     if id.is_empty() {
-        return Err(user_error(502, "Twitch no ha creado el clip."));
+        return Err(user_error(
+            502,
+            tr!("desktop.twitch.twitchDidntCreateTheClip"),
+        ));
     }
     Ok(format!("https://clips.twitch.tv/{id}"))
 }
@@ -944,7 +983,12 @@ pub async fn get_polls(channel_id: &str) -> anyhow::Result<Value> {
 }
 
 /// The options of a poll or prediction: from `min` to `max`, of 25 characters at most.
-fn poll_options(value: &Value, min: usize, max: usize, what: &str) -> anyhow::Result<Vec<Value>> {
+fn poll_options(
+    value: &Value,
+    min: usize,
+    max: usize,
+    what: fn(usize, usize) -> String,
+) -> anyhow::Result<Vec<Value>> {
     let list: Vec<String> = value
         .as_array()
         .into_iter()
@@ -953,15 +997,12 @@ fn poll_options(value: &Value, min: usize, max: usize, what: &str) -> anyhow::Re
         .filter(|item| !item.is_empty())
         .collect();
     if list.len() < min || list.len() > max {
-        return Err(user_error(
-            400,
-            format!("{what} debe tener entre {min} y {max} opciones."),
-        ));
+        return Err(user_error(400, what(min, max)));
     }
     if list.iter().any(|item| item.chars().count() > 25) {
         return Err(user_error(
             400,
-            "Cada opción puede tener como mucho 25 caracteres.",
+            tr!("desktop.twitch.eachChoiceCanHave25CharactersAt"),
         ));
     }
     Ok(list
@@ -973,12 +1014,15 @@ fn poll_options(value: &Value, min: usize, max: usize, what: &str) -> anyhow::Re
 fn poll_title(value: &Value, max: usize) -> anyhow::Result<String> {
     let title = value.as_str().unwrap_or_default().trim().to_string();
     if title.is_empty() {
-        return Err(user_error(400, "Escribe la pregunta."));
+        return Err(user_error(400, tr!("desktop.twitch.enterTheQuestion")));
     }
     if title.chars().count() > max {
         return Err(user_error(
             400,
-            format!("La pregunta puede tener como mucho {max} caracteres."),
+            tr!(
+                "desktop.twitch.theQuestionCanHaveCharactersAtMost",
+                max = max
+            ),
         ));
     }
     Ok(title)
@@ -1001,17 +1045,13 @@ fn integer_between(value: &Value, min: i64, max: i64) -> Option<i64> {
 
 /// Starts a poll of `duration` seconds (15 s to 30 min); `points`, the points of the channel for each extra vote.
 pub async fn create_poll(channel_id: &str, body: &Value) -> anyhow::Result<()> {
-    let duration = integer_between(&body["duration"], 15, 1800).ok_or_else(|| {
-        user_error(
-            400,
-            "La encuesta debe durar entre 15 segundos y 30 minutos.",
-        )
-    })?;
+    let duration = integer_between(&body["duration"], 15, 1800)
+        .ok_or_else(|| user_error(400, tr!("desktop.twitch.thePollMustLastBetween15Seconds")))?;
     let points = number(&body["points"]).unwrap_or(0.0).max(0.0) as i64;
     let mut poll = json!({
         "broadcaster_id": channel_id,
         "title": poll_title(&body["title"], 60)?,
-        "choices": poll_options(&body["choices"], 2, 5, "La encuesta")?,
+        "choices": poll_options(&body["choices"], 2, 5, |min, max| tr!("desktop.poll.options", min = min, max = max))?,
         "duration": duration,
     });
     if points > 0 {
@@ -1028,7 +1068,10 @@ pub async fn end_poll(channel_id: &str, id: &str, status: &Value) -> anyhow::Res
         .as_str()
         .filter(|status| ["TERMINATED", "ARCHIVED"].contains(status))
     else {
-        return Err(user_error(400, "Esa acción de la encuesta no existe."));
+        return Err(user_error(
+            400,
+            tr!("desktop.twitch.thatPollActionDoesntExist"),
+        ));
     };
     request(
         Method::PATCH,
@@ -1042,12 +1085,8 @@ pub async fn end_poll(channel_id: &str, id: &str, status: &Value) -> anyhow::Res
 
 /// Starts a prediction with the bets open `window` seconds (30 s to 30 min).
 pub async fn create_prediction(channel_id: &str, body: &Value) -> anyhow::Result<()> {
-    let window = integer_between(&body["window"], 30, 1800).ok_or_else(|| {
-        user_error(
-            400,
-            "Las apuestas deben estar abiertas entre 30 segundos y 30 minutos.",
-        )
-    })?;
+    let window = integer_between(&body["window"], 30, 1800)
+        .ok_or_else(|| user_error(400, tr!("desktop.twitch.bettingMustBeOpenBetween30Seconds")))?;
     request(
         Method::POST,
         "/predictions",
@@ -1055,7 +1094,7 @@ pub async fn create_prediction(channel_id: &str, body: &Value) -> anyhow::Result
         Some(json!({
             "broadcaster_id": channel_id,
             "title": poll_title(&body["title"], 45)?,
-            "outcomes": poll_options(&body["outcomes"], 2, 10, "La predicción")?,
+            "outcomes": poll_options(&body["outcomes"], 2, 10, |min, max| tr!("desktop.prediction.options", min = min, max = max))?,
             "prediction_window": window,
         })),
     )
@@ -1074,11 +1113,17 @@ pub async fn update_prediction(
         .as_str()
         .filter(|status| ["LOCKED", "RESOLVED", "CANCELED"].contains(status))
     else {
-        return Err(user_error(400, "Esa acción de la predicción no existe."));
+        return Err(user_error(
+            400,
+            tr!("desktop.twitch.thatPredictionActionDoesntExist"),
+        ));
     };
     let winner = winner.as_str().filter(|winner| !winner.is_empty());
     if status == "RESOLVED" && winner.is_none() {
-        return Err(user_error(400, "Elige el resultado ganador."));
+        return Err(user_error(
+            400,
+            tr!("desktop.twitch.chooseTheWinningOutcome"),
+        ));
     }
     request(
         Method::PATCH,
@@ -1168,7 +1213,7 @@ pub async fn add_blocked_term(channel_id: &str, term: &str) -> anyhow::Result<()
     if !(2..=500).contains(&length) {
         return Err(user_error(
             400,
-            "El término debe tener entre 2 y 500 caracteres.",
+            tr!("desktop.twitch.theTermMustHaveBetween2And"),
         ));
     }
     request(

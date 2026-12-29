@@ -3,20 +3,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ChatStatus } from "@/lib/chat/connection";
-import { decorateMessage } from "@/lib/chat/fragments";
+import { decorateMessage } from "@wavyn/core/lib/chat/fragments";
 import { connectKickChat } from "@/lib/chat/kick";
 import { connectTwitchChat, connectTwitchEvents, toSource } from "@/lib/chat/twitch";
 import { connectYouTubeChat } from "@/lib/chat/youtube";
-import SevenTVEmoteService, { type SevenTVEmote } from "@/services/SevenTVEmoteService";
+import SevenTVEmoteService, { type SevenTVEmote } from "@wavyn/core/services/SevenTVEmoteService";
 import type { Activity } from "@/shared/Activity";
-import type { AutoModMessage } from "@/shared/AutoModMessage";
-import type { ChatMessage } from "@/shared/ChatMessage";
-import type { ChatModes } from "@/shared/ChatModes";
+import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
+import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 import type { ModerationEntry } from "@/shared/ModerationLog";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import { type Channel, type Channels, isModeratedPlatform } from "@/shared/Profile";
 import type { TwitchEvents } from "@/shared/TwitchEvents";
-import type { UserMessage } from "@/shared/Viewer";
+import type { UserMessage } from "@wavyn/core/lib/chat/userCard";
 
 const MAX_MESSAGES = 300;
 const MAX_ACTIVITY = 200;

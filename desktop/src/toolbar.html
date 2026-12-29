@@ -102,7 +102,7 @@
 </head>
 
 <body>
-	<span class="tip" data-tooltip="Inicio"><button id="home" aria-label="Inicio">
+	<span class="tip" data-tooltip="{{desktop.toolbar.home}}"><button id="home" aria-label="{{desktop.toolbar.home}}">
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
 				stroke-linejoin="round">
 				<path d="M3 10.5 12 3l9 7.5" />
@@ -110,28 +110,28 @@
 				<path d="M10 21v-6h4v6" />
 			</svg>
 		</button></span>
-	<span class="tip" data-tooltip="Atrás (Alt+←)"><button id="back" aria-label="Atrás" disabled>
+	<span class="tip" data-tooltip="{{desktop.toolbar.back}} (Alt+←)"><button id="back" aria-label="{{desktop.toolbar.back}}" disabled>
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
 				stroke-linejoin="round">
 				<path d="M19 12H5" />
 				<path d="m12 19-7-7 7-7" />
 			</svg>
 		</button></span>
-	<span class="tip" data-tooltip="Adelante (Alt+→)"><button id="forward" aria-label="Adelante" disabled>
+	<span class="tip" data-tooltip="{{desktop.toolbar.forward}} (Alt+→)"><button id="forward" aria-label="{{desktop.toolbar.forward}}" disabled>
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
 				stroke-linejoin="round">
 				<path d="M5 12h14" />
 				<path d="m12 5 7 7-7 7" />
 			</svg>
 		</button></span>
-	<span class="tip" data-tooltip="Recargar (F5)"><button id="reload" aria-label="Recargar">
+	<span class="tip" data-tooltip="{{desktop.toolbar.reload}} (F5)"><button id="reload" aria-label="{{desktop.toolbar.reload}}">
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
 				stroke-linejoin="round">
 				<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
 				<path d="M21 3v5h-5" />
 			</svg>
 		</button></span>
-	<input id="path" spellcheck="false" autocomplete="off" aria-label="Ruta">
+	<input id="path" spellcheck="false" autocomplete="off" aria-label="{{desktop.toolbar.path}}">
 	<script>
 		// The origins of the app (only their path is shown) and the parameters of the address that aren't shown.
 		const CONFIG = __CONFIG__;

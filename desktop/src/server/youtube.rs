@@ -1,6 +1,7 @@
 //! YouTube (Data API) with the account connected: the chat of its live, sending and deleting messages and the title
 //! (src/.server/youtube.ts of the web).
 
+use crate::i18n::tr;
 use reqwest::Method;
 use serde_json::{Value, json};
 
@@ -28,19 +29,19 @@ async fn request(
         Some("quotaExceeded" | "dailyLimitExceeded") => {
             return Err(user_error(
                 429,
-                "Se ha agotado la cuota diaria de la API de YouTube. Se renueva a medianoche (hora del Pacífico).",
+                tr!("moderation.desktop.youtube.theDailyYoutubeApiQuotaHasRun"),
             ));
         }
         Some("liveChatEnded" | "liveChatNotFound" | "liveChatDisabled") => {
             return Err(user_error(
                 410,
-                "El chat de este directo de YouTube ya no está disponible.",
+                tr!("moderation.desktop.youtube.theChatOfThisYoutubeStreamIs"),
             ));
         }
         Some("insufficientPermissions") => {
             return Err(user_error(
                 403,
-                "YouTube ha rechazado la acción: la cuenta debe ser propietaria o moderadora del canal y tener todos los permisos.",
+                tr!("moderation.desktop.youtube.youtubeRejectedTheActionTheAccountMust2"),
             ));
         }
         _ => {}
@@ -49,17 +50,20 @@ async fn request(
         404 => user_error(404, "YouTube no ha encontrado lo que se ha pedido."),
         401 => user_error(
             409,
-            "La conexión con YouTube no es válida. Vuelve a conectar la cuenta desde tu perfil.",
+            tr!("moderation.desktop.youtube.theConnectionWithYoutubeIsNotValid"),
         ),
         403 => user_error(
             403,
-            "YouTube ha rechazado la acción: la cuenta debe ser propietaria o moderadora del canal.",
+            tr!("moderation.desktop.youtube.youtubeRejectedTheActionTheAccountMust"),
         ),
         status => user_error(
             502,
-            format!(
-                "Error de YouTube ({status}): {}",
-                error["message"].as_str().unwrap_or("sin detalles")
+            tr!(
+                "moderation.desktop.youtube.youtubeError",
+                status = status,
+                message = error["message"]
+                    .as_str()
+                    .unwrap_or(tr!("moderation.desktop.kick.noDetails"))
             ),
         ),
     })
@@ -123,7 +127,7 @@ pub async fn send_message(live_chat_id: &str, text: &str) -> anyhow::Result<()> 
     if text.chars().count() > 200 {
         return Err(user_error(
             400,
-            "YouTube no permite mensajes de más de 200 caracteres.",
+            tr!("desktop.youtube.youtubeDoesntAllowMessagesLongerThan200"),
         ));
     }
     request(
@@ -177,13 +181,16 @@ pub async fn update_title(title: &str) -> anyhow::Result<()> {
     if title.chars().count() > MAX_YOUTUBE_TITLE {
         return Err(user_error(
             400,
-            format!("El título de YouTube no puede superar los {MAX_YOUTUBE_TITLE} caracteres."),
+            tr!(
+                "moderation.desktop.youtube.theYoutubeTitleCantBeLongerThan",
+                max = MAX_YOUTUBE_TITLE
+            ),
         ));
     }
     let Some(broadcast) = current_broadcast().await? else {
         return Err(user_error(
             409,
-            "No hay ningún directo de YouTube en emisión ni programado.",
+            tr!("desktop.youtube.thereIsNoYoutubeStreamLiveOr"),
         ));
     };
     // YouTube empties the fields that don't go in the change: the rest goes as it was.

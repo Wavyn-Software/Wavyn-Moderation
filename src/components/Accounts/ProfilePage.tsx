@@ -3,12 +3,16 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
+import { t } from "@wavyn/core/i18n";
 import AccountsSection from "@/components/Accounts/AccountsSection";
 import AppSettingsSection from "@/components/Accounts/AppSettingsSection";
 import ChannelList from "@/components/Accounts/ChannelList";
 import GroupsSection from "@/components/Accounts/GroupsSection";
-import PageHeader from "@/components/Layout/PageHeader";
-import { useToast } from "@/components/Toast/ToastContext";
+import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
+import useAppUpdate from "@wavyn/core/hooks/useAppUpdate";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import { APP_VERSION } from "@/config/app";
 import useProfile from "@/hooks/useProfile";
 import type { LinkNotice } from "@/shared/linkNotice";
 import { MODERATED_PLATFORMS, type Profile } from "@/shared/Profile";
@@ -24,6 +28,7 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
     const navigate = useNavigate();
 
     const [profile, setProfile] = useProfile(initialProfile);
+    const available = useAppUpdate();
 
     useEffect(() => {
         if (!notice) return;
@@ -36,7 +41,7 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
     return (
         <main className="home">
             <PageHeader
-                title="Perfil"
+                title={t("moderation.profilePage.profile")}
                 subtitle={profile.name}
             />
 
@@ -47,8 +52,8 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
 
             <section className="home-pages">
                 <div className="home-pages-header">
-                    <h2>Canales que moderas</h2>
-                    <p>El chat que se abre de cada plataforma se elige en la configuración del Multi Chat.</p>
+                    <h2>{t("moderation.profilePage.channelsYouModerate")}</h2>
+                    <p>{t("moderation.profilePage.theChatThatOpensForEach")}</p>
                 </div>
 
                 <ChannelList
@@ -65,6 +70,18 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
             />
 
             <AppSettingsSection />
+
+            <section className="home-pages">
+                <div className="home-pages-header">
+                    <h2>{t("moderation.settings.version")}</h2>
+                    <p>{t("moderation.settings.versionDescription")}</p>
+                </div>
+
+                <UpdateLinks
+                    version={APP_VERSION}
+                    available={available}
+                />
+            </section>
         </main>
     );
 }

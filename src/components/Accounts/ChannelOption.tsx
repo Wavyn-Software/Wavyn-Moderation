@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 
+import { t } from "@wavyn/core/i18n";
 import type { Channel } from "@/shared/Profile";
 
 interface Props {
@@ -60,8 +61,8 @@ export default function ChannelOption({
                 <button
                     type="button"
                     className="channel-option__remove"
-                    aria-label={`Quitar ${name} de la lista`}
-                    title="Quitar de la lista"
+                    aria-label={t("moderation.channelOption.removeFromTheList", { name })}
+                    title={t("moderation.channelOption.removeFromTheList2")}
                     disabled={disabled}
                     onClick={() => onRemove(id)}
                 >

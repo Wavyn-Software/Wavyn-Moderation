@@ -5,6 +5,7 @@
 //! finishes it opens the installed app, which opens its window on the same page and log (/install) and serves them
 //! until the next one; the window of the updater closes once that one is on screen.
 
+use crate::i18n::tr;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -27,7 +28,7 @@ const INSTALL_PAGE: &str = include_str!("install.html");
 /// The name of the copy of the exe that installs: the installer only closes `Wavyn - Moderation.exe`.
 const UPDATER_NAME: &str = "wavyn-updater.exe";
 /// Where the installer of installer/wavyn.nsi is (HKCU).
-const INSTALL_REGISTRY_KEY: &str = r"Software\4e9347b4-897d-41ed-9f3b-5123382c451a";
+pub const INSTALL_REGISTRY_KEY: &str = r"Software\4e9347b4-897d-41ed-9f3b-5123382c451a";
 
 #[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
@@ -115,7 +116,7 @@ pub async fn install_log() -> Response {
     let Some(state) = read_state(&directory) else {
         return (
             StatusCode::NOT_FOUND,
-            axum::Json(json!({ "error": "No hay ninguna instalación." })),
+            axum::Json(json!({ "error": tr!("desktop.app.thereIsNoInstallation") })),
         )
             .into_response();
     };
@@ -128,7 +129,11 @@ pub async fn install_log() -> Response {
 
 /// GET /install: the page of the last installation, also from the app.
 pub async fn install_page() -> Response {
-    ([(header::CACHE_CONTROL, "no-store")], Html(INSTALL_PAGE)).into_response()
+    (
+        [(header::CACHE_CONTROL, "no-store")],
+        Html(crate::i18n::page(INSTALL_PAGE)),
+    )
+        .into_response()
 }
 
 /// The routes of the installation in the app: the page and its log.
@@ -191,7 +196,7 @@ fn router() -> Router {
             any(|| async {
                 (
                     StatusCode::SERVICE_UNAVAILABLE,
-                    axum::Json(json!({ "error": "Se está instalando una actualización.", "installing": true })),
+                    axum::Json(json!({ "error": tr!("desktop.app.anUpdateIsBeingInstalled"), "installing": true })),
                 )
             }),
         )
@@ -234,8 +239,10 @@ pub fn run(argv: &[String], user_data: &Path) -> anyhow::Result<()> {
             .and_then(|i| argv.get(i + 1))
             .cloned()
     };
-    let installer =
-        PathBuf::from(value("--update").ok_or_else(|| anyhow::anyhow!("Falta el instalador."))?);
+    let installer = PathBuf::from(
+        value("--update")
+            .ok_or_else(|| anyhow::anyhow!(tr!("desktop.app.theInstallerIsMissing")))?,
+    );
     let app_exe = value("--app").map(PathBuf::from);
 
     let event_loop = EventLoopBuilder::<Progress>::with_user_event().build();
@@ -302,7 +309,7 @@ fn progress_window(
     placement: Option<window::Placement>,
     on_loaded: impl Fn() + 'static,
 ) -> anyhow::Result<(Window, wry::WebView)> {
-    let title = format!("Actualizando {}", winsys::APP_NAME);
+    let title = tr!("desktop.app.updating", name = winsys::APP_NAME);
     let window = window::build_window(target, &title, placement, PhysicalSize::new(820, 680))?;
     let webview = window::webview_builder(context, url)
         .with_on_page_load_handler(window::on_first_load(on_loaded))
@@ -371,11 +378,11 @@ fn install(
             .await;
         let error = match result {
             Ok(status) if status.success() => None,
-            Ok(status) => Some(format!(
-                "El instalador ha terminado con el código {}.",
-                status.code().unwrap_or(-1)
+            Ok(status) => Some(tr!(
+                "desktop.app.theInstallerFinishedWithCode",
+                code = status.code().unwrap_or(-1)
             )),
-            Err(e) => Some(format!("No se ha podido ejecutar el instalador: {e}")),
+            Err(e) => Some(tr!("desktop.app.couldntRunTheInstaller", error = e)),
         };
         match &error {
             None => tracing::info!("Actualización instalada."),
@@ -406,7 +413,7 @@ fn install(
     // failed: the previous version is still there unless its files were already replaced
     let exe = installed_exe()
         .or(app_exe)
-        .ok_or_else(|| anyhow::anyhow!("No se encuentra la aplicación instalada."))?;
+        .ok_or_else(|| anyhow::anyhow!(tr!("desktop.app.theInstalledApplicationWasNotFound")))?;
     tracing::info!("Abriendo {}", exe.display());
     let _ = std::fs::remove_file(shown_mark());
     winsys::spawn_detached(&exe, &[])?;

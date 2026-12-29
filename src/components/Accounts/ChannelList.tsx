@@ -3,10 +3,11 @@
 import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import ChannelPicker from "@/components/Accounts/ChannelPicker";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { isModeratedPlatform, type Profile } from "@/shared/Profile";
 
 interface Props {
@@ -36,9 +37,12 @@ export default function ChannelList({
                 const channel = profile.channels[platform];
                 const error = problem?.(platform);
 
-                let description = "Vincula la cuenta para moderar su chat.";
-                if (channel && !selectable) description = "Tu canal y los que moderas.";
-                else if (channel) description = `Moderando ${channel.own ? "tu canal" : channel.name}`;
+                let description = t("moderation.channelList.linkTheAccountToModerateIts");
+                if (channel && !selectable) description = t("moderation.channelList.yourChannelAndTheOnesYou");
+                else if (channel)
+                    description = channel.own
+                        ? t("moderation.channelList.moderatingOwn")
+                        : t("moderation.channelList.moderating", { name: channel.name });
 
                 return (
                     <li
@@ -77,7 +81,7 @@ export default function ChannelList({
                                     href={signInUrl(platform)}
                                     className="panel-button"
                                 >
-                                    Vincular
+                                    {t("moderation.accountsSection.link")}
                                 </a>
                             </div>
                         )}

@@ -1,6 +1,6 @@
 // src/shared/Profile.ts
 
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 /** Cuentas que se pueden conectar en la aplicación. */
 export const PROVIDERS = ["twitch", "kick", "youtube"] as const;

@@ -1,12 +1,10 @@
 // src/config/services.ts
 
-/** Servicios externos que se consultan desde el navegador. */
-const ServicesConfig = {
-    /** Imágenes de los emojis: `${twemoji}/${codePoints}.png`. */
-    twemoji: "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/72x72",
+import CoreServicesConfig from "@wavyn/core/config/services";
 
-    /** API de 7TV (emotes). */
-    sevenTV: "https://7tv.io/v3",
+/** Servicios externos que se consultan desde el navegador: los del core (emojis y 7TV) y los de la app. */
+const ServicesConfig = {
+    ...CoreServicesConfig,
 
     twitch: {
         chat: "wss://irc-ws.chat.twitch.tv:443",

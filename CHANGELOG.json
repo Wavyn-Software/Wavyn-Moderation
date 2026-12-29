@@ -1,236 +1,434 @@
 [
   {
+    "version": "0.4.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.3\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): las pestañas de los emotes se deslizan poco a poco al mover el ratón por encima",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.3\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- The emote tabs slide gradually as you move the mouse over them"
+    }
+  },
+  {
+    "version": "0.4.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.2\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(iconos): la aplicación tiene su propio icono\n- feat(chat): emotes de Kick en el selector del Multi Chat, con pestañas: recientes, todos, y los globales, de 7TV y del canal de Twitch y de Kick",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.2\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n- The app has its own icon\n- Kick emotes in the Multi Chat picker, now with tabs: recent, all, and the global, 7TV and channel ones of Twitch and Kick"
+    }
+  },
+  {
+    "version": "0.4.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(chat): la ficha del dueño del canal ya no dice si se sigue a sí mismo",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.1\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- The channel owner's card no longer says whether they follow themselves"
+    }
+  },
+  {
+    "version": "0.4.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.4.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat: aviso de versión nueva en el inicio; versión, actualización y changelog en el perfil; idiomas con bandera",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.4.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- New version notice on the home page; version, update and changelog in the profile; languages with flags"
+    }
+  },
+  {
+    "version": "0.3.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.3.3\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(sentry): si la aplicación falla, el error se envía a Sentry para poder corregirlo",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.3.3\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(sentry): if the app fails, the error is sent to Sentry so it can be fixed"
+    }
+  },
+  {
+    "version": "0.3.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.3.2\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): selector de emotes al escribir, con los de 7TV y los de Twitch, del canal y de todos; el chat es el mismo que el de Wavyn - APP, desde Wavyn-Core",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.3.2\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(multi-chat): emote picker when writing, with the 7TV and Twitch emotes, from the channel and for everyone; the chat is the same as the one in Wavyn - APP, from Wavyn-Core"
+    }
+  },
+  {
+    "version": "0.3.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.3.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(actualización): el último cambio de la página de actualización sale en el idioma elegido",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.3.1\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(update): the latest change on the update page is shown in the chosen language"
+    }
+  },
+  {
+    "version": "0.3.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.3.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat: la aplicación, el instalador y el changelog, en español e inglés; el idioma se elige al instalar y en los ajustes",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.3.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat: the app, the installer and the changelog in Spanish and English; the language is chosen when installing and in the settings"
+    }
+  },
+  {
+    "version": "0.2.39",
+    "type": "patch",
+    "description": "# 🔧 PATCH: Bump version to 0.2.39\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(actualización): la página de actualización y el changelog con el mismo diseño e iconos que Wavyn - APP: estado con iconos, progreso de la descarga, último cambio con su tipo y fecha, y «Ver todos los cambios» lleva a /changelog, con las versiones en pestañas paginadas\n",
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.39\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(update): the update page and the changelog with the same design and icons as Wavyn - APP: status with icons, download progress, last change with its type and date, and \"See all changes\" goes to /changelog, with the versions in paginated tabs\n"
+    }
+  },
+  {
     "version": "0.2.38",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.38\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(historial): el historial de moderación vuelve a compartirse en server-backend con los demás moderadores del canal (y con Wavyn - APP, que envía el de su canal); se queda una copia en el equipo, que se ve si el servidor no responde\n",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.38\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(history): the moderation history is shared again on server-backend with the channel's other moderators (and with Wavyn - APP, which sends its channel's); a copy is kept on the computer, shown if the server doesn't answer\n"
+    }
   },
   {
     "version": "0.2.37",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.37\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(arranque): la 0.2.36 no se iniciaba: /api/settings estaba dos veces (la nueva de routes.rs y la de api.rs) y axum se detenía al montar las rutas. Fuera la nueva: la sección «Aplicación» usa la que ya había; una prueba monta todas las rutas para que no vuelva a pasar\n",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.37\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(startup): 0.2.36 didn't start: /api/settings was there twice (the new one in routes.rs and the one in api.rs) and axum stopped when mounting the routes. The new one is gone: the \"App\" section uses the existing one; a test mounts all the routes so it doesn't happen again\n"
+    }
   },
   {
     "version": "0.2.36",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.36\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(notificaciones): el logo de las notificaciones se veía pixelado: Windows cogía un tamaño pequeño del .ico; ahora usan el PNG, de 256 px\n",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.36\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(notifications): the notification logo looked pixelated: Windows picked a small size from the .ico; now they use the 256 px PNG\n"
+    }
   },
   {
     "version": "0.2.35",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.35\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(datos): el perfil, los canales elegidos, los canales de Kick guardados, los grupos y el historial de moderación se guardan en la base de datos de la aplicación, como en Wavyn - APP, en vez de en server-backend; lo que había allí se trae una vez al abrir la aplicación. El perfil incluye la sección «Aplicación» con iniciar con Windows y abrir la ventana al iniciar\n",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.35\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(data): the profile, the chosen channels, the saved Kick channels, the groups and the moderation history are kept in the app's database, as in Wavyn - APP, instead of server-backend; what was there is brought over once when opening the app. The profile includes the \"App\" section with start with Windows and open the window on startup\n"
+    }
   },
   {
     "version": "0.2.34",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.34\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(logo): el logo original de Wavyn - Moderation, en la raíz del proyecto como Wavyn-Moderation.png\n- feat(logo): logo nuevo de Wavyn - Moderation (la antena con el mazo) en el exe, el instalador, la bandeja, las notificaciones, la página y el favicon; el logo de la página pasa a llamarse Wavyn-Moderation.png en vez de Wavyn-APP.png\n",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.34\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(logo): the original Wavyn - Moderation logo, in the project root as Wavyn-Moderation.png\n- feat(logo): new Wavyn - Moderation logo (the antenna with the gavel) in the exe, the installer, the tray, the notifications, the page and the favicon; the page logo is now called Wavyn-Moderation.png instead of Wavyn-APP.png\n"
+    }
   },
   {
     "version": "0.2.33",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.33\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- docs(textos): la app es para moderar los canales de otros streamers: el subtítulo del inicio («Moderación de tus directos»), el del inicio de sesión, la descripción de la app y las de las cuentas; el README añade las pausas publicitarias\n",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.33\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- docs(texts): the app is for moderating other streamers' channels: the home subtitle, the sign-in one, the app description and the accounts ones; the README adds ad breaks\n"
+    }
   },
   {
     "version": "0.2.32",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.32\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(kick): /commercial lanza pausas publicitarias en Kick en tu propio canal (de 7 a 90 s, dice cuántas quedan); las categorías se buscan con la API v2 de Kick y el token se comprueba con el introspect nuevo de id.kick.com\n- feat(inicio): tu perfil en la cabecera es un menú desplegable con «Perfil» y «Cerrar sesión», en vez del enlace al perfil y el botón «Salir» sueltos\n",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.32\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(kick): /commercial starts ad breaks on Kick in your own channel (7 to 90 s, and it says how many are left); categories are searched with Kick's API v2 and the token is checked with the new introspect of id.kick.com\n- feat(home): your profile in the header is a dropdown menu with \"Profile\" and \"Sign out\", instead of the separate profile link and \"Exit\" button\n"
+    }
   },
   {
     "version": "0.2.31",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.31\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(perfil): elegir qué cuenta vinculada da el apodo y la imagen del perfil («Usar en el perfil»); cada cuenta muestra su imagen y la elegida lleva «En tu perfil»\n- feat(login): conectar una cuenta abre su propia ventana, que se cierra sola al volver de la plataforma; la ventana principal pasa entonces al perfil o al inicio con el aviso de la cuenta conectada o el error\n",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.31\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(profile): choose which linked account gives the profile its nickname and picture (\"Use on profile\"); each account shows its picture and the chosen one is marked \"On your profile\"\n- feat(login): connecting an account opens its own window, which closes itself when coming back from the platform; the main window then goes to the profile or the home page with the notice of the connected account or the error\n"
+    }
   },
   {
     "version": "0.2.30",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.30\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(gitignore): fuera dist/, la carpeta que prepara pnpm desktop:package\n",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.30\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- chore(gitignore): removed dist/, the folder prepared by pnpm desktop:package\n"
+    }
   },
   {
     "version": "0.2.29",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.29\n7 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  Wavyn - Web pasa a llamarse Wavyn - Moderation, en los títulos de la interfaz, el inicio de sesión, el README y el paquete; el chat de Kick se pide en /wavyn-moderation del backend. La base de datos sigue siendo wavynWeb\n\n📝 Other Changes:\n- feat(app): la interfaz pasa a ser una SPA que sirve la aplicación de escritorio, sin servidor de Node ni Better Auth\n- feat(escritorio): la API de la moderación en Rust, con las mismas rutas y respuestas que tenía la web\n- feat(escritorio): esqueleto de la aplicación de escritorio en Rust (desktop/), a partir de la de Wavyn - APP: ventana, bandeja, instancia única, notificaciones y actualizaciones desde /wavyn-moderation del backend. Sirve la página y la API en localhost:5190, guarda sus datos en %APPDATA%\\Wavyn-Moderation y se empaqueta con NSIS (installer/wavyn.nsi, con su propio GUID) con pnpm desktop:package y desktop:dist. WAVYN_BACKEND_URL cambia el backend en desarrollo\n- Merge branch 'dev' of https://github.com/XtoManuel/Wavyn-Web into dev\n- chore(deps): pnpm 12.30.1 y el lockfile al día\n- chore(vscode): las tareas de inicio cierran su terminal al terminar bien; si falla el git pull o pnpm i, esperan a que se pulse Intro para que se vea el error. Solo queda abierto el monitor de versiones\n",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.29\n7 changes: \n\nChanges included in this version:\n🔧 Maintenance:\n-  Wavyn - Web is now called Wavyn - Moderation, in the interface titles, the sign-in, the README and the package; the Kick chat is requested at /wavyn-moderation of the backend. The database is still wavynWeb\n\n📝 Other Changes:\n- feat(app): the interface becomes an SPA served by the desktop app, without a Node server or Better Auth\n- feat(desktop): the moderation API in Rust, with the same routes and responses the web had\n- feat(desktop): skeleton of the desktop app in Rust (desktop/), based on Wavyn - APP's: window, tray, single instance, notifications and updates from /wavyn-moderation of the backend. It serves the page and the API at localhost:5190, keeps its data in %APPDATA%\\Wavyn-Moderation and is packaged with NSIS (installer/wavyn.nsi, with its own GUID) with pnpm desktop:package and desktop:dist. WAVYN_BACKEND_URL changes the backend in development\n- Merge branch 'dev' of https://github.com/XtoManuel/Wavyn-Web into dev\n- chore(deps): pnpm 12.30.1 and the lockfile up to date\n- chore(vscode): the startup tasks close their terminal when they finish well; if git pull or pnpm i fails, they wait for Enter so the error can be seen. Only the version monitor stays open\n"
+    }
   },
   {
     "version": "0.2.28",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.28\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderación): cambiar el tamaño de las secciones con un directo abierto ya no va a saltos. Mientras se arrastra, el vídeo se queda con su tamaño y solo se escala, y toma el nuevo al soltar; y el tamaño cambia a lo sumo una vez por fotograma\n",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.28\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderation): resizing the sections with a stream open is no longer jumpy. While dragging, the video keeps its size and is only scaled, and takes the new one on release; and the size changes at most once per frame\n"
+    }
   },
   {
     "version": "0.2.27",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.27\n4 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderación): las pestañas se vuelven a sacar arrastrándolas, con el candado abierto: un clic la abre y, dejándola pulsada un momento o moviendo el puntero, se arrastra; soltada donde se pulsó, no cambia nada. Sin el botón «Separar»\n- fix(moderación): el texto de las pestañas no se selecciona, para que al pulsarlas el navegador no lo arrastre\n- fix(moderación): las pestañas de las secciones que comparten sitio solo cambian de una a otra, también con el candado abierto. La que se ve se saca con su asa, con las flechas o con el nuevo botón «Separar», que la pone a su derecha\n- fix(moderación): con el candado abierto, un clic en una pestaña la abre; una sección solo empieza a arrastrarse al mover el puntero unos píxeles, no al pulsar\n",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.27\n4 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderation): tabs can be pulled out by dragging again, with the lock open: a click opens a tab and, holding it for a moment or moving the pointer, it is dragged; released where it was pressed, nothing changes. Without the \"Separate\" button\n- fix(moderation): the tabs' text can't be selected, so the browser doesn't drag it when they are pressed\n- fix(moderation): the tabs of sections sharing a spot only switch between them, also with the lock open. The visible one is pulled out with its handle, with the arrows or with the new \"Separate\" button, which puts it on its right\n- fix(moderation): with the lock open, a click on a tab opens it; a section only starts being dragged when the pointer moves a few pixels, not on press\n"
+    }
   },
   {
     "version": "0.2.26",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.26\n9 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderación): de las secciones que comparten sitio, cada pestaña se saca arrastrándola o con las flechas del teclado, con el candado abierto; antes solo se podía la que se veía, por el asa\n- feat(moderación): las encuestas y las predicciones, cada una en su sección de la página de moderación (solo con Twitch), en vez de juntas en el Multi Chat\n- feat(web): nuevo diseño de la página de error. El 404 muestra un número grande con un brillo azul, un icono, la dirección que no existe y los botones «Volver atrás» e «Ir al inicio»; si algo falla, en rojo y con «Reintentar»\n- feat(moderación): varias secciones pueden compartir sitio. Con el candado abierto, al soltar una en el centro de otra se ponen juntas y se cambia de una a otra con las pestañas de su cabecera, también con el candado echado; para separarlas, se arrastra la que se ve fuera o se mueve con las flechas. Las de detrás siguen montadas, sin perder lo que tienen; el directo no comparte sitio\n- fix(grupos): «Mis canales» se abre en /moderate/my-channels\n- fix(inicio): en la lista de grupos, los canales de cada grupo van uno debajo del otro en todos, en vez de unos en fila y otros no según el ancho\n- feat(inicio): «Mis canales» lleva también su píldora de «Por defecto» en la lista de grupos del inicio\n- feat(grupos): «Mis canales» lleva una píldora azul de «Por defecto» junto al nombre\n- feat(grupos): el grupo «Mis canales», con los canales de las cuentas de Twitch y Kick vinculadas, siempre el primero; se crea solo, se actualiza al vincular o quitar una cuenta y no se puede editar ni eliminar. Sus directos salen juntos en el inicio\n",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.26\n9 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(moderation): of the sections sharing a spot, each tab is pulled out by dragging it or with the keyboard arrows, with the lock open; before, only the visible one could be, by its handle\n- feat(moderation): polls and predictions, each in its own section of the moderation page (only with Twitch), instead of together in the Multi Chat\n- feat(web): new design of the error page. The 404 shows a big number with a blue glow, an icon, the address that doesn't exist and the \"Go back\" and \"Go home\" buttons; if something fails, in red and with \"Retry\"\n- feat(moderation): several sections can share a spot. With the lock open, dropping one in the center of another puts them together, and you switch between them with the tabs of their header, also with the lock closed; to separate them, drag the visible one out or move it with the arrows. The ones behind stay mounted without losing what they have; the stream doesn't share a spot\n- fix(groups): \"My channels\" opens at /moderate/my-channels\n- fix(home): in the group list, each group's channels go one below the other in all of them, instead of some in a row and others not depending on the width\n- feat(home): \"My channels\" also has its \"Default\" pill in the home group list\n- feat(groups): \"My channels\" has a blue \"Default\" pill next to its name\n- feat(groups): the \"My channels\" group, with the channels of the linked Twitch and Kick accounts, always first; it creates itself, updates when an account is linked or removed, and can't be edited or deleted. Its streams appear together on the home page\n"
+    }
   },
   {
     "version": "0.2.25",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.25\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(chat): los cheers de Twitch (Cheer20 y los demás) se ven en el Multi Chat como el bit animado de su nivel con el número al lado, en vez del texto\n",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.25\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(chat): Twitch cheers (Cheer20 and the rest) are shown in the Multi Chat as the animated bit of their tier with the number next to it, instead of the text\n"
+    }
   },
   {
     "version": "0.2.24",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.24\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- refactor(oauth): los tokens de Twitch, Kick y YouTube se renuevan con el backend, el mismo que usa Wavyn - APP, en vez de pedirlos aquí a cada plataforma\n",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.24\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- refactor(oauth): the Twitch, Kick and YouTube tokens are renewed with the backend, the same one Wavyn - APP uses, instead of requesting them here from each platform\n"
+    }
   },
   {
     "version": "0.2.23",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.23\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): las encuestas y predicciones en una columna por plataforma: Twitch con la encuesta y la predicción, y Kick con su explicación y el enlace a su chat\n",
-    "date": "2026-12-21"
+    "date": "2026-12-21",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.23\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): polls and predictions in one column per platform: Twitch with the poll and the prediction, and Kick with its explanation and the link to its chat\n"
+    }
   },
   {
     "version": "0.2.22",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.22\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): en las sugerencias de /timeout, la duración legible en negrita a la izquierda y los segundos a la derecha\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.22\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): in the /timeout suggestions, the readable duration in bold on the left and the seconds on the right\n"
+    }
   },
   {
     "version": "0.2.21",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.21\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): en el bloque de /timeout la duración va en segundos, con su equivalencia (10 min, 1 h...) en cada sugerencia\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.21\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): in the /timeout block the duration is in seconds, with its equivalent (10 min, 1 h...) in each suggestion\n"
+    }
   },
   {
     "version": "0.2.20",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.20\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): /timeout sugiere las mismas duraciones que los botones de moderación (de 1s a 14d), y en la web también se ofrecen todas para Kick, ajustadas a su rango (1 minuto a 7 días) como en la app\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.20\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): /timeout suggests the same durations as the moderation buttons (from 1s to 14d), and on the web they are all offered for Kick too, adjusted to its range (1 minute to 7 days) as in the app\n"
+    }
   },
   {
     "version": "0.2.19",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.19\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): en las encuestas y predicciones de la web, la duración con el desplegable de Wavyn, los votos extra con un interruptor y sus puntos, y el botón de empezar destacado, como en la app\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.19\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): in the web's polls and predictions, the duration with Wavyn's dropdown, extra votes with a switch and their points, and a prominent start button, as in the app\n"
+    }
   },
   {
     "version": "0.2.18",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.18\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(recompensas): sin la palabra canje en las recompensas de Kick: «Pide un texto al reclamarla» y «Se completa sola al reclamarla»\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.18\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(rewards): clearer wording in Kick rewards: \"Asks for a text when redeemed\" and \"Completes itself when redeemed\"\n"
+    }
   },
   {
     "version": "0.2.17",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.17\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(ui): confirmación en un tooltip junto al botón en lugar del confirm del navegador, para borrar las recompensas de Kick\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.17\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(ui): confirmation in a tooltip next to the button instead of the browser's confirm, for deleting Kick rewards\n"
+    }
   },
   {
     "version": "0.2.16",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.16\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): la información del directo solo muestra los campos de las plataformas donde se puede cambiar; en un canal que se modera, lo que tiene y el enlace a su página\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.16\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): the stream information only shows the fields of the platforms where it can be changed; in a channel you moderate, what it has and the link to its page\n"
+    }
   },
   {
     "version": "0.2.15",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.15\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(multi-chat): los comandos que solo puede hacer el dueño del canal se ven, pero no se eligen (ni con clic, Tab o Enter) ni se pasan a bloques si no es el de ningún chat seleccionado\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.15\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- fix(multi-chat): commands that only the channel owner can use are shown but can't be chosen (with a click, Tab or Enter) or turned into blocks if you don't own any selected chat\n"
+    }
   },
   {
     "version": "0.2.14",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.14\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): los comandos que solo puede hacer el dueño del canal (título, categoría, raids, VIP...) se marcan en la lista si no es el de ningún chat seleccionado\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.14\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): commands that only the channel owner can use (title, category, raids, VIP...) are marked in the list if you don't own any selected chat\n"
+    }
   },
   {
     "version": "0.2.13",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.13\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): la información del directo como los comandos: un campo para el título y otro para la categoría (con autocompletado y las portadas de Twitch y Kick), con los interruptores de cada plataforma a su izquierda\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.13\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): the stream information works like the commands: one field for the title and another for the category (with autocomplete and the Twitch and Kick covers), with each platform's switches on their left\n"
+    }
   },
   {
     "version": "0.2.12",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.12\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): módulo «Información del directo» en la página de moderación (título, categoría y etiquetas, en columnas por plataforma)\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.12\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): \"Stream information\" module on the moderation page (title, category and tags, in columns by platform)\n"
+    }
   },
   {
     "version": "0.2.11",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.11\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): la información del directo en columnas, una por plataforma y otra, la de todas, con el título común y el botón de guardar (en estrecho, una debajo de otra)\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.11\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(multi-chat): the stream information in columns, one per platform and another for all of them, with the shared title and the save button (when narrow, one below the other)\n"
+    }
   },
   {
     "version": "0.2.10",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.10\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(inicio): botón «Editar grupos» en la cabecera de los grupos, que lleva a los grupos del perfil\n- fix(multi-chat): borrar el bloque del comando lo quita entero y deja el cursor en el campo vacío\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.10\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(home): \"Edit groups\" button in the groups header, which goes to the profile's groups\n- fix(multi-chat): deleting the command block removes it whole and leaves the cursor in the empty field\n"
+    }
   },
   {
     "version": "0.2.9",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.9\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): los comandos se escriben en bloques, como en Discord (su nombre y un recuadro para cada parámetro, con sus sugerencias); en la lista, los parámetros en bloques sin <> ni []; y las portadas de las categorías con el borde del color de su plataforma\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.9\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): commands are typed in blocks, as in Discord (their name and a box for each parameter, with its suggestions); in the list, parameters in blocks without <> or []; and category covers with the border in their platform's color\n"
+    }
   },
   {
     "version": "0.2.8",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.8\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): los comandos responden en el Multi Chat (solo aquí) con lo hecho en cada plataforma; autocompletado de usuarios de los dos chats (con su foto y el color de su plataforma; el comando va solo a la suya), de la categoría (con su portada en Twitch y Kick) y del color del anuncio (o sin color)\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.8\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): commands reply in the Multi Chat (only here) with what was done on each platform; autocomplete of users from both chats (with their picture and platform color; the command goes only to theirs), of the category (with its cover on Twitch and Kick) and of the announcement color (or no color)\n"
+    }
   },
   {
     "version": "0.2.7",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.7\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(moderate): sin repetir «Twitch» bajo el título de su columna\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.7\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- style(moderate): \"Twitch\" is no longer repeated under the title of its column\n"
+    }
   },
   {
     "version": "0.2.6",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.6\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): recompensas de Kick del canal propio en el panel del directo (crearlas, editarlas, pausarlas, desactivarlas y borrarlas) y enlace a las de Twitch; Kick pide ahora los permisos de recompensas\n- feat(multi-chat): el título del directo de YouTube en el panel del directo (en emisión o el siguiente programado); la categoría, en YouTube Studio\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.6\n2 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): Kick rewards of your own channel in the stream panel (create, edit, pause, disable and delete them) and a link to the Twitch ones; Kick now asks for the rewards permissions\n- feat(multi-chat): the YouTube stream title in the stream panel (live or the next scheduled one); the category, in YouTube Studio\n"
+    }
   },
   {
     "version": "0.2.5",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.5\n3 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): módulos de solicitudes de desbaneo (aceptar o rechazar con respuesta) y términos bloqueados de Twitch, y etiquetas del directo de Twitch y Kick en el panel del directo\n- feat(multi-chat): encuestas y predicciones de Twitch en el panel del directo del canal propio; en los que se moderan se abre su chat de Twitch, y las de Kick, en el suyo\n- feat(multi-chat): más comandos de Twitch (/clip, /marker, /shoutout, /raid, /unraid, /commercial, /warn, /vip, /unvip, /mod, /unmod; en Kick abren su chat, y lo que solo puede el dueño del canal abre su gestor del directo), autocompletado de @usuario y ↑/↓ para repetir lo enviado; permisos de Twitch para los paneles que vienen\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.5\n3 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): modules for Twitch unban requests (accept or deny with a reply) and blocked terms, and Twitch and Kick stream tags in the stream panel\n- feat(multi-chat): Twitch polls and predictions in your own channel's stream panel; in the ones you moderate their Twitch chat is opened, and Kick ones, in its own\n- feat(multi-chat): more Twitch commands (/clip, /marker, /shoutout, /raid, /unraid, /commercial, /warn, /vip, /unvip, /mod, /unmod; on Kick they open its chat, and what only the channel owner can do opens their stream manager), @user autocomplete and ↑/↓ to repeat what you sent; Twitch permissions for the upcoming panels\n"
+    }
   },
   {
     "version": "0.2.4",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.4\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): comandos en el campo del chat (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /announcement, /pin, /timeout, /ban, /unban) con sugerencias al escribir /; botón de anuncio con su color y el de fijar mensaje a su lado (fuera de la cabecera); y botón del directo para cambiar el título y la categoría del canal propio en Twitch y Kick (en los que se moderan, se abre su página)\n",
-    "date": "2026-12-18"
+    "date": "2026-12-18",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.4\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(multi-chat): commands in the chat field (/title, /category, /emotemode on|off, /slow, /followers, /subscribers, /uniquechat, /shield, /clear, /announcement, /pin, /timeout, /ban, /unban) with suggestions when typing /; announcement button with its color and the pin message one next to it (out of the header); and stream button to change the title and category of your own channel on Twitch and Kick (in the ones you moderate, their page is opened)\n"
+    }
   },
   {
     "version": "0.2.3",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.3\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): historial de moderación, AutoMod, modos del chat, ficha de usuario e historial de recompensas reclamadas; desplegables con el diseño de Wavyn\n",
-    "date": "2026-12-16"
+    "date": "2026-12-16",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.3\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderate): moderation history, AutoMod, chat modes, user card and claimed rewards history; dropdowns with Wavyn's design\n"
+    }
   },
   {
     "version": "0.2.2",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.2\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderación): página de moderación por módulos (vídeo, chat, actividad y recompensas), canales en directo en el inicio, perfil con grupos y buscador de canales de Kick\n",
-    "date": "2026-12-16"
+    "date": "2026-12-16",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.2\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(moderation): moderation page made of modules (video, chat, activity and rewards), live channels on the home page, profile with groups and a Kick channel search\n"
+    }
   },
   {
     "version": "0.2.1",
     "type": "patch",
     "description": "# 🔧 PATCH: Bump version to 0.2.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(canales): lista los canales que moderas en cada plataforma vinculada\n",
-    "date": "2026-12-16"
+    "date": "2026-12-16",
+    "translations": {
+      "en": "# 🔧 PATCH: Bump version to 0.2.1\n1 changes: \n\nChanges included in this version:\n📝 Other Changes:\n- feat(channels): lists the channels you moderate on each linked platform\n"
+    }
   },
   {
     "version": "0.2.0",
     "type": "minor",
     "description": "# ✨ MINOR: Bump version to 0.2.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  Wavyn - Web, moderación de los chats de Twitch, Kick y YouTube con React Router 8 y Better Auth\n",
-    "date": "2026-12-15"
+    "date": "2026-12-15",
+    "translations": {
+      "en": "# ✨ MINOR: Bump version to 0.2.0\n1 changes: new features\n\nChanges included in this version:\n\n✨ New Features:\n-  Wavyn - Web, moderation of the Twitch, Kick and YouTube chats with React Router 8 and Better Auth\n"
+    }
   }
 ]

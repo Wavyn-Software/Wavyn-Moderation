@@ -1,110 +1,151 @@
 <div align="center">
 
-![version](https://img.shields.io/badge/version-0.2.38-blue?style=for-the-badge&logo=github)
+<a href="README.md"><img src="docs/readme/flags/en.svg" height="16" alt=""> English</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="docs/readme/README.es.md"><img src="docs/readme/flags/es.svg" height="16" alt=""> Español</a>
 
-</div>
+<img src="public/icon.png" alt="Wavyn - Moderation logo" width="112">
 
 # Wavyn - Moderation
 
-Aplicación de Windows para los moderadores de los directos de Twitch, Kick y YouTube, con el diseño de Wavyn - APP.
+Moderate the Twitch, Kick and YouTube channels of other streamers from a single window.
 
-- **Cuentas**: se conecta Twitch, Kick o YouTube y, desde el perfil, las demás. Todas forman un perfil, guardado en el
-  equipo como el resto (canales elegidos, canales de Kick guardados, grupos y ajustes): no se sincroniza entre equipos.
-  Solo el historial se comparte, en `server-backend`. Lo que había en `server-backend` hasta la 0.2.34 se trae una vez, al abrir la aplicación.
-- **Canales que moderas**: se listan en el perfil (`/profile`) y se elige uno de cada plataforma en el Multi Chat.
-  Twitch los da solos; Kick no da la lista, así que se añaden una vez, con un buscador, y quedan guardados. Antes se
-  comprueba que eres moderador, con la API de la web de Kick, que no está documentada: si no responde, solo se encuentra
-  el nombre exacto y el canal no se añade. YouTube no permite saber si eres moderador de un canal: su chat es siempre el
-  de tu cuenta.
-- **En directo**: el inicio muestra los canales que moderas, y el tuyo, cuando están en directo; un grupo es una sola tarjeta.
-  Debajo están todos, en directo o no, en tres secciones: grupos, Twitch y Kick. Cada uno abre su página de moderación.
-- **Página de moderación** (`/moderate/…`): el vídeo (siempre 16:9), el chat, la actividad, el historial, AutoMod, los modos del chat y las recompensas, en módulos que
-  llenan la ventana sin desplazarla. Con el candado de la barra superior abierto se arrastran por su título: entre dos, a un
-  borde de la página o a un lado de otro hacen una fila o una columna nueva. Cambian de tamaño por el hueco que los separa,
-  todo también con las flechas del teclado, y se añaden y se quitan menos el vídeo y el chat. El diseño se guarda en la
-  aplicación, uno para ventanas anchas y otro para estrechas.
-- **Grupos**: en el perfil, unen los canales de una misma persona en varias plataformas, uno de cada una.
-- **Multi Chat** (`/panel`): los chats juntos, con baneos, timeouts, advertencias, borrado, AutoMod, mensajes fijados,
-  respuestas y envío.
+[![version](https://img.shields.io/badge/version-0.4.3-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-moderation/download)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-green?style=for-the-badge)](LICENSE)
 
-| Acción                  | Twitch | Kick | YouTube |
-| ----------------------- | ------ | ---- | ------- |
-| Borrar mensajes         | Sí     | Sí   | Sí      |
-| Banear y timeout        | Sí     | Sí   | No      |
-| Advertir, AutoMod, fijar | Sí     | No   | No      |
-| Responder               | Sí     | Sí   | Mención |
-| Escribir                | Sí     | Sí   | No      |
-| Pausa publicitaria (solo en tu canal) | Sí | Sí (de 7 a 90 s) | No |
+**[Download for Windows](https://bcknd.xtomanuel.dev/wavyn-moderation/download)** · [Changes in each version](CHANGELOG.json) · [Report a problem](https://github.com/Wavyn-Software/Wavyn-Moderation/issues)
 
-La **actividad** empieza al abrir la página, no hay historial:
+</div>
 
-| Actividad                         | Twitch                        | Kick                |
-| --------------------------------- | ----------------------------- | ------------------- |
-| Seguidores nuevos                 | Sí (permiso `moderator:read:followers`) | Sí        |
-| Suscripciones, regalos, raids, bits, anuncios | Sí                | No                  |
+## What it does
 
-El **historial** de moderación dice quién ha hecho qué: en Twitch, todas las acciones; en Kick, los baneos, los timeouts y
-los mensajes borrados desde aquí. Se guarda 90 días en `server-backend` y lo ven todos los moderadores del canal: lo
-envía la aplicación de cada moderador que tenga la página abierta y también Wavyn - APP, la de quien emite (se puede
-desactivar en sus ajustes), así que no se pierde aunque no haya ningún moderador conectado. Se queda una copia en el
-equipo, que se ve si el servidor no responde. Sirve para consultar, no como prueba.
+- **Your channels at a glance**: the home page shows the ones you moderate and which of them are live.
+- **The whole stream in one window**: the video, chat, activity, history, AutoMod, chat modes and rewards, in modules you can
+  move, resize and remove.
+- **Several platforms at once**: the Multi Chat brings the chats together, and a group joins the channels of the same person.
+- **Shared history**: every moderator of the channel sees who did what, for 90 days.
+- **User card**: click a name in the chat to see their bans and timeouts, what they have written and since when they follow the
+  channel.
 
-Los **modos del chat** (lento, seguidores, suscriptores, emotes, mensajes únicos y escudo) se cambian en Twitch. La API de
-Kick no deja verlos ni cambiarlos: en un grupo con los dos, se abre su chat.
+Are you the streamer? Your app is [Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP).
 
-Al pulsar un nombre del chat se abre la **ficha del usuario**: cuándo creó la cuenta (Twitch), desde cuándo sigue el canal,
-sus sanciones guardadas y lo que ha escrito desde que se abrió la página. En Kick los datos salen de la API de su web, que
-no está documentada.
+## Getting started
 
-Las **recompensas** no se pueden aceptar ni rechazar desde aquí: las API de Twitch y Kick solo lo permiten con la cuenta del
-dueño del canal y con las creadas por la propia aplicación. Se abre en una ventana la cola de Twitch o la de Kick,
-y debajo está el historial de las reclamadas, guardado como el de moderación: en Kick, todas, con su nombre y si se han
-aceptado o rechazado; en Twitch también, pero solo en tu propio canal (permiso `channel:read:redemptions`): en los demás,
-Twitch solo deja ver las que llevan un mensaje, sin su nombre.
+1. [Download the installer](https://bcknd.xtomanuel.dev/wavyn-moderation/download) and open it.
+2. Sign in with Twitch, Kick or YouTube. You add the other accounts from your profile.
+3. Choose a channel. The Twitch ones appear by themselves; the Kick ones are added once, with the search box in your profile.
 
-## Desarrollo
+To rearrange the modules of a channel, open the padlock in the top bar and drag them by their title.
 
-1. `pnpm install`
-2. `pnpm desktop:dev`: la interfaz desde Vite (5194, con recarga en caliente) y la aplicación de Rust (`desktop/`) en
-   http://localhost:5190, que sirve la página y la API. Se vuelve a compilar al cambiar `desktop/src`.
+## What each platform allows
 
-Con `WAVYN_BACKEND_URL=http://localhost:5200` usa el `server-backend` local en vez del publicado. Los datos están en
-`%APPDATA%\Wavyn-Moderation`.
+| Action | Twitch | Kick | YouTube |
+| --- | --- | --- | --- |
+| Read the chat | Yes | Yes | Only your own channel |
+| Write | Yes | Yes | No |
+| Reply | Yes | Yes | Mention |
+| Delete messages | Yes | Yes | Yes |
+| Ban and time out | Yes | Yes | No |
+| Warn, AutoMod and pin | Yes | No | No |
+| Chat modes | Yes | No | No |
+| New followers | Yes | Yes | No |
+| Subscriptions, gifts, raids, bits and announcements | Yes | No | No |
+| Ad break (only on your own channel) | Yes | Yes, 7 to 90 s | No |
 
-Para el instalador: `pnpm desktop:package` (en `release/`). `pnpm desktop:dist` publica una versión: integra `dev` en
-`main`, sube el instalador por SFTP y avisa a las aplicaciones abiertas (variables en `.env`: `WAVYN_APP_GITHUB_TOKEN`,
-`WAVYN_APP_SFTP_*`, `WAVYN_MODERATION_SFTP_DIRECTORY`, `REDIS_WS_URL` y `REDIS_TOKEN`).
+These are limits of the API of each platform. Some more details:
 
-## Cómo funciona
+- **Activity**: it starts when you open the page; earlier events are not shown.
+- **History**: on Twitch it records every action. On Kick, the bans, the timeouts and the messages deleted from here. It is for
+  reference, not proof.
+- **Rewards**: they can't be accepted or rejected from here, because only the owner of the channel can do it. The Twitch or Kick
+  queue opens in a window. On other people's Twitch channels you only see the ones with a message, without the name of the reward.
+- **Kick**: searching for channels, checking whether you are a moderator and the user card use the API of its website, which is
+  not documented. If it doesn't answer, you may not be able to add a channel.
+- **YouTube**: the chat is checked every 10 seconds, and the daily quota is shared by all users: about five and a half hours of
+  chat a day. It isn't checked while the tab is hidden or the chat is off.
 
-- **Aplicación** (`desktop/`, Rust): una ventana con la página (WebView2), el icono de la bandeja y las actualizaciones.
-  Sirve en `localhost:5190` la interfaz (`src/`, una SPA de React Router) y la API (`/api`, `desktop/src/server`), con las
-  mismas rutas y respuestas que tenía la web.
-- **Cuentas**: el inicio de sesión es el OAuth de `server-backend` (`origin=wavyn-moderation`), que vuelve a
-  `localhost:5190/api/{plataforma}/oauth/callback` con los tokens. Se guardan en la aplicación (SQLite) y se renuevan con
-  el backend; no llegan a la página.
-- **Datos** (perfil, canales elegidos, canales de Kick guardados, grupos y ajustes): en la base de datos de la aplicación
-  (`desktop/src/server/store.rs`). La primera vez se trae lo que había en `server-backend`. El historial está en
-  `server-backend` (`/wavyn-moderation/moderation-log`, `backend.rs`), con una copia en la aplicación.
-- **Kick**: la API de su web (buscar canales, saber si eres moderador, la ficha del usuario) se consulta desde el equipo
-  del moderador.
-- **Chat de Twitch**: la página lo lee por IRC, sin cuenta; AutoMod, los seguidores nuevos y las acciones de moderación,
-  por EventSub.
-- **Chat de Kick**: solo llega por webhook. `server-backend` lo recibe y lo publica en Redis mientras haya una página
-  abierta que lo pida.
-- **Chat de YouTube**: se consulta cada 10 segundos. Cada consulta gasta 5 de las 10.000 unidades diarias que YouTube da
-  a toda la aplicación: unas 5 horas y media de chat al día entre todos los usuarios. Con la pestaña oculta o el chat
-  desactivado no se consulta. Sin directo, se comprueba cada minuto si ha empezado.
+## Your data
 
-## Versiones
+Your profile, channels, groups, settings and the tokens of your accounts are stored on your PC, in
+`%APPDATA%\Wavyn-Moderation`. They are not synced between computers.
 
-Se trabaja en la rama `dev`; `pnpm desktop:dist` la pasa a `main` al publicar una versión. Con cada push, GitHub Actions (`auto-version-bump.yml`) sube la versión según los mensajes de
-los commits, actualiza `package.json`, `CHANGELOG.json` y este README, y crea la etiqueta y la release:
+The app also uses the Wavyn server (`bcknd.xtomanuel.dev`), whose code is not public, to sign in, renew the tokens, receive the
+Kick chat, share the history and look for updates. The streamer's Wavyn - APP sends the history too, unless they turn it off, so
+nothing is lost when no moderators are connected.
 
-| Mensaje del commit                             | Versión |
-| ---------------------------------------------- | ------- |
-| `feat!`, `fix!`, `BREAKING CHANGE`, `major:`   | MAJOR   |
-| `feat:`, `feature:`, `add:`, `new:`            | MINOR   |
-| Los demás (también `feat(ámbito):`)            | PATCH   |
+If the app fails, it sends the error to [Sentry](https://sentry.io/), with its version and the Windows version, so it can be
+fixed.
 
-Al abrir el proyecto en VS Code, el monitor de versiones hace pull de cada versión nueva.
+## Development
+
+You need Windows, [Node.js](https://nodejs.org/), [pnpm](https://pnpm.io/), [Rust](https://rustup.rs/) and the Visual Studio
+Build Tools.
+
+```bash
+git clone -b dev https://github.com/Wavyn-Software/Wavyn-Moderation.git
+cd Wavyn-Moderation
+pnpm install
+pnpm desktop:dev
+```
+
+`pnpm desktop:dev` opens the app at `http://localhost:5190` without installing it. The interface reloads when you change it,
+and the Rust part is rebuilt automatically.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm typecheck` | Checks the types of the interface. |
+| `pnpm build` | Builds the interface in `build/client`. |
+| `cargo test` (in `desktop/`) | Runs the tests of the desktop app. |
+| `pnpm desktop:package` | Creates the installer in `release/`. It needs NSIS: `winget install NSIS.NSIS`. |
+
+Set the `WAVYN_BACKEND_URL` variable to use another server instead of the public one.
+
+### How it is built
+
+| Folder | Contents |
+| --- | --- |
+| `src/` | The interface: a React Router SPA. |
+| `desktop/` | The app, in Rust: the window, the tray icon and the updates. |
+| `desktop/src/server/` | The server, inside the same exe: the API (`/api`, port 5190), the accounts, the SQLite database and one module per platform. |
+| `installer/` | The NSIS installer. |
+
+The Twitch chat is read over IRC, and the rest of its events over EventSub. Kick messages reach the Wavyn server by webhook, and
+it forwards them to the app.
+
+The components shared with the other apps are in [Wavyn - Core](https://github.com/Wavyn-Software/Wavyn-Core).
+
+## Contributing
+
+Bugs and ideas go in the [issues](https://github.com/Wavyn-Software/Wavyn-Moderation/issues), in English or Spanish. To change
+the code, open a pull request to `dev` once `pnpm typecheck` and `pnpm build` pass; if you touch `desktop/`, also `cargo fmt`,
+`cargo clippy` and `cargo test`.
+
+<details>
+<summary>Publishing a version (maintainers)</summary>
+
+Each push to `dev` raises the version with GitHub Actions, based on the commit messages, and creates the tag and the release.
+With `[skip ci]` in the message it doesn't.
+
+| Commit message | Version |
+| --- | --- |
+| `feat!`, `fix!`, `BREAKING CHANGE`, `major:` | MAJOR |
+| `feat:`, `feature:`, `add:`, `new:` | MINOR |
+| Any other (also `feat(scope):`) | PATCH |
+
+The changelog comes out in every language: Spanish from the subject of the commit, and English from a line at the end of the
+message:
+
+```text
+feat(chat): emotes de 7TV en el Multi Chat
+
+Changelog-en: feat(chat): 7TV emotes in the Multi Chat
+```
+
+`pnpm desktop:dist` merges `dev` into `main`, creates the installer, uploads it and notifies the open apps. It uses these
+variables from `.env`: `WAVYN_APP_GITHUB_TOKEN`, `WAVYN_APP_SFTP_*`, `WAVYN_MODERATION_SFTP_DIRECTORY`, `REDIS_WS_URL` and
+`REDIS_TOKEN`.
+
+</details>
+
+## License
+
+[GPL-3.0](LICENSE). The Wavyn name and logo, and the images and trademarks of other platforms (Twitch bits and Kick badges, for
+example), are not included: they belong to their owners.

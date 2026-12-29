@@ -1,9 +1,10 @@
 // src/lib/chat/youtube.ts
 
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
+import { t } from "@wavyn/core/i18n";
 import type { ChatHandlers, Disconnect } from "@/lib/chat/connection";
-import type { ChatMessage } from "@/shared/ChatMessage";
-import { Platform } from "@/shared/Platform";
+import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Channel } from "@/shared/Profile";
 
 /**
@@ -73,7 +74,7 @@ export function toMessage({ id, snippet, authorDetails }: YouTubeItem): ChatMess
 
             return {
                 ...message,
-                event: { kind: "other", text: `${name} ha enviado un Super Chat de ${amountDisplayString}` },
+                event: { kind: "other", text: t("moderation.youtube.sentASuperChat", { name, amount: amountDisplayString }) },
                 fragments: userComment ? [{ type: "text", text: userComment }] : [],
                 system: !userComment
             };
@@ -81,12 +82,12 @@ export function toMessage({ id, snippet, authorDetails }: YouTubeItem): ChatMess
         case "newSponsorEvent":
             return {
                 ...message,
-                event: { kind: "subscription", text: `${name} se ha unido a los miembros del canal` },
+                event: { kind: "subscription", text: t("moderation.youtube.becameAMemberOfTheChannel", { name }) },
                 fragments: [],
                 system: true
             };
         case "memberMilestoneChatEvent":
-            return { ...message, event: { kind: "resubscription", text: `${name} sigue siendo miembro del canal` } };
+            return { ...message, event: { kind: "resubscription", text: t("moderation.youtube.isStillAMemberOfThe", { name }) } };
         default:
             return null;
     }
@@ -155,7 +156,7 @@ export function connectYouTubeChat(_channel: Channel, handlers: ChatHandlers): D
 
         handlers.onStatus({
             state: "error",
-            error: error instanceof Error ? error.message : "No se puede leer el chat de YouTube."
+            error: error instanceof Error ? error.message : t("moderation.youtube.cantReadTheYouTubeChat")
         });
 
         return [401, 403, 409, 429].includes(status) ? null : ERROR_POLL_MS;

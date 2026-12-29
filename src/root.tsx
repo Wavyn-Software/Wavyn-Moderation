@@ -3,24 +3,30 @@
 import "@/styles/main.scss";
 
 import { ArrowLeft, Compass, House, RotateCcw, TriangleAlert } from "lucide-react";
-import type { PropsWithChildren } from "react";
+import * as Sentry from "@sentry/react";
+import { type PropsWithChildren, useEffect } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 
+import { t } from "@wavyn/core/i18n";
+import useTranslation from "@wavyn/core/i18n/useTranslation";
+import useAppUpdate from "@wavyn/core/hooks/useAppUpdate";
 import type { Route } from "./+types/root";
-import AppTooltip from "@/components/Layout/AppTooltip";
+import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
 import LoginWindows from "@/components/Layout/LoginWindows";
-import { ToastProvider } from "@/components/Toast/ToastContext";
+import { ToastProvider } from "@wavyn/core/toast/ToastContext";
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
 
 export const meta: Route.MetaFunction = () => [
     { title: "Wavyn - Moderation" },
-    { name: "description", content: "Modera los canales de Twitch, Kick y YouTube en los que eres moderador, desde un solo sitio." }
+    { name: "description", content: t("moderation.description") }
 ];
 
 export function Layout({ children }: Readonly<PropsWithChildren>) {
+    const { locale } = useTranslation();
+
     return (
-        <html lang="es">
+        <html lang={locale}>
             <head>
                 <meta charSet="utf-8" />
                 <meta
@@ -44,9 +50,15 @@ export function Layout({ children }: Readonly<PropsWithChildren>) {
 }
 
 export default function App() {
+    const { locale } = useTranslation();
+
+    // Las páginas abiertas, también las de OBS, se recargan al actualizarse la aplicación.
+    useAppUpdate();
+
     return (
         <ToastProvider>
-            <Outlet />
+            {/* Al cambiar de idioma se vuelve a montar la página: sus textos se piden al pintarla. */}
+            <Outlet key={locale} />
             <AppTooltip />
             <LoginWindows />
         </ToastProvider>
@@ -64,6 +76,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     const { pathname } = useLocation();
     const Icon = notFound ? Compass : TriangleAlert;
 
+    useEffect(() => {
+        if (!isRouteErrorResponse(error)) Sentry.captureException(error);
+    }, [error]);
+
     return (
         <main className="login">
             <section className={`login-card error-page ${notFound ? "" : "error-page--failed"}`}>
@@ -78,12 +94,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                     <Icon size={22} />
                 </span>
 
-                <h1>{notFound ? "Página no encontrada" : "Ha ocurrido un error inesperado"}</h1>
-                <p>
-                    {notFound
-                        ? "La dirección no existe o ya no está disponible."
-                        : "Algo ha fallado al cargar la página. Vuelve a intentarlo en unos segundos."}
-                </p>
+                <h1>{notFound ? t("error.notFound") : t("error.title")}</h1>
+                <p>{notFound ? t("error.notFoundMessage") : t("error.message")}</p>
 
                 {notFound && <code className="error-page__path">{pathname}</code>}
 
@@ -95,7 +107,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                             onClick={() => (history.length > 1 ? history.back() : location.assign("/"))}
                         >
                             <ArrowLeft size={14} />
-                            Volver atrás
+                            {t("error.back")}
                         </button>
                     ) : (
                         <button
@@ -104,7 +116,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                             onClick={() => location.reload()}
                         >
                             <RotateCcw size={14} />
-                            Reintentar
+                            {t("error.retry")}
                         </button>
                     )}
 
@@ -113,7 +125,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                         className="panel-button panel-button--primary"
                     >
                         <House size={14} />
-                        Ir al inicio
+                        {t("error.home")}
                     </a>
                 </div>
             </section>

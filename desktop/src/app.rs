@@ -1,6 +1,7 @@
 //! The state of the app and what it does: starting (the ports, the server, the window), the notifications,
 //! restarting, updates and closing.
 
+use crate::i18n::tr;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as StdMutex};
@@ -22,8 +23,8 @@ const INSTALL_PAGE_URL: &str = "http://localhost:5190/install";
 const INSTALLER_NAME: &str = "Wavyn-Moderation-update.exe";
 /// The mark of an update older than this (an installation that failed, the app opened by hand later) doesn't count.
 const UPDATE_MARKER_MAX_AGE_MS: u128 = 15 * 60_000;
-/// The errors of this process. Empty: without a Sentry project of its own yet, nothing is sent.
-const SENTRY_DSN: &str = "";
+/// Where the errors of this process are sent. It isn't a secret: it only allows sending them. Empty, nothing is sent.
+const SENTRY_DSN: &str = "https://2b159e595748ec889d8d6615e12d29f6@o4512566487482368.ingest.de.sentry.io/4512682024632400";
 
 /// What the thread of the tray (the main one) is asked to do.
 #[derive(Debug)]
@@ -250,7 +251,7 @@ impl App {
     /// The server, the page, the tray and the updates, with the ports free.
     async fn launch(self: Arc<Self>, listeners: Vec<tokio::net::TcpListener>, argv: Vec<String>) {
         if let Err(e) = server::bootstrap(Box::new(DesktopHost(self.clone()))) {
-            self.fail_to_start(&format!("No se pudo abrir la base de datos: {e}"));
+            self.fail_to_start(&tr!("desktop.app.couldntOpenTheDatabase", error = e));
             return;
         }
 
@@ -271,8 +272,9 @@ impl App {
         self.launched.store(true, Ordering::SeqCst);
 
         if let Err(e) = server::initialize().await {
-            self.fail_to_start(&format!(
-                "No se pudo iniciar el servidor de la aplicación: {e}"
+            self.fail_to_start(&tr!(
+                "desktop.app.couldntStartTheApplicationServer",
+                error = e
             ));
             return;
         }
@@ -327,7 +329,7 @@ impl App {
         tracing::error!("{error}");
         winsys::notify_text(
             &self.icon_path(),
-            &format!("{APP_NAME} no puede iniciarse"),
+            &tr!("desktop.app.cantStart", name = APP_NAME),
             error,
         );
         self.shutdown();
@@ -405,11 +407,18 @@ impl App {
     /// notification closes the app.
     fn show_port_error(self: &Arc<Self>, owners: Vec<winsys::PortOwner>) {
         let processes = if owners.is_empty() {
-            "otra aplicación".to_string()
+            tr!("desktop.ports.otherApp").to_string()
         } else {
             owners
                 .iter()
-                .map(|o| format!("{} (PID {}, puerto {})", o.name, o.pid, o.port))
+                .map(|o| {
+                    tr!(
+                        "desktop.ports.owner",
+                        name = o.name,
+                        pid = o.pid,
+                        port = o.port
+                    )
+                })
                 .collect::<Vec<_>>()
                 .join(", ")
         };
@@ -425,10 +434,13 @@ impl App {
         }
         // scenario="reminder": it stays on screen until a button is used
         let xml = format!(
-            r#"<toast scenario="reminder"><visual><binding template="ToastGeneric"><image placement="appLogoOverride" src="{icon}" /><text>{name} no puede iniciarse</text><text>Los puertos que necesita están ocupados por {processes}.</text><text>Reintentar cerrará esos procesos y volverá a iniciar Wavyn.</text></binding></visual><actions><action content="Reintentar" arguments="{p}://notification/port-retry" activationType="protocol" /><action content="Cerrar" arguments="{p}://notification/app-quit" activationType="protocol" /></actions></toast>"#,
+            r#"<toast scenario="reminder"><visual><binding template="ToastGeneric"><image placement="appLogoOverride" src="{icon}" /><text>{title}</text><text>{message}</text><text>{help}</text></binding></visual><actions><action content="{retry}" arguments="{p}://notification/port-retry" activationType="protocol" /><action content="{close}" arguments="{p}://notification/app-quit" activationType="protocol" /></actions></toast>"#,
             icon = icon_uri(&self.icon_path()),
-            name = escape_xml(APP_NAME),
-            processes = escape_xml(&processes),
+            title = escape_xml(&tr!("desktop.ports.title", name = APP_NAME)),
+            message = escape_xml(&tr!("desktop.ports.message", processes = processes)),
+            help = escape_xml(tr!("desktop.ports.help")),
+            retry = escape_xml(tr!("desktop.ports.retry")),
+            close = escape_xml(tr!("desktop.ports.close")),
             p = NOTIFICATION_PROTOCOL,
         );
         let toast = match winsys::show_toast(&xml) {
@@ -522,10 +534,12 @@ impl App {
     fn show_update_notification(&self, version: &str) {
         let update_uri = format!("{NOTIFICATION_PROTOCOL}://notification/update");
         winsys::notify(&format!(
-            r#"<toast duration="short" launch="{update_uri}" activationType="protocol"><visual><binding template="ToastGeneric"><image placement="appLogoOverride" src="{}" /><text>Nueva versión de {}</text><text>La versión v{} ya está disponible.</text></binding></visual><actions><action content="Ver actualización" arguments="{update_uri}" activationType="protocol" /><action content="Más tarde" arguments="{NOTIFICATION_PROTOCOL}://notification/postpone" activationType="protocol" /></actions></toast>"#,
+            r#"<toast duration="short" launch="{update_uri}" activationType="protocol"><visual><binding template="ToastGeneric"><image placement="appLogoOverride" src="{}" /><text>{}</text><text>{}</text></binding></visual><actions><action content="{}" arguments="{update_uri}" activationType="protocol" /><action content="{}" arguments="{NOTIFICATION_PROTOCOL}://notification/postpone" activationType="protocol" /></actions></toast>"#,
             icon_uri(&self.icon_path()),
-            escape_xml(APP_NAME),
-            escape_xml(version)
+            escape_xml(&tr!("desktop.update.title", name = APP_NAME)),
+            escape_xml(&tr!("desktop.update.message", version = version)),
+            escape_xml(tr!("desktop.update.view")),
+            escape_xml(tr!("desktop.update.later")),
         ));
     }
 
@@ -542,8 +556,11 @@ impl App {
             }
             Ok(None) if manual => winsys::notify_text(
                 &self.icon_path(),
-                &format!("{APP_NAME} está actualizado"),
-                &format!("Ya está instalada la última versión (v{}).", self.version),
+                &tr!("desktop.app.isUpToDate", name = APP_NAME),
+                &tr!(
+                    "desktop.app.theLatestVersionIsAlreadyInstalledV",
+                    version = self.version
+                ),
             ),
             Ok(None) => {}
             Err(e) => {
@@ -551,7 +568,7 @@ impl App {
                 if manual {
                     winsys::notify_text(
                         &self.icon_path(),
-                        "No se pudo comprobar la versión",
+                        tr!("desktop.app.couldntCheckTheVersion"),
                         &e.to_string(),
                     );
                 }
@@ -576,7 +593,7 @@ impl App {
             .zip(crate::updater::directory().canonicalize().ok())
             .is_some_and(|(parent, folder)| parent == folder);
         if !expected_name || !in_folder || !path.is_file() {
-            anyhow::bail!("Instalador no válido: {}", path.display());
+            anyhow::bail!(tr!("desktop.app.invalidInstaller", path = path.display()));
         }
         tracing::info!("Ejecutando el instalador (silencioso): {}", path.display());
         if let Err(e) = std::fs::write(&self.paths.update_marker, now_ms().to_string()) {
@@ -660,8 +677,16 @@ impl App {
 struct DesktopHost(Arc<App>);
 
 impl server::Host for DesktopHost {
+    fn language_changed(&self) {
+        self.0.send_ui(UiEvent::UpdateTray);
+    }
+
     fn apply_auto_start(&self, enabled: bool) {
         self.0.apply_auto_start(enabled);
+    }
+
+    fn available_version(&self) -> Option<String> {
+        self.0.available_version()
     }
 
     fn install_update(&self, installer: &Path, version: Option<&str>) -> anyhow::Result<()> {

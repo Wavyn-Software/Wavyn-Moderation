@@ -1,6 +1,7 @@
 //! Windows: the registry (the identity of the notifications, the protocol of their buttons, starting with Windows), the
 //! notifications, opening the browser and the processes that hold the ports.
 
+use crate::i18n::tr;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -133,7 +134,11 @@ pub fn open_url(url: &str) -> anyhow::Result<()> {
     };
     // Values up to 32 are errors
     if result.0 as usize <= 32 {
-        anyhow::bail!("No se pudo abrir {url} (código {})", result.0 as usize);
+        anyhow::bail!(tr!(
+            "desktop.app.couldntOpenCode",
+            url = url,
+            code = result.0 as usize
+        ));
     }
     Ok(())
 }
@@ -233,7 +238,7 @@ pub fn port_owners(ports: &[u16]) -> Vec<PortOwner> {
             let name = parts
                 .next()
                 .filter(|n| !n.is_empty())
-                .unwrap_or("desconocido")
+                .unwrap_or(tr!("desktop.ports.unknown"))
                 .to_string();
             (pid > 0 && pid != own).then_some(PortOwner { port, pid, name })
         })

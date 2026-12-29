@@ -3,10 +3,11 @@
 import { Eye, Radio } from "lucide-react";
 import { Link } from "react-router";
 
-import PlatformBadge from "@/components/MultiChat/PlatformBadge";
+import PlatformBadge from "@wavyn/core/components/MultiChat/PlatformBadge";
+import { formatNumber, t } from "@wavyn/core/i18n";
 import type useLiveTargets from "@/hooks/useLiveTargets";
 import type { LiveTarget } from "@/shared/Live";
-import { PLATFORM_LABELS } from "@/shared/Platform";
+import { PLATFORM_LABELS } from "@wavyn/core/shared/Platform";
 import { MODERATED_PLATFORMS } from "@/shared/Profile";
 
 function LiveCard({ target }: Readonly<{ target: LiveTarget }>) {
@@ -20,7 +21,10 @@ function LiveCard({ target }: Readonly<{ target: LiveTarget }>) {
         <Link
             to={`/moderate/${target.id}`}
             className="live-card"
-            aria-label={`Moderar a ${target.name}, en directo en ${platforms.map(platform => PLATFORM_LABELS[platform]).join(" y ")}`}
+            aria-label={t("moderation.liveSection.moderateLiveOn", {
+                name: target.name,
+                channels: platforms.map(platform => PLATFORM_LABELS[platform]).join(t("moderation.and"))
+            })}
         >
             <div className="live-card__thumbnail">
                 {main.thumbnailUrl && (
@@ -32,11 +36,11 @@ function LiveCard({ target }: Readonly<{ target: LiveTarget }>) {
                     />
                 )}
 
-                <span className="live-card__live">En directo</span>
+                <span className="live-card__live">{t("moderation.channelSearchInput.live")}</span>
 
                 <span className="live-card__viewers">
                     <Eye size={12} />
-                    {viewers.toLocaleString("es-ES")}
+                    {formatNumber(viewers)}
                 </span>
             </div>
 
@@ -52,10 +56,10 @@ function LiveCard({ target }: Readonly<{ target: LiveTarget }>) {
                 <div className="live-card__text">
                     <div className="live-card__name">
                         <strong>{target.name}</strong>
-                        {target.own && <span className="live-card__own">Tu canal</span>}
+                        {target.own && <span className="live-card__own">{t("moderation.channelPicker.yourChannel")}</span>}
                     </div>
 
-                    <p title={main.title}>{main.title || "Sin título"}</p>
+                    <p title={main.title}>{main.title || t("streamInfoSection.untitled")}</p>
                     {main.category && <small>{main.category}</small>}
                 </div>
 
@@ -79,7 +83,7 @@ export default function LiveSection({ targets, errors }: Readonly<ReturnType<typ
             className="live-section"
             aria-busy={!targets}
         >
-            <h2>En directo</h2>
+            <h2>{t("moderation.channelSearchInput.live")}</h2>
 
             {errors.map(error => (
                 <p
@@ -102,7 +106,11 @@ export default function LiveSection({ targets, errors }: Readonly<ReturnType<typ
             ) : (
                 <div className="live-empty">
                     <Radio size={20} />
-                    <p>{targets ? "Ninguno de los canales que moderas está en directo." : "Buscando directos..."}</p>
+                    <p>
+                        {targets
+                            ? t("moderation.liveSection.noneOfTheChannelsYouModerate")
+                            : t("moderation.liveSection.lookingForStreams")}
+                    </p>
                 </div>
             )}
         </section>

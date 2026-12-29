@@ -2,11 +2,12 @@
 
 import { useId, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import ChannelOption from "@/components/Accounts/ChannelOption";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import useModeratedChannels from "@/hooks/useModeratedChannels";
 import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
-import { PLATFORM_LABELS, Platform } from "@/shared/Platform";
+import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { type ChannelGroup, MAX_GROUP_NAME, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
 
 type Selection = Partial<Record<ModeratedPlatform, string>>;
@@ -40,13 +41,13 @@ export default function GroupForm({ profile, group, saving, onSave, onCancel }: 
                 if (name.trim() && chosen) onSave(name.trim(), selection);
             }}
         >
-            <label htmlFor={nameId}>Nombre</label>
+            <label htmlFor={nameId}>{t("kickRewardsSection.name")}</label>
             <input
                 id={nameId}
                 className="panel-input"
                 value={name}
                 maxLength={MAX_GROUP_NAME}
-                placeholder="Por ejemplo, el nombre del streamer"
+                placeholder={t("moderation.groupForm.forExampleTheStreamersName")}
                 autoComplete="off"
                 autoFocus
                 disabled={saving}
@@ -72,7 +73,7 @@ export default function GroupForm({ profile, group, saving, onSave, onCancel }: 
                     disabled={saving}
                     onClick={onCancel}
                 >
-                    Cancelar
+                    {t("common.cancel")}
                 </button>
 
                 <button
@@ -80,7 +81,11 @@ export default function GroupForm({ profile, group, saving, onSave, onCancel }: 
                     className="panel-button panel-button--primary"
                     disabled={saving || !name.trim() || !chosen}
                 >
-                    {saving ? "Guardando..." : group ? "Guardar" : "Crear grupo"}
+                    {saving
+                        ? t("streamInfoSection.saving")
+                        : group
+                          ? t("kickRewardsSection.save")
+                          : t("moderation.groupForm.createGroup")}
                 </button>
             </div>
         </form>
@@ -112,8 +117,7 @@ function GroupChannel({ platform, profile, group, selected, disabled, onSelect }
     const message =
         platform === Platform.Twitch
             ? moderated.message
-            : profile.savedChannels.length === 0 &&
-              "Añade los canales de Kick en «Canales que moderas» para poder elegirlos aquí.";
+            : profile.savedChannels.length === 0 && t("moderation.groupForm.addTheKickChannelsUnderChannels");
 
     return (
         <fieldset
@@ -133,7 +137,7 @@ function GroupChannel({ platform, profile, group, selected, disabled, onSelect }
                     <ChannelOption
                         key={channel.id}
                         channel={channel}
-                        tag={channel.id === own.id ? "Tu canal" : undefined}
+                        tag={channel.id === own.id ? t("moderation.channelPicker.yourChannel") : undefined}
                         active={channel.id === selected}
                         disabled={disabled}
                         onSelect={id => onSelect(id === selected ? undefined : id)}

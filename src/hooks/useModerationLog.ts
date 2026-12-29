@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import type { ModerationHandler } from "@/hooks/useLiveChat";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@wavyn/core/lib/api";
 import {
     isSameRedemption,
     MAX_LOG_ENTRIES,
@@ -153,7 +154,7 @@ export default function useModerationLog(channels: Channels, initialCategory?: M
             setErrors(response.errors);
         } catch (error) {
             if (id === request.current)
-                setErrors([error instanceof Error ? error.message : "No se ha podido leer el historial."]);
+                setErrors([error instanceof Error ? error.message : t("moderation.moderationLog.couldntReadTheHistory")]);
         } finally {
             if (id === request.current) setLoading(false);
         }

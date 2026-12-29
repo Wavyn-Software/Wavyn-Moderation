@@ -2,12 +2,13 @@
 
 import { redirect } from "react-router";
 
+import { t } from "@wavyn/core/i18n";
 import type { Route } from "./+types/profile";
 import ProfilePage from "@/components/Accounts/ProfilePage";
 import { loadProfile } from "@/lib/profile";
 import { getLinkNotice } from "@/shared/linkNotice";
 
-export const meta: Route.MetaFunction = () => [{ title: "Perfil · Wavyn - Moderation" }];
+export const meta: Route.MetaFunction = () => [{ title: `${t("moderation.profilePage.profile")} · Wavyn - Moderation` }];
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
     const { search, searchParams } = new URL(request.url);

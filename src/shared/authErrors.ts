@@ -1,15 +1,33 @@
 // src/shared/authErrors.ts
 
+import { t } from "@wavyn/core/i18n";
+
 /** Errores al iniciar sesión o vincular una cuenta: van en la dirección (`?error=`) y la página muestra el texto. */
 export const AUTH_ERRORS = {
-    cancelled: "Has cancelado el inicio de sesión.",
-    expired: "El inicio de sesión ha caducado o no se inició en este navegador. Inténtalo de nuevo.",
-    permissions: "No has concedido todos los permisos que necesita Wavyn. Inténtalo de nuevo y acéptalos todos.",
-    no_channel: "Esta cuenta de Google no tiene un canal de YouTube.",
-    already_linked: "Ya tienes otra cuenta de esta plataforma vinculada. Desvincúlala antes de añadir una distinta.",
-    provider: "La plataforma no ha respondido bien. Inténtalo de nuevo en unos minutos.",
-    not_configured: "Esta plataforma no está disponible en este momento.",
-    unexpected: "No se pudo completar el inicio de sesión. Inténtalo de nuevo en unos minutos."
+    get cancelled() {
+        return t("moderation.authErrors.youCanceledTheSignIn");
+    },
+    get expired() {
+        return t("moderation.authErrors.theSignInExpiredOrWasnt");
+    },
+    get permissions() {
+        return t("moderation.authErrors.youDidntGrantAllThePermissions");
+    },
+    get no_channel() {
+        return t("moderation.authErrors.thisGoogleAccountDoesntHaveA");
+    },
+    get already_linked() {
+        return t("moderation.authErrors.youAlreadyHaveAnotherAccountFrom");
+    },
+    get provider() {
+        return t("moderation.authErrors.thePlatformDidntRespondProperlyTry");
+    },
+    get not_configured() {
+        return t("moderation.authErrors.thisPlatformIsNotAvailableRight");
+    },
+    get unexpected() {
+        return t("moderation.authErrors.couldntCompleteTheSignInTry");
+    }
 } as const;
 
 export type AuthErrorCode = keyof typeof AUTH_ERRORS;

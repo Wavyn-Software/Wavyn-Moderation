@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { useToast } from "@/components/Toast/ToastContext";
-import { apiRequest } from "@/lib/api";
+import LanguageSelect from "@wavyn/core/components/ui/LanguageSelect";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import { apiRequest } from "@wavyn/core/lib/api";
+
+import { t } from "@wavyn/core/i18n";
 
 /** Los ajustes de la aplicación, guardados en el equipo (/api/settings, desktop/src/server/api.rs). */
 const AUTO_START = "application.auto_start";
@@ -15,17 +18,25 @@ type AppSettings = Record<SettingKey, boolean>;
 const OPTIONS: { key: SettingKey; title: string; description: string }[] = [
     {
         key: AUTO_START,
-        title: "Iniciar con Windows",
-        description: "Inicia automáticamente la aplicación cuando se inicia Windows."
+        get title() {
+            return t("moderation.appSettingsSection.startWithWindows");
+        },
+        get description() {
+            return t("moderation.appSettingsSection.startsTheAppAutomaticallyWhenWindows");
+        }
     },
     {
         key: AUTO_OPEN_WINDOW,
-        title: "Abrir la ventana al iniciar",
-        description: "Abre automáticamente la ventana de la aplicación al iniciar; si no, se queda en la bandeja."
+        get title() {
+            return t("moderation.appSettingsSection.openTheWindowOnStartup");
+        },
+        get description() {
+            return t("moderation.appSettingsSection.opensTheAppWindowAutomaticallyOn");
+        }
     }
 ];
 
-/** Iniciar con Windows y abrir la ventana al iniciar. */
+/** Iniciar con Windows, abrir la ventana al iniciar y el idioma. */
 export default function AppSettingsSection() {
     const toast = useToast();
 
@@ -41,8 +52,8 @@ export default function AppSettingsSection() {
             })
             .catch((error: unknown) => {
                 toast.error({
-                    title: "No se pudieron cargar los ajustes",
-                    message: error instanceof Error ? error.message : "Error al cargar los ajustes."
+                    title: t("moderation.appSettingsSection.couldntLoadTheSettings"),
+                    message: error instanceof Error ? error.message : t("moderation.appSettingsSection.errorLoadingTheSettings")
                 });
             });
     }, [toast]);
@@ -55,8 +66,8 @@ export default function AppSettingsSection() {
             setSettings(current => current && { ...current, [key]: value });
         } catch (error) {
             toast.error({
-                title: "No se pudo guardar el ajuste",
-                message: error instanceof Error ? error.message : "Error al guardar el ajuste."
+                title: t("moderation.appSettingsSection.couldntSaveTheSetting"),
+                message: error instanceof Error ? error.message : t("moderation.appSettingsSection.errorSavingTheSetting")
             });
         } finally {
             setSaving(null);
@@ -66,8 +77,8 @@ export default function AppSettingsSection() {
     return (
         <section className="home-pages">
             <div className="home-pages-header">
-                <h2>Aplicación</h2>
-                <p>Se guardan en este equipo.</p>
+                <h2>{t("moderation.appSettingsSection.app")}</h2>
+                <p>{t("moderation.appSettingsSection.theyAreSavedOnThisComputer")}</p>
             </div>
 
             <ul className="account-list">
@@ -97,6 +108,14 @@ export default function AppSettingsSection() {
                         </li>
                     );
                 })}
+
+                <li className="app-setting app-setting--select">
+                    <span className="app-setting__text">
+                        <strong>{t("moderation.settings.language")}</strong>
+                        <small>{t("moderation.settings.languageDescription")}</small>
+                    </span>
+                    <LanguageSelect />
+                </li>
             </ul>
         </section>
     );

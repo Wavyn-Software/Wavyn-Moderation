@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 
 export type EnabledPlatforms = Record<Platform, boolean>;
 

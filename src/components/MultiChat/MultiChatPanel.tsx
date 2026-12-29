@@ -3,22 +3,24 @@
 import { Broom, Radio, Wrench, WrenchOff } from "lucide-react";
 import { useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import ChannelList from "@/components/Accounts/ChannelList";
-import PageHeader from "@/components/Layout/PageHeader";
+import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import ChatView from "@/components/MultiChat/ChatView";
-import KickRewardsSection from "@/components/MultiChat/KickRewardsSection";
+import KickRewardsSection from "@wavyn/core/components/MultiChat/KickRewardsSection";
 import PlatformToggles, { STATE_LABELS } from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
-import HeaderToggle from "@/components/Panel/HeaderToggle";
-import PanelSection from "@/components/Panel/PanelSection";
-import useChatScrollPause from "@/hooks/useChatScrollPause";
+import HeaderToggle from "@wavyn/core/components/Panel/HeaderToggle";
+import PanelSection from "@wavyn/core/components/Panel/PanelSection";
+import useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import useEnabledPlatforms from "@/hooks/useEnabledPlatforms";
 import useLiveChat from "@/hooks/useLiveChat";
 import useProfile from "@/hooks/useProfile";
 import type { ChatStatus } from "@/lib/chat/connection";
-import { Platform } from "@/shared/Platform";
+import { Platform } from "@wavyn/core/shared/Platform";
 import type { Profile } from "@/shared/Profile";
+import { signInUrl } from "@/lib/providers";
 
 function ConnectionIndicator({ status }: Readonly<{ status: ChatStatus | undefined }>) {
     const modifier = status?.state === "online" ? "online" : status?.state === "connecting" ? "pending" : "";
@@ -26,7 +28,7 @@ function ConnectionIndicator({ status }: Readonly<{ status: ChatStatus | undefin
     return (
         <span className={`connection-indicator ${modifier && `connection-indicator--${modifier}`}`}>
             <span className="status-dot" />
-            <span className="connection-indicator__text">{status ? STATE_LABELS[status.state] : "Oculto"}</span>
+            <span className="connection-indicator__text">{status ? STATE_LABELS[status.state] : t("fields.hidden")}</span>
         </span>
     );
 }
@@ -73,14 +75,14 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
 
                             <HeaderToggle
                                 active={showStream}
-                                activeLabel="Directo"
-                                inactiveLabel="Directo"
+                                activeLabel={t("moderation.moderationPage.stream")}
+                                inactiveLabel={t("moderation.moderationPage.stream")}
                                 activeIcon={Radio}
                                 inactiveIcon={Radio}
                                 title={
                                     showStream
-                                        ? "Ocultar la información del directo"
-                                        : "Cambiar el título y la categoría del directo"
+                                        ? t("moderation.multiChatPanel.hideTheStreamInformation")
+                                        : t("moderation.multiChatPanel.changeTheStreamTitleAndCategory")
                                 }
                                 onToggle={() => {
                                     scroll.rememberBottom();
@@ -90,11 +92,15 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
 
                             <HeaderToggle
                                 active={showConfiguration}
-                                activeLabel="Configuración"
-                                inactiveLabel="Configuración"
+                                activeLabel={t("moderation.multiChatPanel.settings")}
+                                inactiveLabel={t("moderation.multiChatPanel.settings")}
                                 activeIcon={Wrench}
                                 inactiveIcon={WrenchOff}
-                                title={showConfiguration ? "Ocultar configuración" : "Mostrar configuración"}
+                                title={
+                                    showConfiguration
+                                        ? t("moderation.multiChatPanel.hideSettings")
+                                        : t("moderation.multiChatPanel.showSettings")
+                                }
                                 onToggle={() => {
                                     scroll.rememberBottom();
                                     setOpenSection(current => (current === "configuration" ? null : "configuration"));
@@ -117,6 +123,15 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                                     : null
                             }
                             openLink={url => window.open(url, "_blank", "noopener")}
+                            updateMethod="PUT"
+                            reconnect={() => (
+                                <a
+                                    className="panel-button"
+                                    href={signInUrl(Platform.Kick)}
+                                >
+                                    {t("moderation.chatModesModule.reconnectYourAccount")}
+                                </a>
+                            )}
                         />
                     )}
                 </div>
@@ -125,8 +140,8 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
             {showConfiguration && (
                 <div className="panel__body panel__body--collapsible">
                     <PanelSection
-                        title="Canales"
-                        description="El canal que se modera en cada plataforma."
+                        title={t("moderation.multiChatPanel.channels")}
+                        description={t("moderation.multiChatPanel.theChannelModeratedOnEachPlatform")}
                     >
                         <ChannelList
                             profile={profile}
@@ -144,8 +159,8 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                         <Broom size={16} />
 
                         <span className="panel-danger-action__text">
-                            <strong>Limpiar chat</strong>
-                            <small>Esto no elimina los mensajes del directo, solo los de esta página.</small>
+                            <strong>{t("moderation.multiChatPanel.clearChat")}</strong>
+                            <small>{t("moderation.multiChatPanel.thisDoesntDeleteTheMessagesFrom")}</small>
                         </span>
                     </button>
                 </div>
@@ -158,7 +173,7 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                 scroll={scroll}
                 isConnected={isConnected}
                 accounts={profile.accounts}
-                emptyMessage={linked.length > 0 ? undefined : "Vincula tu cuenta de Twitch, Kick o YouTube desde tu perfil."}
+                emptyMessage={linked.length > 0 ? undefined : t("moderation.multiChatPanel.linkYourTwitchKickOrYouTube")}
             />
         </main>
     );

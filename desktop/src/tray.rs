@@ -1,5 +1,6 @@
 //! The icon of the tray, the only window of the app: its menu opens the app, restarts it, looks for updates and closes.
 
+use crate::i18n::tr;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -172,7 +173,7 @@ fn build_menu(app: &App) -> Menu {
         let _ = menu.append(&menu_item(
             app,
             UPDATE,
-            &format!("Actualizar a v{version}"),
+            &tr!("desktop.app.updateToV", version = version),
             "rotate-cw-clock.png",
             true,
         ));
@@ -181,21 +182,21 @@ fn build_menu(app: &App) -> Menu {
     let _ = menu.append(&menu_item(
         app,
         OPEN,
-        "Abrir Wavyn - Moderation",
+        tr!("moderation.desktop.app.openWavynModeration"),
         "external-link.png",
         true,
     ));
     let _ = menu.append(&menu_item(
         app,
         RESTART,
-        "Reiniciar aplicación",
+        tr!("desktop.app.restartApplication"),
         "rotate-ccw.png",
         true,
     ));
     let _ = menu.append(&menu_item(
         app,
         CHECK,
-        "Buscar actualizaciones",
+        tr!("desktop.app.checkForUpdates"),
         "refresh-cw.png",
         true,
     ));
@@ -203,18 +204,24 @@ fn build_menu(app: &App) -> Menu {
     let _ = menu.append(&menu_item(
         app,
         "version",
-        &format!("Versión {}", app.version),
+        &tr!("desktop.app.version", version = app.version),
         "info.png",
         false,
     ));
     let _ = menu.append(&PredefinedMenuItem::separator());
-    let _ = menu.append(&menu_item(app, QUIT, "Salir", "x.png", true));
+    let _ = menu.append(&menu_item(
+        app,
+        QUIT,
+        tr!("desktop.app.quit"),
+        "x.png",
+        true,
+    ));
     menu
 }
 
 fn tooltip(app: &App) -> String {
     if app.available_version().is_some() {
-        format!("{APP_NAME} · Actualización disponible")
+        tr!("desktop.app.updateAvailable", name = APP_NAME)
     } else {
         APP_NAME.to_string()
     }

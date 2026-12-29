@@ -3,13 +3,14 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { t } from "@wavyn/core/i18n";
 import GroupForm from "@/components/Accounts/GroupForm";
-import SimpleIconComponent from "@/components/Icons/SimpleIconComponent";
-import { useToast } from "@/components/Toast/ToastContext";
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import { apiRequest } from "@/lib/api";
+import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
+import { useToast } from "@wavyn/core/toast/ToastContext";
+import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
+import { apiRequest } from "@wavyn/core/lib/api";
 import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
-import { PLATFORM_LABELS } from "@/shared/Platform";
+import { PLATFORM_LABELS } from "@wavyn/core/shared/Platform";
 import { type ChannelGroup, MODERATED_PLATFORMS, type Profile } from "@/shared/Profile";
 
 interface Props {
@@ -40,7 +41,10 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
 
             return true;
         } catch (error) {
-            toast.error({ title: errorTitle, message: error instanceof Error ? error.message : "Inténtalo de nuevo." });
+            toast.error({
+                title: errorTitle,
+                message: error instanceof Error ? error.message : t("moderation.channelPicker.tryAgain")
+            });
 
             return false;
         } finally {
@@ -56,8 +60,8 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
             onCancel={() => setEditing(null)}
             onSave={async (name, channels) => {
                 const saved = group
-                    ? await send("PUT", { id: group.id, name, channels }, "No se pudo guardar el grupo")
-                    : await send("POST", { name, channels }, "No se pudo crear el grupo");
+                    ? await send("PUT", { id: group.id, name, channels }, t("moderation.groupsSection.couldntSaveTheGroup"))
+                    : await send("POST", { name, channels }, t("moderation.groupsSection.couldntCreateTheGroup"));
 
                 if (saved) setEditing(null);
             }}
@@ -74,8 +78,8 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
         >
             <div className="home-pages-header home-pages-header--actions">
                 <div>
-                    <h2>Grupos</h2>
-                    <p>Une los canales de una misma persona en varias plataformas, aunque tengan nombres distintos.</p>
+                    <h2>{t("moderation.channelSections.groups")}</h2>
+                    <p>{t("moderation.groupsSection.theyBringTogetherTheChannelsOf")}</p>
                 </div>
 
                 <button
@@ -85,7 +89,7 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
                     onClick={() => setEditing("new")}
                 >
                     <Plus size={14} />
-                    Nuevo grupo
+                    {t("moderation.groupsSection.newGroup")}
                 </button>
             </div>
 
@@ -93,7 +97,7 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
 
             {profile.groups.every(group => group.own) && editing !== "new" && (
                 <p className="group-empty">
-                    {canCreate ? "Todavía no tienes ningún grupo." : "Vincula tu cuenta de Twitch o Kick para crear grupos."}
+                    {canCreate ? t("moderation.sections.noGroups") : t("moderation.groupsSection.linkYourTwitchOrKickAccount")}
                 </p>
             )}
 
@@ -110,10 +114,14 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
                                 <div className="group__info">
                                     <div className="group__title">
                                         <strong>{group.name}</strong>
-                                        {group.own && <span className="group__pill">Por defecto</span>}
+                                        {group.own && (
+                                            <span className="group__pill">{t("moderation.channelSections.default")}</span>
+                                        )}
                                     </div>
                                     {group.own && (
-                                        <span className="group__note">Con tus cuentas vinculadas. Se actualiza solo.</span>
+                                        <span className="group__note">
+                                            {t("moderation.groupsSection.withYourLinkedAccountsItUpdates")}
+                                        </span>
                                     )}
 
                                     <ul className="group__channels">
@@ -125,7 +133,10 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
                                                     <li
                                                         key={platform}
                                                         style={providerStyle(platform)}
-                                                        title={`${channel.name} en ${PLATFORM_LABELS[platform]}`}
+                                                        title={t("moderation.groups.channelOn", {
+                                                            channel: channel.name,
+                                                            platform: PLATFORM_LABELS[platform]
+                                                        })}
                                                     >
                                                         <SimpleIconComponent
                                                             icon={PROVIDER_ICONS[platform]}
@@ -144,23 +155,23 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
                                         <button
                                             type="button"
                                             className="panel-button"
-                                            aria-label={`Editar ${group.name}`}
+                                            aria-label={t("moderation.groupsSection.edit", { name: group.name })}
                                             disabled={editing !== null}
                                             onClick={() => setEditing(group.id)}
                                         >
                                             <Pencil size={14} />
-                                            <span>Editar</span>
+                                            <span>{t("kickRewardsSection.edit")}</span>
                                         </button>
 
                                         <button
                                             type="button"
                                             className="panel-button panel-button--danger"
-                                            aria-label={`Eliminar ${group.name}`}
+                                            aria-label={t("moderation.groupsSection.delete", { name: group.name })}
                                             disabled={editing !== null}
                                             onClick={() => setRemoving(group)}
                                         >
                                             <Trash2 size={14} />
-                                            <span>Eliminar</span>
+                                            <span>{t("common.delete")}</span>
                                         </button>
                                     </div>
                                 )}
@@ -172,11 +183,13 @@ export default function GroupsSection({ profile, onChange }: Readonly<Props>) {
 
             <ConfirmModal
                 open={removing !== null}
-                title="Eliminar grupo"
-                message={`Se eliminará el grupo ${removing?.name ?? ""}. Los canales seguirán en tu lista.`}
+                title={t("moderation.groupsSection.deleteGroup")}
+                message={t("moderation.groupsSection.theGroupWillBeDeletedThe", { value: removing?.name ?? "" })}
                 loading={saving}
                 onConfirm={() =>
-                    void send("DELETE", { id: removing?.id }, "No se pudo eliminar el grupo").then(() => setRemoving(null))
+                    void send("DELETE", { id: removing?.id }, t("moderation.groupsSection.couldntDeleteTheGroup")).then(() =>
+                        setRemoving(null)
+                    )
                 }
                 onCancel={() => setRemoving(null)}
             />

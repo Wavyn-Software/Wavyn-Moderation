@@ -1,5 +1,6 @@
 // src/shared/linkNotice.ts
 
+import { t } from "@wavyn/core/i18n";
 import { authErrorMessage } from "@/shared/authErrors";
 import { isProvider, PROVIDER_LABELS } from "@/shared/Profile";
 
@@ -14,10 +15,19 @@ export interface LinkNotice {
 export function getLinkNotice(query: URLSearchParams): LinkNotice | null {
     const provider = query.get("provider");
     const error = query.get("error");
-    const label = isProvider(provider) ? PROVIDER_LABELS[provider] : "la cuenta";
+    const label = isProvider(provider) ? PROVIDER_LABELS[provider] : null;
 
-    if (error) return { type: "error", title: `No se pudo conectar ${label}`, message: authErrorMessage(error) };
+    if (error)
+        return {
+            type: "error",
+            title: label ? t("moderation.link.failedWith", { provider: label }) : t("moderation.link.failed"),
+            message: authErrorMessage(error)
+        };
     if (!query.has("linked")) return null;
 
-    return { type: "success", title: `${label} vinculado`, message: "Ya puedes entrar también con esta cuenta." };
+    return {
+        type: "success",
+        title: label ? t("moderation.link.linked", { provider: label }) : t("moderation.link.linkedAccount"),
+        message: t("moderation.linkNotice.youCanNowSignInWith")
+    };
 }
