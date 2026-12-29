@@ -25,6 +25,9 @@ pub const AD_BREAK_SECONDS: (i64, i64) = (7, 90);
 
 /// The API of the web of Kick. It isn't documented: only for what the official one doesn't give.
 const KICK_SITE_API: &str = "https://kick.com/api";
+/// The emotes of a channel, in the web too.
+const KICK_SITE_EMOTES: &str = "https://kick.com/emotes";
+const KICK_EMOTE_IMAGES: &str = "https://files.kick.com/emotes";
 
 /// The limit of characters of the title on Kick.
 pub const MAX_KICK_TITLE: usize = 100;
@@ -58,8 +61,12 @@ fn non_empty(value: &Value) -> Option<String> {
 }
 
 async fn site_request(path: &str) -> anyhow::Result<Value> {
+    site_get(&format!("{KICK_SITE_API}{path}")).await
+}
+
+async fn site_get(url: &str) -> anyhow::Result<Value> {
     let response = http()
-        .get(format!("{KICK_SITE_API}{path}"))
+        .get(url)
         .header("Accept", "application/json")
         .timeout(Duration::from_secs(10))
         .send()
@@ -287,6 +294,39 @@ pub async fn search_channels(value: &str) -> anyhow::Result<Vec<Value>> {
             .filter(|other| other["id"] != channel["id"]),
     );
     Ok(result)
+}
+
+/// The emotes that can be written in a channel. From the web of Kick: its API doesn't give them.
+pub async fn get_emotes(channel: &str) -> anyhow::Result<Value> {
+    let Some(slug) = slug_of(channel) else {
+        return Ok(json!({ "channel": [], "global": [] }));
+    };
+    let url = format!("{KICK_SITE_EMOTES}/{}", encode(&slug));
+    Ok(parse_emotes(&site_get(&url).await?))
+}
+
+/// The groups of the web: the one of the channel has its number, and the ones for everyone (Global, Emojis) a name.
+fn parse_emotes(groups: &Value) -> Value {
+    let list = |of_channel: bool| -> Vec<Value> {
+        groups
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|group| group["id"].is_number() == of_channel)
+            .filter_map(|group| group["emotes"].as_array())
+            .flatten()
+            .filter_map(|emote| {
+                let id = emote["id"].as_u64()?;
+                Some(json!({
+                    "id": id.to_string(),
+                    "name": emote["name"].as_str()?,
+                    "imageUrl": format!("{KICK_EMOTE_IMAGES}/{id}/fullsize"),
+                    "subscribersOnly": emote["subscribers_only"] == true,
+                }))
+            })
+            .collect()
+    };
+    json!({ "channel": list(true), "global": list(false) })
 }
 
 async fn member(channel: &str, username: &str) -> anyhow::Result<Value> {
@@ -768,6 +808,34 @@ mod tests {
             Some("Ya hay una pausa publicitaria en marcha.")
         );
         assert_eq!(ad_break_error("OTHER"), None);
+    }
+
+    #[test]
+    fn emotes_of_the_picker() {
+        let emotes = parse_emotes(&json!([
+            { "id": 668, "emotes": [
+                { "id": 1, "name": "canalHola", "subscribers_only": true },
+                { "id": null, "name": "roto" },
+            ] },
+            { "id": "Global", "emotes": [{ "id": 2, "name": "KEKW", "subscribers_only": false }] },
+            { "id": "Emoji", "emotes": [{ "id": 3, "name": "emojiAngel" }] },
+        ]));
+        assert_eq!(
+            emotes["channel"],
+            json!([{ "id": "1", "name": "canalHola", "imageUrl": "https://files.kick.com/emotes/1/fullsize", "subscribersOnly": true }])
+        );
+        assert_eq!(emotes["global"].as_array().unwrap().len(), 2);
+        assert_eq!(parse_emotes(&json!({}))["channel"], json!([]));
+    }
+
+    #[tokio::test]
+    #[ignore = "pregunta a la web de Kick"]
+    async fn emotes_of_the_web() {
+        let emotes = get_emotes("xqc").await.unwrap();
+        for scope in ["channel", "global"] {
+            println!("{scope}: {}", emotes[scope].as_array().unwrap().len());
+            assert!(!emotes[scope].as_array().unwrap().is_empty());
+        }
     }
 
     #[test]

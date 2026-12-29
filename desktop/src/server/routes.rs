@@ -85,6 +85,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
             get(twitch_shield).put(twitch_chat_modes),
         )
         .route("/api/twitch/emotes", get(twitch_emotes))
+        .route("/api/kick/emotes", get(kick_emotes))
         .route("/api/twitch/events", post(twitch_events))
         .route(
             "/api/twitch/pin",
@@ -880,6 +881,14 @@ async fn twitch_emotes(Query(query): Params) -> Response {
     respond(
         async move { twitch::get_emotes(&query_id(&query, "channelId", channel_required())?).await },
     )
+    .await
+}
+
+async fn kick_emotes(Query(query): Params) -> Response {
+    respond(async move {
+        let channel = query.get("channel").map(String::as_str).unwrap_or_default();
+        kick::get_emotes(channel).await
+    })
     .await
 }
 

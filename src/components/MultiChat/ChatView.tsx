@@ -4,7 +4,7 @@ import CoreChatView from "@wavyn/core/components/MultiChat/ChatView";
 import { t } from "@wavyn/core/i18n";
 import type useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import { apiRequest } from "@wavyn/core/lib/api";
-import { loadChatEmotes, type TwitchEmotes } from "@wavyn/core/lib/chat/emotes";
+import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
 import type { ViewerInfo } from "@wavyn/core/lib/chat/userCard";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
@@ -91,7 +91,12 @@ export default function ChatView({ channels, chat, isConnected, accounts, ...pro
                 loadEmotes: platforms =>
                     loadChatEmotes({
                         channels: Object.fromEntries(platforms.map(platform => [platform, channels[platform]?.id])),
-                        loadTwitch: id => apiRequest<TwitchEmotes>(`/api/twitch/emotes?${new URLSearchParams({ channelId: id })}`)
+                        loadTwitch: id =>
+                            apiRequest<PlatformEmotes>(`/api/twitch/emotes?${new URLSearchParams({ channelId: id })}`),
+                        loadKick: () =>
+                            apiRequest<PlatformEmotes>(
+                                `/api/kick/emotes?${new URLSearchParams({ channel: channels[Platform.Kick]?.login ?? "" })}`
+                            )
                     }),
                 openPage: url => window.open(url, "wavyn-platform", "popup,width=460,height=760")
             }}
