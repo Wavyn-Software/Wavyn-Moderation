@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.4",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.4\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(chat): las pestañas de los emotes ya no se mueven al pasar el cursor, solo con la rueda del ratón o con su barra",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.4\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- The emote tabs no longer move when you hover over them, only with the mouse wheel or their scrollbar"
+    }
+  },
+  {
     "version": "0.4.3",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.3\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): las pestañas de los emotes se deslizan poco a poco al mover el ratón por encima",
