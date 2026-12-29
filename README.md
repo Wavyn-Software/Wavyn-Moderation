@@ -20,6 +20,8 @@ Moderate the Twitch, Kick and YouTube channels of other streamers from a single 
 - **Your channels at a glance**: the home page shows the ones you moderate and which of them are live.
 - **The whole stream in one window**: the video, chat, activity, history, AutoMod, chat modes and rewards, in modules you can
   move, resize and remove.
+- **The stream follows you**: when you go to another page of the app, the video stays in a small window you can move, until you
+  close it or open another one.
 - **Several platforms at once**: the Multi Chat brings the chats together, and a group joins the channels of the same person.
 - **Shared history**: every moderator of the channel sees who did what, for 90 days.
 - **User card**: click a name in the chat to see their bans and timeouts, what they have written and since when they follow the

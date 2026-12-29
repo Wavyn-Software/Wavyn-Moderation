@@ -13,6 +13,7 @@ import useAppUpdate from "@wavyn/core/hooks/useAppUpdate";
 import type { Route } from "./+types/root";
 import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
 import LoginWindows from "@/components/Layout/LoginWindows";
+import StreamWindow from "@/components/Layout/StreamWindow";
 import { ToastProvider } from "@wavyn/core/toast/ToastContext";
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
@@ -59,6 +60,7 @@ export default function App() {
         <ToastProvider>
             {/* Al cambiar de idioma se vuelve a montar la página: sus textos se piden al pintarla. */}
             <Outlet key={locale} />
+            <StreamWindow />
             <AppTooltip />
             <LoginWindows />
         </ToastProvider>

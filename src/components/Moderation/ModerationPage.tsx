@@ -5,6 +5,8 @@ import {
     Award,
     History,
     MessageSquareText,
+    MonitorX,
+    Play,
     Radio,
     ShieldAlert,
     ShieldOff,
@@ -15,6 +17,7 @@ import {
     Vote
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { useLocation } from "react-router";
 
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
@@ -51,6 +54,7 @@ import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { isModerationCategory, type ModerationCategory } from "@/shared/ModerationLog";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
+import { closeStream, getPlayingStream } from "@/lib/streamPlayer";
 import { TUTORIALS } from "@/lib/tutorials";
 
 const ALL_ENABLED: EnabledPlatforms = { [Platform.Twitch]: true, [Platform.Kick]: true, [Platform.YouTube]: true };
@@ -126,7 +130,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
     const pin = usePinnedMessage(canPinTwitch ? (channels.twitch?.id ?? null) : null);
     const scroll = useChatScrollPause(chat.messages, chat.heldMessages, null);
 
-    const { targets } = useLiveTargets();
+    const { targets, errors } = useLiveTargets();
 
     /** El directo del canal en esa plataforma, si lo hay. */
     const getStream = (platform: ModeratedPlatform) =>
@@ -134,7 +138,16 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
             ?.map(target => target.streams[platform])
             .find(stream => stream !== undefined && stream.channel.id === channels[platform]?.id);
 
-    const [playing, setPlaying] = useState<ModeratedPlatform | null>(platforms.length === 1 ? platforms[0] : null);
+    const { pathname } = useLocation();
+    const [playing, setPlaying] = useState<ModeratedPlatform | null>(() => {
+        // Al volver a la página, el directo que se estaba viendo en la ventana flotante.
+        const watching = getPlayingStream();
+        if (watching?.path === pathname && platforms.includes(watching.platform)) return watching.platform;
+
+        return platforms.length === 1 ? platforms[0] : null;
+    });
+    /** El usuario ha cerrado el directo: no vuelve solo. */
+    const [closed, setClosed] = useState(false);
     const channel = playing && channels[playing];
     const stream = playing && getStream(playing);
 
@@ -193,41 +206,80 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
         stream: {
             title: t("moderation.moderationPage.stream"),
             icon: Tv,
-            actions: platforms.length > 1 && (
-                <fieldset
-                    className="moderation-tabs moderation-platforms"
-                    aria-label={t("moderation.moderationPage.streamPlatform")}
-                >
-                    {platforms.map(platform => (
-                        <button
-                            key={platform}
-                            type="button"
-                            style={providerStyle(platform)}
-                            aria-pressed={platform === playing}
-                            title={
-                                getStream(platform)
-                                    ? t("moderation.channelSearchInput.live")
-                                    : t("moderation.moderationPage.offline")
-                            }
-                            onClick={() => setPlaying(platform)}
+            actions: (
+                <>
+                    {platforms.length > 1 && (
+                        <fieldset
+                            className="moderation-tabs moderation-platforms"
+                            aria-label={t("moderation.moderationPage.streamPlatform")}
                         >
-                            <SimpleIconComponent
-                                icon={PROVIDER_ICONS[platform]}
-                                color="currentColor"
-                                size={14}
-                            />
-                            {PLATFORM_LABELS[platform]}
-                            {getStream(platform) && <span className="moderation-live-dot" />}
+                            {platforms.map(platform => (
+                                <button
+                                    key={platform}
+                                    type="button"
+                                    style={providerStyle(platform)}
+                                    aria-pressed={platform === playing}
+                                    title={
+                                        getStream(platform)
+                                            ? t("moderation.channelSearchInput.live")
+                                            : t("moderation.moderationPage.offline")
+                                    }
+                                    onClick={() => {
+                                        setPlaying(platform);
+                                        setClosed(false);
+                                    }}
+                                >
+                                    <SimpleIconComponent
+                                        icon={PROVIDER_ICONS[platform]}
+                                        color="currentColor"
+                                        size={14}
+                                    />
+                                    {PLATFORM_LABELS[platform]}
+                                    {getStream(platform) && <span className="moderation-live-dot" />}
+                                </button>
+                            ))}
+                        </fieldset>
+                    )}
+
+                    {channel && !closed && (
+                        <button
+                            type="button"
+                            className="panel-button"
+                            title={t("moderation.streamWindow.close")}
+                            aria-label={t("moderation.streamWindow.close")}
+                            onClick={() => {
+                                closeStream();
+                                setClosed(true);
+                            }}
+                        >
+                            <MonitorX size={14} />
                         </button>
-                    ))}
-                </fieldset>
+                    )}
+                </>
             ),
-            content: channel && (
-                <StreamPlayer
-                    platform={playing}
-                    channel={channel}
-                />
-            )
+            content:
+                channel &&
+                (closed ? (
+                    <div className="moderation-closed">
+                        <p>{t("moderation.streamWindow.closed")}</p>
+                        <button
+                            type="button"
+                            className="panel-button"
+                            onClick={() => setClosed(false)}
+                        >
+                            <Play size={14} />
+                            {t("moderation.streamWindow.watch")}
+                        </button>
+                    </div>
+                ) : (
+                    <StreamPlayer
+                        platform={playing}
+                        channel={channel}
+                        path={pathname}
+                        // Mientras no se sabe si está en directo, se da por hecho.
+                        live={stream !== undefined || targets === undefined || errors.length > 0}
+                    />
+                ))
         },
         chat: {
             title: "Chat",
