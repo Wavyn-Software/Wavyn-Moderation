@@ -607,6 +607,31 @@
   transform: translate(-50%, -50%) scale(var(--player-scale, 1));
 }
 
+// Los reproductores, con las esquinas rectas
+.moderation-module--stream {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+// El hueco no cuenta: el reproductor se coloca como si estuviera directamente en la sección.
+.moderation-player-slot {
+  display: contents;
+}
+
+.moderation-closed {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: $text-muted;
+  font-size: 12px;
+
+  p {
+    margin: 0;
+  }
+}
+
 .moderation-player {
   width: min(100cqw, 100cqh * 16 / 9);
   aspect-ratio: 16 / 9;
@@ -750,7 +775,6 @@
 // Actividad y recompensas
 // ============================================================
 
-
 .moderation-rewards {
   display: flex;
   flex-wrap: wrap;
@@ -846,4 +870,3 @@
     margin-left: 6px;
   }
 }
-

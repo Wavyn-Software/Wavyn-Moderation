@@ -7,6 +7,7 @@ export default [
     index("./routes/home.tsx"),
     route("panel", "./routes/panel.tsx"),
     route("profile", "./routes/profile.tsx"),
+    route("settings", "./routes/settings.tsx"),
     route("moderate/:id", "./routes/moderate.tsx"),
     route("update", "./routes/update.tsx"),
     route("changelog", "./routes/changelog.tsx")

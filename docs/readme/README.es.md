@@ -8,7 +8,7 @@
 
 Modera los canales de otros streamers de Twitch, Kick y YouTube desde una sola ventana.
 
-[![version](https://img.shields.io/badge/version-0.4.4-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-moderation/download)
+[![version](https://img.shields.io/badge/version-0.4.8-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-moderation/download)
 [![Licencia: GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-green?style=for-the-badge)](../../LICENSE)
 
 **[Descargar para Windows](https://bcknd.xtomanuel.dev/wavyn-moderation/download)** · [Cambios de cada versión](../../CHANGELOG.json) · [Informar de un problema](https://github.com/Wavyn-Software/Wavyn-Moderation/issues)
@@ -20,6 +20,8 @@ Modera los canales de otros streamers de Twitch, Kick y YouTube desde una sola v
 - **Tus canales, a la vista**: el inicio enseña los que moderas y cuáles están en directo.
 - **Todo el directo en una ventana**: el vídeo, el chat, la actividad, el historial, AutoMod, los modos del chat y las
   recompensas, en módulos que puedes mover, cambiar de tamaño y quitar.
+- **El directo te acompaña**: al pasar a otra página de la aplicación, el vídeo sigue en una ventana pequeña que puedes mover,
+  hasta que la cierras o abres otro.
 - **Varias plataformas a la vez**: el Multi Chat junta los chats, y un grupo une los canales de una misma persona.
 - **Historial compartido**: todos los moderadores del canal ven quién ha hecho qué, durante 90 días.
 - **Ficha del usuario**: al pulsar un nombre del chat ves sus sanciones, lo que ha escrito y desde cuándo sigue el canal.

@@ -1,34 +1,41 @@
 // src/components/Moderation/StreamPlayer.tsx
 
-import { Platform } from "@wavyn/core/shared/Platform";
-import { t } from "@wavyn/core/i18n";
+import { useLayoutEffect, useRef } from "react";
+
+import useStableCallback from "@wavyn/core/hooks/useStableCallback";
+import { closeStream, dockStream, floatStream } from "@/lib/streamPlayer";
 import type { Channel, ModeratedPlatform } from "@/shared/Profile";
 
-function getPlayerUrl(platform: ModeratedPlatform, login: string) {
-    if (platform === Platform.Kick) return `https://player.kick.com/${encodeURIComponent(login)}?autoplay=true&muted=true`;
-
-    const query = new URLSearchParams({
-        channel: login,
-        // Twitch exige el dominio de la página que lo incrusta.
-        parent: window.location.hostname,
-        autoplay: "true",
-        muted: "true"
-    });
-
-    return `https://player.twitch.tv/?${query}`;
+interface Props {
+    platform: ModeratedPlatform;
+    channel: Channel;
+    /** La página en la que está: al salir de ella, el directo sigue en la ventana flotante. */
+    path: string;
+    /** Sin directo no hay nada que seguir viendo. */
+    live: boolean;
 }
 
-/** El reproductor de la plataforma. Empieza sin sonido: con él, los navegadores no dejan que empiece solo. */
-export default function StreamPlayer({ platform, channel }: Readonly<{ platform: ModeratedPlatform; channel: Channel }>) {
+/** El sitio del reproductor en la página de moderación (lib/streamPlayer.ts). */
+export default function StreamPlayer({ platform, channel, path, live }: Readonly<Props>) {
+    const slotRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        if (slotRef.current) dockStream(slotRef.current, { platform, channel, path });
+    }, [platform, channel, path]);
+
+    const leave = useStableCallback(() => {
+        // En la misma página: lo ha cerrado el usuario
+        if (live && window.location.pathname !== path) floatStream();
+        else closeStream();
+    });
+
+    // Antes de que React quite el hueco: fuera del documento, el reproductor se volvería a cargar.
+    useLayoutEffect(() => leave, [leave]);
+
     return (
-        <iframe
-            // Otro reproductor, no el mismo con otra dirección: así no se añade al historial del navegador.
-            key={platform}
-            className="moderation-player"
-            src={getPlayerUrl(platform, channel.login)}
-            title={t("moderation.streamPlayer.sStream", { name: channel.name })}
-            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-            allowFullScreen
+        <div
+            ref={slotRef}
+            className="moderation-player-slot"
         />
     );
 }

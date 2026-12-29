@@ -75,7 +75,10 @@ export default function AppSettingsSection() {
     }
 
     return (
-        <section className="home-pages">
+        <section
+            className="home-pages"
+            data-tutorial="settings"
+        >
             <div className="home-pages-header">
                 <h2>{t("moderation.appSettingsSection.app")}</h2>
                 <p>{t("moderation.appSettingsSection.theyAreSavedOnThisComputer")}</p>

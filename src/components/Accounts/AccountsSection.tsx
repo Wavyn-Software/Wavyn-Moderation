@@ -60,7 +60,10 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
     const onlyOne = profile.accounts.length === 1;
 
     return (
-        <section className="home-pages">
+        <section
+            className="home-pages"
+            data-tutorial="accounts"
+        >
             <div className="home-pages-header">
                 <h2>{t("moderation.accountsSection.linkedAccounts")}</h2>
                 <p>{t("moderation.accountsSection.youCanSignInWithAny")}</p>
