@@ -3,7 +3,8 @@
 // Publica una nueva versión: comprueba el último commit de dev, integra dev en main,
 // sube el instalador por SFTP y avisa por Redis a las apps abiertas.
 //
-// Con --check solo comprueba que el último commit de dev sea el del workflow Auto Version Bump
+// Con --check solo comprueba que el último commit de dev sea el del workflow Auto Version Bump, sin contar los
+// [skip ci], que no suben la versión
 // (y que el repositorio local esté en ese commit). Se ejecuta antes de empaquetar para no
 // gastar un build en una versión sin subir.
 
@@ -200,23 +201,30 @@ async function uploadInstaller() {
 async function verifyLastDevCommit() {
     console.log("🔎 Comprobando el último commit de dev...");
 
-    const commits = await githubRequest(`https://api.github.com/repos/${GITHUB_REPOSITORY}/commits?sha=dev&per_page=1`);
+    const commits = await githubRequest(`https://api.github.com/repos/${GITHUB_REPOSITORY}/commits?sha=dev&per_page=100`);
 
     if (!Array.isArray(commits) || commits.length === 0) {
         throw new Error("No se encontraron commits en la rama dev.");
     }
 
-    const commit = commits[0];
+    const commitSha = commits[0].sha;
 
-    const authorLogin = commit.author?.login ?? null;
-    const commitSha = commit.sha;
+    // Los [skip ci] (documentación...) no pasan por el workflow: cuenta el anterior a ellos
+    const versioned = commits.find(({ commit }) => !commit.message.includes("[skip ci]"));
+
+    const authorLogin = versioned?.author?.login ?? null;
 
     console.log(`📝 Último commit de dev: ${commitSha}`);
+
+    if (versioned && versioned.sha !== commitSha) {
+        console.log(`📝 Último sin [skip ci]: ${versioned.sha}`);
+    }
+
     console.log(`👤 Autor GitHub: ${authorLogin ?? "desconocido"}`);
 
     if (authorLogin !== VERSION_BOT_LOGIN) {
         throw new Error(
-            `El último commit de dev no es del bot de versiones (${VERSION_BOT_LOGIN}). Autor: ${authorLogin ?? "desconocido"}. Espera a que termine el workflow Auto Version Bump y haz pull.`
+            `El último commit de dev (sin contar los [skip ci]) no es del bot de versiones (${VERSION_BOT_LOGIN}). Autor: ${authorLogin ?? "desconocido"}. Espera a que termine el workflow Auto Version Bump y haz pull.`
         );
     }
 
@@ -226,7 +234,7 @@ async function verifyLastDevCommit() {
         throw new Error(`El repositorio local (${headCommit}) no coincide con dev en GitHub (${commitSha}). Haz pull.`);
     }
 
-    console.log(`✅ El último commit de dev pertenece a ${VERSION_BOT_LOGIN}.`);
+    console.log(`✅ El último commit de dev con versión pertenece a ${VERSION_BOT_LOGIN}.`);
 }
 
 async function publishUpdate() {
