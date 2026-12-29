@@ -5,20 +5,20 @@ import { t } from "@wavyn/core/i18n";
 import type { Channel, ModeratedPlatform } from "@/shared/Profile";
 
 function getPlayerUrl(platform: ModeratedPlatform, login: string) {
-    if (platform === Platform.Kick) return `https://player.kick.com/${encodeURIComponent(login)}?autoplay=true&muted=true`;
+    if (platform === Platform.Kick) return `https://player.kick.com/${encodeURIComponent(login)}?autoplay=true&muted=false`;
 
     const query = new URLSearchParams({
         channel: login,
         // Twitch exige el dominio de la página que lo incrusta.
         parent: window.location.hostname,
         autoplay: "true",
-        muted: "true"
+        muted: "false"
     });
 
     return `https://player.twitch.tv/?${query}`;
 }
 
-/** El reproductor de la plataforma. Empieza sin sonido: con él, los navegadores no dejan que empiece solo. */
+/** El reproductor de la plataforma. Empieza solo, con el volumen de la última vez (desktop/src/player.js). */
 export default function StreamPlayer({ platform, channel }: Readonly<{ platform: ModeratedPlatform; channel: Channel }>) {
     return (
         <iframe

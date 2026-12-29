@@ -34,6 +34,8 @@ const TOOLBAR_HEIGHT: f64 = 40.0;
 const PAGE_COLOR: RGBA = (0x08, 0x0d, 0x16, 0xff);
 const TOOLBAR_COLOR: RGBA = (0x0e, 0x16, 0x23, 0xff);
 const TOOLBAR_PAGE: &str = include_str!("toolbar.html");
+/// The volume of the players of the streams. In Windows, the scripts also run in the frames.
+const PLAYER_SCRIPT: &str = include_str!("player.js");
 /// In every page of the window: tells the bar where it is (also the changes of route of the app, without a load).
 const NAVIGATION_SCRIPT: &str = r#"(() => {
     if (window.top !== window || window.__windowBar) return;
@@ -420,6 +422,7 @@ impl AppWindow {
         let from_page = page_ref.clone();
         let mut builder = webview_builder(&mut self.context, url)
             .with_initialization_script(NAVIGATION_SCRIPT)
+            .with_initialization_script(PLAYER_SCRIPT)
             .with_ipc_handler(move |request| {
                 if let Some(href) = request.body().strip_prefix("nav:")
                     && let (Some(page), Some(toolbar)) = (from_page.upgrade(), to_toolbar.upgrade())
