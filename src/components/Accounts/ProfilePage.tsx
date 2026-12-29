@@ -5,14 +5,10 @@ import { useNavigate } from "react-router";
 
 import { t } from "@wavyn/core/i18n";
 import AccountsSection from "@/components/Accounts/AccountsSection";
-import AppSettingsSection from "@/components/Accounts/AppSettingsSection";
 import ChannelList from "@/components/Accounts/ChannelList";
 import GroupsSection from "@/components/Accounts/GroupsSection";
-import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
-import useAppUpdate from "@wavyn/core/hooks/useAppUpdate";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import { useToast } from "@wavyn/core/toast/ToastContext";
-import { APP_VERSION } from "@/config/app";
 import useProfile from "@/hooks/useProfile";
 import type { LinkNotice } from "@/shared/linkNotice";
 import { MODERATED_PLATFORMS, type Profile } from "@/shared/Profile";
@@ -23,13 +19,12 @@ interface Props {
     notice: LinkNotice | null;
 }
 
-/** Las cuentas vinculadas, los canales que moderan, los grupos de canales y los ajustes de la aplicación. */
+/** Las cuentas vinculadas, los canales que moderan y los grupos de canales. */
 export default function ProfilePage({ initialProfile, notice }: Readonly<Props>) {
     const { showToast } = useToast();
     const navigate = useNavigate();
 
     const [profile, setProfile] = useProfile(initialProfile);
-    const available = useAppUpdate();
 
     useEffect(() => {
         if (!notice) return;
@@ -73,20 +68,6 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
                 profile={profile}
                 onChange={setProfile}
             />
-
-            <AppSettingsSection />
-
-            <section className="home-pages">
-                <div className="home-pages-header">
-                    <h2>{t("moderation.settings.version")}</h2>
-                    <p>{t("moderation.settings.versionDescription")}</p>
-                </div>
-
-                <UpdateLinks
-                    version={APP_VERSION}
-                    available={available}
-                />
-            </section>
         </main>
     );
 }

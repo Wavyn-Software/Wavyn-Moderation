@@ -1,6 +1,6 @@
 // src/components/Accounts/UserMenu.tsx
 
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
@@ -11,7 +11,7 @@ import { apiRequest } from "@wavyn/core/lib/api";
 import { t } from "@wavyn/core/i18n";
 import type { Profile } from "@/shared/Profile";
 
-/** Tu perfil en la cabecera del inicio: un menú con «Perfil» y «Cerrar sesión». */
+/** Tu perfil en la cabecera del inicio: un menú con «Perfil», «Ajustes» y «Cerrar sesión». */
 export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
     const toast = useToast();
     const navigate = useNavigate();
@@ -131,6 +131,20 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
                         >
                             <UserRound size={14} />
                             {t("moderation.profilePage.profile")}
+                        </button>
+
+                        <button
+                            type="button"
+                            role="menuitem"
+                            tabIndex={-1}
+                            className="form-select-option user-menu__item"
+                            onClick={() => {
+                                setOpen(false);
+                                void navigate("/settings");
+                            }}
+                        >
+                            <Settings size={14} />
+                            {t("moderation.settings.title")}
                         </button>
 
                         <button

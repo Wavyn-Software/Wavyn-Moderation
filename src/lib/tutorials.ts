@@ -97,11 +97,21 @@ export const TUTORIALS = {
                 title: "moderation.tutorial.profile.groups",
                 text: "moderation.tutorial.profile.groupsText",
                 target: "#grupos"
+            }
+        ]
+    },
+    settings: {
+        id: "moderation.settings",
+        steps: [
+            {
+                title: "moderation.tutorial.settings.app",
+                text: "moderation.tutorial.settings.appText",
+                target: '[data-tutorial="settings"]'
             },
             {
-                title: "moderation.tutorial.profile.settings",
-                text: "moderation.tutorial.profile.settingsText",
-                target: '[data-tutorial="settings"]'
+                title: "moderation.tutorial.settings.version",
+                text: "moderation.tutorial.settings.versionText",
+                target: '[data-tutorial="version"]'
             }
         ]
     }
