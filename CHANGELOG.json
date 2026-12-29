@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.8",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.8\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(directo): el vídeo sigue en una ventana que se puede mover mientras navegas por la aplicación, y se puede cerrar\n\n🐛 Correcciones:\n- fix(directo): los reproductores de Twitch ya no se paran al pasar el ratón por los botones de encima",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.8\n2 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- The video stays in a window you can move while you browse the app, and it can be closed\n\n🐛 Fixes:\n- Twitch players no longer stop when you hover over the buttons above them"
+    }
+  },
+  {
     "version": "0.4.7",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.7\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(ajustes): los ajustes de la aplicación tienen su propia página, separada del perfil y en el menú de tu nombre",
