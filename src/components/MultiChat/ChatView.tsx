@@ -17,7 +17,7 @@ import { runChatCommand } from "@/services/ChatCommandService";
 import { moderate } from "@/services/ChatModerationService";
 import { replyToMessage } from "@/services/ChatReplyService";
 import { sendChatMessage } from "@/services/ChatSendService";
-import { type Channels, isModeratedPlatform, type LinkedAccount } from "@/shared/Profile";
+import { type Channels, isModeratedPlatform, type LinkedAccount, MODERATED_PLATFORMS } from "@/shared/Profile";
 
 interface Props {
     channels: Channels;
@@ -84,6 +84,7 @@ export default function ChatView({ channels, chat, isConnected, accounts, ...pro
             userMessages={chat.getUserMessages}
             userReconnect={<a href={signInUrl(Platform.Twitch)}>{t("moderation.chatModesModule.reconnectYourAccount")}</a>}
             composer={{
+                stateId: MODERATED_PLATFORMS.filter(platform => channels[platform]).join("-"),
                 sendMessage: (platforms, text) => sendChatMessage(channels, platforms, text),
                 runCommand: (platforms, command) => runChatCommand(channels, platforms, command),
                 isOwnTarget: platforms => platforms.some(platform => channels[platform]?.own),

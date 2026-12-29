@@ -38,14 +38,23 @@ const FILTERS: { value: ModerationCategory | ""; label: string }[] = [
 ];
 
 /** Qué parte del historial se ve. */
-export function HistoryFilter({ log }: Readonly<{ log: ModerationLog }>) {
+interface FilterProps {
+    log: ModerationLog;
+    /** Lo elegido, para guardarlo. */
+    onChange: (category: ModerationCategory | "") => void;
+}
+
+export function HistoryFilter({ log, onChange }: Readonly<FilterProps>) {
     return (
         <Select
             size="sm"
             label={t("moderation.historyModule.whatToShowInTheHistory")}
             value={log.category ?? ""}
             options={FILTERS}
-            onChange={value => log.changeCategory(value || undefined)}
+            onChange={value => {
+                log.changeCategory(value || undefined);
+                onChange(value);
+            }}
         />
     );
 }
