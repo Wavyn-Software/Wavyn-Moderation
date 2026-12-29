@@ -138,12 +138,12 @@ jobs:
               run: |
                   npm version ${{ steps.bump_version.outputs.new_version }} --no-git-tag-version
 
-            - name: Actualizar la insignia de versión del README.md
+            - name: Actualizar la insignia de versión de los README
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               run: |
                   new_version="${{ steps.bump_version.outputs.new_version }}"
 
-                  sed -i "s/version-[0-9]\+\.[0-9]\+\.[0-9]\+/version-$new_version/g" README.md
+                  sed -i "s/version-[0-9]\+\.[0-9]\+\.[0-9]\+/version-$new_version/g" README.md docs/readme/README.*.md
 
                   echo "✅ README.md actualizado con la versión $new_version"
 
@@ -196,8 +196,8 @@ jobs:
                       echo "✅ CHANGELOG.json añadido al commit"
                   fi
 
-                  if [ -f README.md ] && ! git diff --quiet README.md; then
-                      git add README.md
+                  if [ -f README.md ] && ! git diff --quiet README.md docs/readme; then
+                      git add README.md docs/readme
                       changed_files="$changed_files README.md"
                       echo "✅ README.md añadido al commit"
                   fi
