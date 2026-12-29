@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.7",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.7\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(ajustes): los ajustes de la aplicación tienen su propia página, separada del perfil y en el menú de tu nombre",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.7\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- The app settings have their own page, separate from the profile and in the menu under your name"
+    }
+  },
+  {
     "version": "0.4.6",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.6\n4 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(ayuda): cada página tiene un tutorial paso a paso la primera vez que se abre, y un botón para repetirlo\n- feat(ajustes): se recuerdan al cerrar los chats visibles, las plataformas a las que escribes y el filtro del historial\n- feat(directo): los reproductores empiezan solos y con el volumen de la última vez\n\n🐛 Correcciones:\n- fix(chat): el mensaje se escribe en una sola línea y el campo ya no es tan alto",
