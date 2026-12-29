@@ -685,6 +685,10 @@ impl server::Host for DesktopHost {
         self.0.apply_auto_start(enabled);
     }
 
+    fn available_version(&self) -> Option<String> {
+        self.0.available_version()
+    }
+
     fn install_update(&self, installer: &Path, version: Option<&str>) -> anyhow::Result<()> {
         self.0.run_installer(installer, version)
     }

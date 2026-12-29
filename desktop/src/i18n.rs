@@ -69,14 +69,14 @@ fn select(code: &str) -> bool {
 }
 
 /// The language chosen when installing or in the settings. The installations from before there were languages don't have
-/// it: they stay in Spanish.
+/// it: Spanish is kept, as if it had been chosen.
 pub fn load() {
     let saved: Option<String> = RegKey::predef(HKEY_CURRENT_USER)
         .open_subkey(INSTALL_REGISTRY_KEY)
         .and_then(|key| key.get_value(REGISTRY_VALUE))
         .ok();
-    if let Some(code) = saved {
-        select(&code);
+    if !saved.is_some_and(|code| select(&code)) {
+        change(LANGUAGES[0].0);
     }
 }
 

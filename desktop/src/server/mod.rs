@@ -122,6 +122,8 @@ pub trait Host: Send + Sync {
     /// The texts outside the page (the menu of the tray) are in another language.
     fn language_changed(&self);
     fn apply_auto_start(&self, enabled: bool);
+    /// The new version, if there is one: the page says so.
+    fn available_version(&self) -> Option<String>;
     fn install_update(&self, installer: &Path, version: Option<&str>) -> anyhow::Result<()>;
 }
 

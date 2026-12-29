@@ -1,7 +1,7 @@
 // src/components/Accounts/HomePage.tsx
 
-import { Link } from "react-router";
-
+import VersionBadge from "@wavyn/core/components/Update/VersionBadge";
+import useAppUpdate from "@wavyn/core/hooks/useAppUpdate";
 import { t } from "@wavyn/core/i18n";
 import ChannelSections from "@/components/Accounts/ChannelSections";
 import LiveSection from "@/components/Accounts/LiveSection";
@@ -14,6 +14,7 @@ import type { Profile } from "@/shared/Profile";
 export default function HomePage({ initialProfile }: Readonly<{ initialProfile: Profile }>) {
     const [profile] = useProfile(initialProfile);
     const { targets, errors } = useLiveTargets();
+    const available = useAppUpdate();
 
     return (
         <main className="home">
@@ -30,13 +31,10 @@ export default function HomePage({ initialProfile }: Readonly<{ initialProfile: 
                 </div>
 
                 <div className="home-header-actions">
-                    <Link
-                        to="/update"
-                        className="home-header-version"
-                        title={t("moderation.homePage.checkForUpdates")}
-                    >
-                        v{APP_VERSION}
-                    </Link>
+                    <VersionBadge
+                        version={APP_VERSION}
+                        available={available}
+                    />
 
                     <UserMenu profile={profile} />
                 </div>
