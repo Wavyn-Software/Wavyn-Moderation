@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.5",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.5\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(ventana): la aplicación ya no se ve en blanco mientras carga, el fondo es oscuro desde el principio",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.5\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- The app no longer flashes white while loading, the background is dark from the start"
+    }
+  },
+  {
     "version": "0.4.4",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.4\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(chat): las pestañas de los emotes ya no se mueven al pasar el cursor, solo con la rueda del ratón o con su barra",
