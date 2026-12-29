@@ -42,14 +42,22 @@ import useLiveTargets from "@/hooks/useLiveTargets";
 import useModerationLog from "@/hooks/useModerationLog";
 import useModuleLayout from "@/hooks/useModuleLayout";
 import useProfile from "@/hooks/useProfile";
+import useSavedState from "@wavyn/core/hooks/useSavedState";
 import useStableCallback from "@wavyn/core/hooks/useStableCallback";
+import { isFlags } from "@wavyn/core/lib/savedState";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
 import type { AutoModMessage } from "@wavyn/core/shared/AutoModMessage";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
+import { isModerationCategory, type ModerationCategory } from "@/shared/ModerationLog";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
+import { TUTORIALS } from "@/lib/tutorials";
 
 const ALL_ENABLED: EnabledPlatforms = { [Platform.Twitch]: true, [Platform.Kick]: true, [Platform.YouTube]: true };
+
+const isEnabledPlatforms = isFlags(Object.values(Platform));
+/** Vacío: todo el historial. */
+const isHistoryCategory = (value: unknown): value is ModerationCategory | "" => value === "" || isModerationCategory(value);
 
 /** Solo Twitch los permite. */
 const TWITCH_MODULES: ModuleId[] = ["automod", "modes"];
@@ -72,8 +80,10 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
     /** Al abrir la página, el candado está echado: no se mueve nada sin querer. */
     const [editing, setEditing] = useState(false);
 
-    const [enabled, setEnabled] = useState(ALL_ENABLED);
-    const log = useModerationLog(channels);
+    // Lo elegido con los chats de un canal no vale para el que tiene otros
+    const [enabled, setEnabled] = useSavedState(`wavyn.moderate.chats:${platforms.join("-")}`, ALL_ENABLED, isEnabledPlatforms);
+    const [category, saveCategory] = useSavedState<ModerationCategory | "">("wavyn.moderate.history", "", isHistoryCategory);
+    const log = useModerationLog(channels, category || undefined);
     const rewards = useModerationLog(channels, "rewards");
     const { add: addToLog } = log;
     const { add: addToRewards } = rewards;
@@ -289,7 +299,12 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
         history: {
             title: t("moderation.moderationPage.history"),
             icon: History,
-            actions: <HistoryFilter log={log} />,
+            actions: (
+                <HistoryFilter
+                    log={log}
+                    onChange={saveCategory}
+                />
+            ),
             content: (
                 <HistoryModule
                     log={log}
@@ -399,6 +414,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
             <div className="panel__page-header">
                 <PageHeader
                     title={name}
+                    tutorial={TUTORIALS.moderate}
                     subtitle={stream ? [stream.title, stream.category].filter(Boolean).join(" · ") : undefined}
                     actions={
                         <LayoutControls

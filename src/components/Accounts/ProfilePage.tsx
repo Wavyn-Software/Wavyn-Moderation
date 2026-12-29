@@ -16,6 +16,7 @@ import { APP_VERSION } from "@/config/app";
 import useProfile from "@/hooks/useProfile";
 import type { LinkNotice } from "@/shared/linkNotice";
 import { MODERATED_PLATFORMS, type Profile } from "@/shared/Profile";
+import { TUTORIALS } from "@/lib/tutorials";
 
 interface Props {
     initialProfile: Profile;
@@ -43,6 +44,7 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
             <PageHeader
                 title={t("moderation.profilePage.profile")}
                 subtitle={profile.name}
+                tutorial={TUTORIALS.profile}
             />
 
             <AccountsSection
@@ -50,7 +52,10 @@ export default function ProfilePage({ initialProfile, notice }: Readonly<Props>)
                 onChange={setProfile}
             />
 
-            <section className="home-pages">
+            <section
+                className="home-pages"
+                data-tutorial="channels"
+            >
                 <div className="home-pages-header">
                     <h2>{t("moderation.profilePage.channelsYouModerate")}</h2>
                     <p>{t("moderation.profilePage.theChatThatOpensForEach")}</p>

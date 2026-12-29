@@ -21,6 +21,7 @@ import type { ChatStatus } from "@/lib/chat/connection";
 import { Platform } from "@wavyn/core/shared/Platform";
 import type { Profile } from "@/shared/Profile";
 import { signInUrl } from "@/lib/providers";
+import { TUTORIALS } from "@/lib/tutorials";
 
 function ConnectionIndicator({ status }: Readonly<{ status: ChatStatus | undefined }>) {
     const modifier = status?.state === "online" ? "online" : status?.state === "connecting" ? "pending" : "";
@@ -64,6 +65,7 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
             <div className="panel__page-header">
                 <PageHeader
                     title="Multi Chat"
+                    tutorial={TUTORIALS.chat}
                     actions={
                         <>
                             <PlatformToggles
