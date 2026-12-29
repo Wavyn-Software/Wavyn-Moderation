@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.3.3\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(sentry): si la aplicación falla, el error se envía a Sentry para poder corregirlo",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.3.3\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(sentry): if the app fails, the error is sent to Sentry so it can be fixed"
+    }
+  },
+  {
     "version": "0.3.2",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.3.2\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): selector de emotes al escribir, con los de 7TV y los de Twitch, del canal y de todos; el chat es el mismo que el de Wavyn - APP, desde Wavyn-Core",
