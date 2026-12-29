@@ -1,5 +1,7 @@
 allowBuilds:
   "@parcel/watcher": true
+  # El CLI de Sentry, para subir los source maps (vite.config.ts).
+  "@sentry/cli": true
   cpu-features: true
   sharp: true
   ssh2: true

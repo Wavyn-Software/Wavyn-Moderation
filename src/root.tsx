@@ -3,7 +3,8 @@
 import "@/styles/main.scss";
 
 import { ArrowLeft, Compass, House, RotateCcw, TriangleAlert } from "lucide-react";
-import type { PropsWithChildren } from "react";
+import * as Sentry from "@sentry/react";
+import { type PropsWithChildren, useEffect } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 
 import { t } from "@wavyn/core/i18n";
@@ -70,6 +71,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     const notFound = isRouteErrorResponse(error) && error.status === 404;
     const { pathname } = useLocation();
     const Icon = notFound ? Compass : TriangleAlert;
+
+    useEffect(() => {
+        if (!isRouteErrorResponse(error)) Sentry.captureException(error);
+    }, [error]);
 
     return (
         <main className="login">

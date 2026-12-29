@@ -68,6 +68,8 @@ La aplicación usa además el servidor de Wavyn (`bcknd.xtomanuel.dev`), cuyo c�
 los tokens, recibir el chat de Kick, compartir el historial y buscar actualizaciones. El historial también lo envía la
 Wavyn - APP de quien emite, salvo que lo desactive, así que no se pierde aunque no haya moderadores conectados.
 
+Si la aplicación falla, envía el error a [Sentry](https://sentry.io/), con su versión y la de Windows, para poder corregirlo.
+
 ## Desarrollo
 
 Necesitas Windows, [Node.js](https://nodejs.org/), [pnpm](https://pnpm.io/), [Rust](https://rustup.rs/) y las Visual Studio

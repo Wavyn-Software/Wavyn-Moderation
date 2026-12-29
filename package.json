@@ -18,6 +18,7 @@
         "desktop:dist": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && node scripts/package-desktop.mjs && node scripts/dist-new-version.mjs"
     },
     "dependencies": {
+        "@sentry/react": "^11.29.0",
         "@wavyn/core": "github:Wavyn-Software/Wavyn-Core",
         "framer-motion": "^15.0.3",
         "lucide-react": "^1.96.0",
@@ -29,6 +30,7 @@
     },
     "devDependencies": {
         "@react-router/dev": "8.5.5",
+        "@sentry/vite-plugin": "^11.29.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/node": "^26.6.12",
         "@types/react": "^19.3.4",
