@@ -10,6 +10,7 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, 
 import { t } from "@wavyn/core/i18n";
 import useTranslation from "@wavyn/core/i18n/useTranslation";
 import useAppUpdate from "@wavyn/core/hooks/useAppUpdate";
+import useAppNavigation from "@/hooks/useAppNavigation";
 import type { Route } from "./+types/root";
 import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
 import LoginWindows from "@/components/Layout/LoginWindows";
@@ -55,6 +56,7 @@ export default function App() {
 
     // Las páginas abiertas, también las de OBS, se recargan al actualizarse la aplicación.
     useAppUpdate();
+    useAppNavigation();
 
     return (
         <ToastProvider>

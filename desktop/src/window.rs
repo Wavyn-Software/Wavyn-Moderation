@@ -215,12 +215,31 @@ fn on_tooltip_message(page: &WebView, message: &str, toolbar: &Toolbar) {
     ));
 }
 
+/// Opens an address of the app without reloading the page, if it can (src/hooks/useAppNavigation.ts): what is playing goes
+/// on. Out of the app, or if the page doesn't answer, it is loaded.
+fn navigate(page: &WebView, url: &str, own_origins: &[String]) {
+    let inside = page
+        .url()
+        .ok()
+        .and_then(|current| reqwest::Url::parse(&current).ok())
+        .is_some_and(|current| own_origins.contains(&current.origin().ascii_serialization()));
+    if !inside {
+        let _ = page.load_url(url);
+        return;
+    }
+    let url = serde_json::Value::from(url);
+    let _ = page.evaluate_script(&format!(
+        "(url => window.dispatchEvent(new CustomEvent('wavyn:navigate', {{ detail: url, cancelable: true }})) \
+         && location.assign(url))({url})"
+    ));
+}
+
 /// What the bar asks: home, back, forward, reload, a path of the app (go:/path), and the focus back to the page.
 fn on_toolbar_message(page: &WebView, message: &str, home: &str, own_origins: &[String]) {
     let _ = page.evaluate_script(HIDE_TOOLTIP_SCRIPT);
     match message {
         "home" => {
-            let _ = page.load_url(home);
+            navigate(page, home, own_origins);
         }
         "back" => {
             let _ = page.evaluate_script("history.back()");
@@ -245,7 +264,7 @@ fn on_toolbar_message(page: &WebView, message: &str, home: &str, own_origins: &[
                 .and_then(|base| base.join(path).ok())
                 .filter(|target| own_origins.contains(&target.origin().ascii_serialization()));
             if let Some(target) = target {
-                let _ = page.load_url(target.as_str());
+                navigate(page, target.as_str(), own_origins);
             }
         }
     }
@@ -275,8 +294,8 @@ fn stays_in_window(url: &str) -> bool {
 }
 
 /// Whether a new window is the login of an account (the start of the app, /api/auth/<platform>/start, or the OAuth of
-/// the backend): it opens in a window of the app, which closes itself when the account is connected, and not in the
-/// browser.
+/// the backend), or the one of Twitch that its player opens (to follow the channel...): it opens in a window of the app,
+/// which closes itself when the account is connected, and not in the browser, where it would be of no use to the player.
 fn is_login(url: &str) -> bool {
     let Ok(url) = reqwest::Url::parse(url) else {
         return false;
@@ -289,7 +308,11 @@ fn is_login(url: &str) -> bool {
             .and_then(|rest| rest.strip_suffix("/start"))
             .is_some_and(|provider| !provider.is_empty() && !provider.contains('/'));
     let backend = reqwest::Url::parse(&crate::server::BACKEND).ok();
+    let player = url.host_str() == Some("www.twitch.tv")
+        && url.scheme() == "https"
+        && url.path().trim_end_matches('/') == "/login";
     local
+        || player
         || (backend.is_some_and(|backend| backend.origin() == url.origin())
             && url.path().ends_with("-oauth/authorize"))
 }
@@ -595,6 +618,9 @@ mod tests {
         assert!(is_login(&format!("{backend}/kick-oauth/authorize")));
         assert!(!is_login(&format!("{backend}/storage/wavyn-moderation")));
         assert!(!is_login("https://kick.com/popout/x/chat"));
+        assert!(is_login("https://www.twitch.tv/login?popup=true"));
+        assert!(!is_login("https://www.twitch.tv/subs/x"));
+        assert!(!is_login("https://evil.example/login?popup=true"));
         assert!(!is_login("https://evil.example/twitch-oauth/authorize"));
         assert!(is_login("http://localhost:5190/api/auth/kick/start"));
         assert!(is_login("http://127.0.0.1:5190/api/auth/twitch/start"));
