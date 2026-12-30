@@ -25,6 +25,8 @@ SetCompressor /SOLID lzma
 !include "nsDialogs.nsh"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
+!include "Win\COM.nsh"
+!include "Win\Propkey.nsh"
 
 !define APP_NAME "Wavyn - Moderation"
 ; The folder of the app: the path chosen always ends with it.
@@ -192,10 +194,15 @@ LangString FolderRemoved ${LANG_ENGLISH} "Folder deleted: $INSTDIR"
   ${EndIf}
 !macroend
 
-; Closes the app (and the processes it opened): it closes by itself after starting an update, so it is given a moment
-; before being killed.
+; Closes the app: it closes by itself after starting an update, which takes up to 8 seconds (App::shutdown), so it is given
+; time before being killed. Only the app is killed, not its tree (/T): the links it has opened go on, and so
+; does the window of an update, which waits for this installer. The versions with the Node.js server do need it.
 !macro CloseApp
   StrCpy $R9 0
+  StrCpy $R5 6
+  ${If} $Updated == "1"
+    StrCpy $R5 24
+  ${EndIf}
   ${Do}
     ; cmd /c removes the first and the last quote of the command: the whole command goes in another pair. CSV: the
     ; table of tasklist cuts the names to 25 characters, and find wouldn't see a longer one.
@@ -205,9 +212,13 @@ LangString FolderRemoved ${LANG_ENGLISH} "Folder deleted: $INSTDIR"
     ${If} $R8 != 0
       ${ExitDo}
     ${EndIf}
-    ${If} $R9 >= 6
+    ${If} $R9 >= $R5
       !insertmacro Log "$(Closing)"
-      nsExec::ExecToStack `"$SYSDIR\taskkill.exe" /F /T /IM "${APP_EXE}"`
+      StrCpy $R4 ""
+      ${If} ${FileExists} "$INSTDIR\runtime\*.*"
+        StrCpy $R4 "/T "
+      ${EndIf}
+      nsExec::ExecToStack `"$SYSDIR\taskkill.exe" /F $R4/IM "${APP_EXE}"`
       Pop $R8
       Pop $R7
       Sleep 1000
@@ -447,6 +458,51 @@ Function un.onInit
   Pop $R1
 FunctionEnd
 
+; Creates a shortcut to the app with its AppUserModelID. With it in the Start menu, Windows takes the icon next to the
+; title of the notifications from there: only with the registry, sometimes it stops showing it and never recovers it.
+Function CreateAppShortcut
+  Exch $R0
+  CreateShortCut "$R0" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
+  Push $0
+  Push $1
+  Push $2
+  Push $3
+  Push $4
+  Push $5
+  !insertmacro ComHlpr_CreateInProcInstance ${CLSID_ShellLink} ${IID_IShellLink} r0 ""
+  ${If} $0 P<> 0
+    ${IUnknown::QueryInterface} $0 '("${IID_IPersistFile}",.r1)'
+    ${If} $1 P<> 0
+      ${IPersistFile::Load} $1 '(R0,2).r5' ; STGM_READWRITE
+      ${IUnknown::QueryInterface} $0 '("${IID_IPropertyStore}",.r2)'
+      ${If} $5 = 0
+      ${AndIf} $2 P<> 0
+        System::Call '*(&w128 "${APP_ID}")p.r5'
+        System::Call '*${SYSSTRUCT_PROPERTYKEY}(${PKEY_AppUserModel_ID})p.r3'
+        System::Call '*(&i2 ${VT_LPWSTR},&i6 0,p r5,p 0)p.r4'
+        ${IPropertyStore::SetValue} $2 '(r3,r4)'
+        ${IPropertyStore::Commit} $2 ""
+        ${IPersistFile::Save} $1 '(R0,1)'
+        System::Free $3
+        System::Free $4
+        System::Free $5
+      ${EndIf}
+      ${If} $2 P<> 0
+        ${IUnknown::Release} $2 ""
+      ${EndIf}
+      ${IUnknown::Release} $1 ""
+    ${EndIf}
+    ${IUnknown::Release} $0 ""
+  ${EndIf}
+  Pop $5
+  Pop $4
+  Pop $3
+  Pop $2
+  Pop $1
+  Pop $0
+  Pop $R0
+FunctionEnd
+
 Section "Install"
   !insertmacro SetStatus "$(Step1)"
   !insertmacro CloseApp
@@ -515,14 +571,16 @@ Section "Install"
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD HKCU "${UNINSTALL_REGISTRY_KEY}" "EstimatedSize" "$0"
 
-  CreateShortCut "$SMPROGRAMS\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
+  Push "$SMPROGRAMS\${APP_NAME}.lnk"
+  Call CreateAppShortcut
   ; The finish page can change it; the silent installations keep the previous choice
   ${If} $DesktopShortcut == "0"
     Delete "$DESKTOP\${APP_NAME}.lnk"
     !insertmacro Log "$(ShortcutNotCreated)"
   ${Else}
     StrCpy $DesktopShortcut "1"
-    CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
+    Push "$DESKTOP\${APP_NAME}.lnk"
+    Call CreateAppShortcut
     !insertmacro Log "$(ShortcutUpdated)"
   ${EndIf}
   WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "WavynDesktopShortcut" "$DesktopShortcut"
@@ -561,7 +619,8 @@ Function FinishPageLeave
   ${If} $0 == ${BST_CHECKED}
     StrCpy $DesktopShortcut "1"
     ${IfNot} ${FileExists} "$DESKTOP\${APP_NAME}.lnk"
-      CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
+      Push "$DESKTOP\${APP_NAME}.lnk"
+      Call CreateAppShortcut
     ${EndIf}
   ${Else}
     StrCpy $DesktopShortcut "0"
