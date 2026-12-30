@@ -49,7 +49,7 @@ interface Props {
 const DRAG_DISTANCE = 6;
 const HOLD_MS = 300;
 
-/** El ancho del vídeo en el módulo del directo: 16:9, lo más grande que quepa (como .moderation-player). */
+/** El ancho del vídeo en el módulo del directo: 16:9, lo más grande que quepa (como .moderation-player-slot). */
 const getPlayerWidth = ({ width, height }: Rect) => Math.max(1, Math.min(width - 2, ((height - 44 - 2) * 16) / 9));
 
 const toStyle = ({ left, top, width, height }: Rect) => ({ left, top, width, height });

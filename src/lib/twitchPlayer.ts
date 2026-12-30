@@ -42,8 +42,7 @@ function loadSdk() {
 }
 
 /**
- * Twitch para su reproductor si algo lo tapa, aunque sea un momento (un menú, un aviso, la propia ventana al cambiar de
- * sitio). Cuando ya no lo tapa nada, se reanuda; si lo ha parado el usuario, que ha pulsado dentro, no.
+ * Twitch para su reproductor si algo lo tapa, aunque sea un momento (un menú, un aviso). Cuando ya no lo tapa nada, se reanuda; si lo ha parado el usuario, que ha pulsado dentro, no.
  */
 function resumeWhenVisible(player: TwitchPlayer, host: HTMLElement) {
     let timer = 0;

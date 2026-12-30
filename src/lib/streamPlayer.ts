@@ -9,7 +9,9 @@ import type { Channel, ModeratedPlatform } from "@/shared/Profile";
 
 /**
  * El directo que se está viendo. Hay uno solo en toda la aplicación, y su reproductor pasa de la página de moderación a la
- * ventana flotante (StreamWindow.tsx) y al revés sin volver a cargarse: por eso no lo dibuja React.
+ * ventana flotante (StreamWindow.tsx) y al revés sin pararse: por eso no lo dibuja React. Está siempre en el mismo sitio
+ * del documento, encima de todo, y solo se coloca sobre el hueco que toque: Twitch se para si se cambia de elemento, aunque
+ * sea con moveBefore, que no lo vuelve a cargar.
  */
 export interface PlayingStream {
     platform: ModeratedPlatform;
@@ -28,7 +30,10 @@ const NOTHING: State = { stream: null, floating: false };
 
 let state = NOTHING;
 let player: HTMLElement | null = null;
+/** El hueco sobre el que está: el de la página o el de la ventana flotante. */
+let slot: HTMLElement | null = null;
 let floatingHost: HTMLElement | null = null;
+let frame = 0;
 const listeners = new Set<() => void>();
 
 function setState(next: State) {
@@ -72,24 +77,64 @@ function startPlayer(element: HTMLElement, stream: PlayingStream) {
     });
 }
 
-/** Lo cambia de sitio sin que se vuelva a cargar, si el navegador sabe hacerlo. */
-function movePlayer(element: HTMLElement, parent: HTMLElement) {
-    if (element.parentElement === parent) return;
+/** Lo pone encima de su hueco. */
+function placePlayer() {
+    if (!player || !slot) return;
 
-    if (element.isConnected && "moveBefore" in parent) parent.moveBefore(element, null);
-    else parent.append(element);
+    const { left, top, width, height } = slot.getBoundingClientRect();
+    // El hueco todavía no se ve: se queda donde estaba, porque sin tamaño Twitch se pararía
+    if (!width || !height) return;
+
+    // El hueco se escala al arrastrar su módulo o cambiarlo de tamaño: el vídeo también, sin recolocarse por dentro
+    const scale = width / slot.offsetWidth;
+    const scaled = Math.abs(width - slot.offsetWidth) >= 1;
+
+    const style = {
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${scaled ? slot.offsetWidth : width}px`,
+        height: `${scaled ? slot.offsetHeight : height}px`,
+        transform: scaled ? `scale(${scale})` : "",
+        // Detrás de una pestaña no se ve
+        visibility: getComputedStyle(slot).visibility,
+        zIndex: slot.closest(".stream-window") ? "901" : slot.closest(".moderation-module--dragging") ? "2" : "0"
+    };
+
+    for (const [name, value] of Object.entries(style) as [keyof typeof style, string][]) {
+        if (player.style[name] !== value) player.style[name] = value;
+    }
+}
+
+/** El hueco se mueve con la página, con la ventana flotante y con los módulos: se mira en cada fotograma. */
+function followSlot() {
+    placePlayer();
+    frame = requestAnimationFrame(followSlot);
+}
+
+function moveTo(next: HTMLElement) {
+    slot = next;
+    cancelAnimationFrame(frame);
+    followSlot();
+}
+
+function removePlayer() {
+    cancelAnimationFrame(frame);
+    player?.remove();
+    player = null;
+    slot = null;
 }
 
 /** Lo pone en su página. Si es el que ya se estaba viendo, sigue por donde iba; si no, sustituye al otro. */
-export function dockStream(slot: HTMLElement, stream: PlayingStream) {
+export function dockStream(pageSlot: HTMLElement, stream: PlayingStream) {
     const same = state.stream?.platform === stream.platform && state.stream.channel.login === stream.channel.login;
 
     if (same && player) {
-        movePlayer(player, slot);
+        moveTo(pageSlot);
     } else {
-        player?.remove();
+        removePlayer();
         player = createPlayer(stream);
-        slot.append(player);
+        document.body.append(player);
+        moveTo(pageSlot);
         startPlayer(player, stream);
     }
 
@@ -101,13 +146,12 @@ export function floatStream() {
     if (!player || !state.stream) return;
     if (!floatingHost) return closeStream();
 
-    movePlayer(player, floatingHost);
+    moveTo(floatingHost);
     setState({ stream: state.stream, floating: true });
 }
 
 export function closeStream() {
-    player?.remove();
-    player = null;
+    removePlayer();
     setState(NOTHING);
 }
 

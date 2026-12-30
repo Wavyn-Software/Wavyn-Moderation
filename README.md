@@ -8,7 +8,7 @@
 
 Moderate the Twitch, Kick and YouTube channels of other streamers from a single window.
 
-[![version](https://img.shields.io/badge/version-0.4.11-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-moderation/download)
+[![version](https://img.shields.io/badge/version-0.4.12-blue?style=for-the-badge&logo=github)](https://bcknd.xtomanuel.dev/wavyn-moderation/download)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-green?style=for-the-badge)](LICENSE)
 
 **[Download for Windows](https://bcknd.xtomanuel.dev/wavyn-moderation/download)** · [Changes in each version](CHANGELOG.json) · [Report a problem](https://github.com/Wavyn-Software/Wavyn-Moderation/issues)
