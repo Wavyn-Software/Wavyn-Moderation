@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.11",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.11\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(instalador): banderas en el selector de idioma\n\n🐛 Correcciones:\n- fix(instalador): el icono de la app vuelve a salir en el título de las notificaciones, y al actualizar espera a que la app se cierre sin cerrar los programas abiertos desde ella",
+    "date": "2026-12-30",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.11\n2 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- Installer: flags in the language selector\n\n🐛 Fixes:\n- Installer: the app icon shows again in the title of the notifications, and updating waits for the app to close without closing the programs opened from it"
+    }
+  },
+  {
     "version": "0.4.10",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.10\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(ayuda): informa de un error o sugiere una mejora en GitHub desde los ajustes, en español o en inglés",
