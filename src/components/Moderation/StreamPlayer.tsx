@@ -15,7 +15,7 @@ interface Props {
     live: boolean;
 }
 
-/** El sitio del reproductor en la página de moderación (lib/streamPlayer.ts). */
+/** El hueco del reproductor en la página de moderación, que se coloca encima (lib/streamPlayer.ts). */
 export default function StreamPlayer({ platform, channel, path, live }: Readonly<Props>) {
     const slotRef = useRef<HTMLDivElement>(null);
 
@@ -29,7 +29,7 @@ export default function StreamPlayer({ platform, channel, path, live }: Readonly
         else closeStream();
     });
 
-    // Antes de que React quite el hueco: fuera del documento, el reproductor se volvería a cargar.
+    // Antes de dibujar la página nueva, para que pase directamente a la ventana flotante.
     useLayoutEffect(() => leave, [leave]);
 
     return (

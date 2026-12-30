@@ -146,7 +146,7 @@ export default function StreamWindow() {
     return (
         <section
             className="stream-window"
-            // Siempre en la página, aunque no se vea: el reproductor pasa aquí al salir de la suya.
+            // Siempre en la página, aunque no se vea: el reproductor se coloca aquí al salir de la suya.
             hidden={!floating}
             aria-label={t("moderation.streamWindow.region", { name })}
             style={{ right: box.right, bottom: box.bottom, width: box.width, ...(stream && providerStyle(stream.platform)) }}

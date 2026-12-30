@@ -331,11 +331,6 @@
   &--dragging,
   &--resizing {
     user-select: none;
-
-    // El vídeo se quedaría con los movimientos del ratón.
-    iframe {
-      pointer-events: none;
-    }
   }
 
   // De dónde sale el módulo que se arrastra.
@@ -598,7 +593,7 @@
 }
 
 // Mientras se cambia el tamaño, el vídeo no cambia el suyo: se escala, centrado (ModuleGrid.tsx).
-.moderation-grid--resizing .moderation-module--stream .moderation-player {
+.moderation-grid--resizing .moderation-player-slot {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -613,16 +608,16 @@
   border-bottom-left-radius: 0;
 }
 
-// El hueco no cuenta: el reproductor se coloca como si estuviera directamente en la sección.
 .moderation-player-slot {
-  display: contents;
-}
-
-.moderation-player {
   width: min(100cqw, 100cqh * 16 / 9);
   aspect-ratio: 16 / 9;
-  display: block;
   margin: auto;
+}
+
+// Encima de su hueco, en la página o en la ventana flotante (lib/streamPlayer.ts).
+.moderation-player {
+  position: fixed;
+  transform-origin: 0 0;
   background: #000;
 
   iframe {
@@ -631,6 +626,11 @@
     display: block;
     border: 0;
   }
+}
+
+// El vídeo se quedaría con los movimientos del ratón.
+body:has(.moderation-grid--dragging, .moderation-grid--resizing) .moderation-player iframe {
+  pointer-events: none;
 }
 
 .moderation-tabs {
