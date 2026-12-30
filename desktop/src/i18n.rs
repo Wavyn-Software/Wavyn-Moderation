@@ -60,7 +60,8 @@ pub fn language() -> &'static str {
     LANGUAGES[index()].0
 }
 
-fn select(code: &str) -> bool {
+/// Changes the language without keeping it.
+pub fn select(code: &str) -> bool {
     let found = LANGUAGES.iter().position(|(language, _)| *language == code);
     if let Some(found) = found {
         CURRENT.store(found as u8, Ordering::Relaxed);
@@ -68,14 +69,31 @@ fn select(code: &str) -> bool {
     found.is_some()
 }
 
+fn saved() -> Option<String> {
+    RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(INSTALL_REGISTRY_KEY)
+        .and_then(|key| key.get_value(REGISTRY_VALUE))
+        .ok()
+}
+
+/// For the window of the installer: the language of the previous installation or the one of Windows, without keeping it.
+pub fn load_for_setup() {
+    if saved().is_some_and(|code| select(&code)) {
+        return;
+    }
+    let system: String = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Control Panel\International")
+        .and_then(|key| key.get_value("LocaleName"))
+        .unwrap_or_default();
+    if !select(system.split('-').next().unwrap_or_default()) {
+        select("en");
+    }
+}
+
 /// The language chosen when installing or in the settings. The installations from before there were languages don't have
 /// it: Spanish is kept, as if it had been chosen.
 pub fn load() {
-    let saved: Option<String> = RegKey::predef(HKEY_CURRENT_USER)
-        .open_subkey(INSTALL_REGISTRY_KEY)
-        .and_then(|key| key.get_value(REGISTRY_VALUE))
-        .ok();
-    if !saved.is_some_and(|code| select(&code)) {
+    if !saved().is_some_and(|code| select(&code)) {
         change(LANGUAGES[0].0);
     }
 }
@@ -128,7 +146,7 @@ pub fn fill(text: &str, values: &[(&str, String)]) -> String {
     out
 }
 
-/// A page of the app (install.html, toolbar.html...): its language and the texts of its `{{keys}}`.
+/// A page of the app (setup.html, toolbar.html...): its language and the texts of its `{{keys}}`.
 pub fn page(html: &str) -> String {
     let html = html.replacen(
         "<html lang=\"es\"",
@@ -200,10 +218,12 @@ mod tests {
     #[test]
     fn every_text_is_in_every_language() {
         let mut files = Vec::new();
-        sources(
-            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
-            &mut files,
-        );
+        for folder in ["src", "../node_modules/@wavyn/core/desktop"] {
+            sources(
+                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(folder),
+                &mut files,
+            );
+        }
         let mut checked = 0;
         for source in &files {
             let texts = keys(source, "tr!(", '"')

@@ -7,6 +7,8 @@ mod app;
 mod i18n;
 mod instance;
 mod server;
+#[path = "../../node_modules/@wavyn/core/desktop/setup.rs"]
+mod setup;
 mod tray;
 mod update;
 mod updater;
@@ -20,8 +22,15 @@ use tao::event_loop::{ControlFlow, EventLoopBuilder};
 use crate::app::{App, Paths, UiEvent};
 
 fn main() {
-    i18n::load();
     let argv: Vec<String> = std::env::args().skip(1).collect();
+    // The copy of the exe that shows the window of the installer. It leaves nothing in the data of the app
+    if let [flag, installer, ..] = argv.as_slice()
+        && flag == "--setup"
+    {
+        i18n::load_for_setup();
+        setup::install(installer.into());
+    }
+    i18n::load();
     let dev = argv.iter().any(|arg| arg == "--dev");
     // The copy of the exe that installs an update (updater.rs)
     let updating = argv.iter().any(|arg| arg == "--update");
@@ -67,10 +76,12 @@ fn main() {
     }
 
     if updating {
-        if let Err(e) = updater::run(&argv, &paths.user_data) {
-            tracing::error!("Error instalando la actualización: {e}");
-        }
-        return;
+        let installer = argv.iter().skip_while(|arg| *arg != "--update").nth(1);
+        let Some(installer) = installer else {
+            tracing::error!("Falta el instalador de la actualización.");
+            return;
+        };
+        setup::update(installer.into());
     }
 
     if !instance::acquire(dev) {
