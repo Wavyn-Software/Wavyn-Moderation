@@ -11,6 +11,10 @@
 ; would cut it at its first "-". Until 1.7.12 the app ran it with /S --updated --force-run (keep the folder, open the
 ; app at the end).
 ;
+; Opened by the user, it doesn't show its own pages but the window of the app (desktop/setup.rs of Wavyn-Core): a copy
+; of the exe with --setup asks and runs this same installer with /S --log --language=es|en --shortcut=1|0 /D=<folder>.
+; Without WebView2 that window can't be shown, and the pages here are used.
+;
 ; Keep this file in UTF-8 with BOM: without it NSIS reads it as ANSI and the accents come out wrong.
 
 Unicode true
@@ -400,9 +404,24 @@ Function .onInit
     FileClose $R6
   ${EndIf}
   ReadRegStr $DesktopShortcut HKCU "${INSTALL_REGISTRY_KEY}" "WavynDesktopShortcut"
+  ClearErrors
+  ${GetOptions} $R0 "--shortcut=" $R1
+  ${IfNot} ${Errors}
+    StrCpy $DesktopShortcut $R1
+  ${EndIf}
 
   Call ReadLanguage
   Pop $R1
+  ClearErrors
+  ${GetOptions} $R0 "--language=" $R2
+  ${IfNot} ${Errors}
+    StrCpy $R1 "1"
+    ${If} $R2 == "en"
+      StrCpy $LANGUAGE ${LANG_ENGLISH}
+    ${Else}
+      StrCpy $LANGUAGE ${LANG_SPANISH}
+    ${EndIf}
+  ${EndIf}
   ${If} ${Silent}
   ${OrIf} $Updated == "1"
     ; An update never asks: the installations from before there were languages stay in Spanish
@@ -410,6 +429,15 @@ Function .onInit
       StrCpy $LANGUAGE ${LANG_SPANISH}
     ${EndIf}
   ${Else}
+    InitPluginsDir
+    File "/oname=$PLUGINSDIR\wavyn-setup.exe" "${SOURCE}\${APP_EXE}"
+    ClearErrors
+    ExecWait '"$PLUGINSDIR\wavyn-setup.exe" --setup "$EXEPATH"' $R2
+    ${IfNot} ${Errors}
+    ${AndIf} $R2 == 0
+      SetErrorLevel 0
+      Quit
+    ${EndIf}
     !insertmacro MUI_LANGDLL_DISPLAY
   ${EndIf}
 FunctionEnd
@@ -512,7 +540,8 @@ SectionEnd
 ; ── Finish page ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 Function StartApp
-  Exec '"$INSTDIR\${APP_EXE}"'
+  ; With this it opens its window, and not only its icon in the tray
+  Exec '"$INSTDIR\${APP_EXE}" wavyn-moderation://notification/open'
 FunctionEnd
 
 Function FinishPageShow

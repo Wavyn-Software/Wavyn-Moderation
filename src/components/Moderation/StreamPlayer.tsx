@@ -24,7 +24,7 @@ export default function StreamPlayer({ platform, channel, path, live }: Readonly
     }, [platform, channel, path]);
 
     const leave = useStableCallback(() => {
-        // En la misma página: lo ha cerrado el usuario
+        // En la misma página: se cambia de plataforma
         if (live && window.location.pathname !== path) floatStream();
         else closeStream();
     });

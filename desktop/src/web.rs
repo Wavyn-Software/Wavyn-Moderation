@@ -19,7 +19,6 @@ const VITE: &str = "http://127.0.0.1:5194";
 
 pub fn router(app: Arc<App>) -> Router {
     Router::new()
-        .merge(crate::updater::routes())
         .merge(crate::server::api::router())
         .fallback(page)
         .with_state(app)
@@ -180,8 +179,6 @@ mod tests {
     /// axum stops when two routes have the same address: the app wouldn't start.
     #[test]
     fn the_routes_dont_clash() {
-        let _: axum::Router = axum::Router::new()
-            .merge(crate::updater::routes())
-            .merge(crate::server::api::router());
+        let _: axum::Router = axum::Router::new().merge(crate::server::api::router());
     }
 }

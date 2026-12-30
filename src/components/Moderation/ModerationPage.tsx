@@ -5,8 +5,6 @@ import {
     Award,
     History,
     MessageSquareText,
-    MonitorX,
-    Play,
     Radio,
     ShieldAlert,
     ShieldOff,
@@ -54,7 +52,7 @@ import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
 import { isModerationCategory, type ModerationCategory } from "@/shared/ModerationLog";
 import { type Channels, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
-import { closeStream, getPlayingStream } from "@/lib/streamPlayer";
+import { getPlayingStream } from "@/lib/streamPlayer";
 import { TUTORIALS } from "@/lib/tutorials";
 
 const ALL_ENABLED: EnabledPlatforms = { [Platform.Twitch]: true, [Platform.Kick]: true, [Platform.YouTube]: true };
@@ -146,8 +144,6 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
 
         return platforms.length === 1 ? platforms[0] : null;
     });
-    /** El usuario ha cerrado el directo: no vuelve solo. */
-    const [closed, setClosed] = useState(false);
     const channel = playing && channels[playing];
     const stream = playing && getStream(playing);
 
@@ -226,7 +222,6 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                                     }
                                     onClick={() => {
                                         setPlaying(platform);
-                                        setClosed(false);
                                     }}
                                 >
                                     <SimpleIconComponent
@@ -240,46 +235,17 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                             ))}
                         </fieldset>
                     )}
-
-                    {channel && !closed && (
-                        <button
-                            type="button"
-                            className="panel-button"
-                            title={t("moderation.streamWindow.close")}
-                            aria-label={t("moderation.streamWindow.close")}
-                            onClick={() => {
-                                closeStream();
-                                setClosed(true);
-                            }}
-                        >
-                            <MonitorX size={14} />
-                        </button>
-                    )}
                 </>
             ),
-            content:
-                channel &&
-                (closed ? (
-                    <div className="moderation-closed">
-                        <p>{t("moderation.streamWindow.closed")}</p>
-                        <button
-                            type="button"
-                            className="panel-button"
-                            onClick={() => setClosed(false)}
-                        >
-                            <Play size={14} />
-                            {t("moderation.streamWindow.watch")}
-                        </button>
-                    </div>
-                ) : (
-                    <StreamPlayer
-                        platform={playing}
-                        channel={channel}
-                        path={pathname}
-                        // Mientras no se sabe si está en directo, se da por hecho.
-                        live={stream !== undefined || targets === undefined || errors.length > 0}
-                    />
-                ))
+            content: channel && (
+                <StreamPlayer
+                    platform={playing}
+                    channel={channel}
+                    path={pathname}
+                    // Mientras no se sabe si está en directo, se da por hecho.
+                    live={stream !== undefined || targets === undefined || errors.length > 0}
+                />
+            )
         },
         chat: {
             title: "Chat",

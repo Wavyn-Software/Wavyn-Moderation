@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { t } from "@wavyn/core/i18n";
 import { Platform } from "@wavyn/core/shared/Platform";
+import { createTwitchPlayer } from "@/lib/twitchPlayer";
 import type { Channel, ModeratedPlatform } from "@/shared/Profile";
 
 /**
@@ -26,7 +27,7 @@ interface State {
 const NOTHING: State = { stream: null, floating: false };
 
 let state = NOTHING;
-let frame: HTMLIFrameElement | null = null;
+let player: HTMLElement | null = null;
 let floatingHost: HTMLElement | null = null;
 const listeners = new Set<() => void>();
 
@@ -35,37 +36,44 @@ function setState(next: State) {
     for (const listener of listeners) listener();
 }
 
-function getPlayerUrl({ platform, channel }: PlayingStream) {
-    if (platform === Platform.Kick) {
-        return `https://player.kick.com/${encodeURIComponent(channel.login)}?autoplay=true&muted=false`;
-    }
-
-    const query = new URLSearchParams({
-        channel: channel.login,
-        // Twitch exige el dominio de la página que lo incrusta.
-        parent: window.location.hostname,
-        autoplay: "true",
-        muted: "false"
-    });
-
-    return `https://player.twitch.tv/?${query}`;
-}
-
-/** El reproductor de la plataforma. Empieza solo, con el volumen de la última vez (desktop/src/player.js). */
-function createFrame(stream: PlayingStream) {
+function createIframe({ platform, channel }: PlayingStream) {
     const element = document.createElement("iframe");
+    const login = encodeURIComponent(channel.login);
 
-    element.className = "moderation-player";
-    element.title = t("moderation.streamPlayer.sStream", { name: stream.channel.name });
     element.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
     element.allowFullscreen = true;
-    element.src = getPlayerUrl(stream);
+    element.src =
+        platform === Platform.Kick
+            ? `https://player.kick.com/${login}?autoplay=true&muted=false`
+            : `https://player.twitch.tv/?channel=${login}&parent=${window.location.hostname}&autoplay=true&muted=false`;
 
     return element;
 }
 
+/** El reproductor de la plataforma. Empieza solo, con el volumen de la última vez (desktop/src/player.js). */
+function createPlayer(stream: PlayingStream) {
+    const element = document.createElement("div");
+
+    element.className = "moderation-player";
+    element.role = "group";
+    element.ariaLabel = t("moderation.streamPlayer.sStream", { name: stream.channel.name });
+
+    return element;
+}
+
+function startPlayer(element: HTMLElement, stream: PlayingStream) {
+    if (stream.platform !== Platform.Twitch) {
+        element.append(createIframe(stream));
+        return;
+    }
+
+    createTwitchPlayer(element, stream.channel.login).catch(() => {
+        if (element.isConnected) element.replaceChildren(createIframe(stream));
+    });
+}
+
 /** Lo cambia de sitio sin que se vuelva a cargar, si el navegador sabe hacerlo. */
-function moveFrame(element: HTMLIFrameElement, parent: HTMLElement) {
+function movePlayer(element: HTMLElement, parent: HTMLElement) {
     if (element.parentElement === parent) return;
 
     if (element.isConnected && "moveBefore" in parent) parent.moveBefore(element, null);
@@ -76,27 +84,30 @@ function moveFrame(element: HTMLIFrameElement, parent: HTMLElement) {
 export function dockStream(slot: HTMLElement, stream: PlayingStream) {
     const same = state.stream?.platform === stream.platform && state.stream.channel.login === stream.channel.login;
 
-    if (!same || !frame) {
-        frame?.remove();
-        frame = createFrame(stream);
+    if (same && player) {
+        movePlayer(player, slot);
+    } else {
+        player?.remove();
+        player = createPlayer(stream);
+        slot.append(player);
+        startPlayer(player, stream);
     }
 
-    moveFrame(frame, slot);
     setState({ stream, floating: false });
 }
 
 /** Al salir de su página, sigue en la ventana flotante. */
 export function floatStream() {
-    if (!frame || !state.stream) return;
+    if (!player || !state.stream) return;
     if (!floatingHost) return closeStream();
 
-    moveFrame(frame, floatingHost);
+    movePlayer(player, floatingHost);
     setState({ stream: state.stream, floating: true });
 }
 
 export function closeStream() {
-    frame?.remove();
-    frame = null;
+    player?.remove();
+    player = null;
     setState(NOTHING);
 }
 
