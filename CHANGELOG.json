@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.9",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.9\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(instalador): una ventana nueva para instalar la aplicación y ver cómo van las actualizaciones\n\n🐛 Correcciones:\n- fix(directo): sigue en la ventana flotante al cambiar de página con la barra, y Twitch se reanuda solo si se para; además, puedes iniciar sesión en su reproductor",
+    "date": "2026-12-30",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.9\n2 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- A new window to install the application and follow the updates\n\n🐛 Fixes:\n- The stream stays in the floating window when you change page with the bar, and Twitch resumes by itself if it stops; you can also sign in to its player"
+    }
+  },
+  {
     "version": "0.4.8",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.8\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(directo): el vídeo sigue en una ventana que se puede mover mientras navegas por la aplicación, y se puede cerrar\n\n🐛 Correcciones:\n- fix(directo): los reproductores de Twitch ya no se paran al pasar el ratón por los botones de encima",
