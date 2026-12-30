@@ -1,0 +1,43 @@
+name: "💡 Sugerir una mejora (Español)"
+description: "Una idea nueva o un cambio para Wavyn - Moderation"
+labels: ["enhancement"]
+body:
+    - type: markdown
+      attributes:
+          value: "Gracias por la idea. Antes, mira si [ya la ha propuesto alguien](https://github.com/Wavyn-Software/Wavyn-Moderation/issues?q=is%3Aissue)."
+    - type: textarea
+      id: idea
+      attributes:
+          label: "¿Qué te gustaría?"
+      validations:
+          required: true
+    - type: textarea
+      id: why
+      attributes:
+          label: "¿Para qué te serviría?"
+          description: "Cuenta qué quieres hacer y cómo lo haces ahora."
+      validations:
+          required: true
+    - type: dropdown
+      id: area
+      attributes:
+          label: "¿En qué parte?"
+          options:
+              - "Vídeo del directo"
+              - "Chat y Multi Chat"
+              - "Moderación (expulsiones, AutoMod, modos del chat)"
+              - "Actividad, historial o recompensas"
+              - "Cuentas y canales"
+              - "Ajustes"
+              - "Instalación o actualización"
+              - "Otra"
+    - type: textarea
+      id: examples
+      attributes:
+          label: "Ejemplos"
+          description: "Capturas, dibujos u otras aplicaciones que lo hagan."
+    - type: input
+      id: version
+      attributes:
+          label: "Versión de Wavyn - Moderation"
+          description: "Está en Ajustes."

@@ -1,6 +1,7 @@
 // src/components/Accounts/SettingsPage.tsx
 
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
+import ProjectLinks from "@wavyn/core/components/Update/ProjectLinks";
 import UpdateLinks from "@wavyn/core/components/Update/UpdateLinks";
 import useAppUpdate from "@wavyn/core/hooks/useAppUpdate";
 import { t } from "@wavyn/core/i18n";
@@ -34,6 +35,18 @@ export default function SettingsPage() {
                 <UpdateLinks
                     version={APP_VERSION}
                     available={available}
+                />
+            </section>
+
+            <section className="home-pages">
+                <div className="home-pages-header">
+                    <h2>{t("project.title")}</h2>
+                    <p>{t("project.description")}</p>
+                </div>
+
+                <ProjectLinks
+                    repository="Wavyn-Moderation"
+                    version={APP_VERSION}
                 />
             </section>
         </main>

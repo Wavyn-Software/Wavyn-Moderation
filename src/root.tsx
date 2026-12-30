@@ -2,7 +2,7 @@
 
 import "@/styles/main.scss";
 
-import { ArrowLeft, Compass, House, RotateCcw, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Bug, Compass, House, RotateCcw, TriangleAlert } from "lucide-react";
 import * as Sentry from "@sentry/react";
 import { type PropsWithChildren, useEffect } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
@@ -16,6 +16,8 @@ import AppTooltip from "@wavyn/core/components/Layout/AppTooltip";
 import LoginWindows from "@/components/Layout/LoginWindows";
 import StreamWindow from "@/components/Layout/StreamWindow";
 import { ToastProvider } from "@wavyn/core/toast/ToastContext";
+import { issueUrl } from "@wavyn/core/lib/project";
+import { APP_VERSION } from "@/config/app";
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", type: "image/png", href: "/icon.png" }];
 
@@ -122,6 +124,18 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                             <RotateCcw size={14} />
                             {t("error.retry")}
                         </button>
+                    )}
+
+                    {!notFound && (
+                        <a
+                            className="panel-button"
+                            href={issueUrl("Wavyn-Moderation", "bug", APP_VERSION)}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            <Bug size={14} />
+                            {t("project.reportBug")}
+                        </a>
                     )}
 
                     <a

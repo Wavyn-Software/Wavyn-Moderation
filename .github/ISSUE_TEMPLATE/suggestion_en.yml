@@ -1,0 +1,43 @@
+name: "💡 Suggest an improvement (English)"
+description: "A new idea or a change for Wavyn - Moderation"
+labels: ["enhancement"]
+body:
+    - type: markdown
+      attributes:
+          value: "Thanks for the idea. First, check if [someone has already suggested it](https://github.com/Wavyn-Software/Wavyn-Moderation/issues?q=is%3Aissue)."
+    - type: textarea
+      id: idea
+      attributes:
+          label: "What would you like?"
+      validations:
+          required: true
+    - type: textarea
+      id: why
+      attributes:
+          label: "What would it be useful for?"
+          description: "Tell what you want to do and how you do it now."
+      validations:
+          required: true
+    - type: dropdown
+      id: area
+      attributes:
+          label: "Which part?"
+          options:
+              - "Stream video"
+              - "Chat and Multi Chat"
+              - "Moderation (bans, AutoMod, chat modes)"
+              - "Activity, history or rewards"
+              - "Accounts and channels"
+              - "Settings"
+              - "Installation or update"
+              - "Other"
+    - type: textarea
+      id: examples
+      attributes:
+          label: "Examples"
+          description: "Screenshots, sketches or other apps that do it."
+    - type: input
+      id: version
+      attributes:
+          label: "Version of Wavyn - Moderation"
+          description: "It is in the settings."

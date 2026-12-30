@@ -1,0 +1,87 @@
+name: "🐛 Informar de un error (Español)"
+description: "Algo no funciona en Wavyn - Moderation"
+labels: ["bug"]
+body:
+    - type: markdown
+      attributes:
+          value: "Gracias por avisar. Antes, mira si [ya lo ha contado alguien](https://github.com/Wavyn-Software/Wavyn-Moderation/issues?q=is%3Aissue). Esta página es pública: no pongas contraseñas, tokens ni datos personales."
+    - type: textarea
+      id: what
+      attributes:
+          label: "¿Qué ha pasado?"
+          placeholder: "Al abrir..., la aplicación..."
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: "¿Qué esperabas que pasara?"
+    - type: textarea
+      id: steps
+      attributes:
+          label: "¿Cómo se repite?"
+          placeholder: |-
+              1. Abro...
+              2. Pulso...
+              3. Pasa...
+      validations:
+          required: true
+    - type: dropdown
+      id: frequency
+      attributes:
+          label: "¿Cada cuánto pasa?"
+          options:
+              - "Siempre"
+              - "A veces"
+              - "Solo una vez"
+    - type: dropdown
+      id: area
+      attributes:
+          label: "¿En qué parte?"
+          options:
+              - "Vídeo del directo"
+              - "Chat y Multi Chat"
+              - "Moderación (expulsiones, AutoMod, modos del chat)"
+              - "Actividad, historial o recompensas"
+              - "Cuentas y canales"
+              - "Ajustes"
+              - "Instalación o actualización"
+              - "Otra"
+      validations:
+          required: true
+    - type: dropdown
+      id: platforms
+      attributes:
+          label: "Plataformas"
+          multiple: true
+          options:
+              - "Twitch"
+              - "Kick"
+              - "YouTube"
+    - type: input
+      id: version
+      attributes:
+          label: "Versión de Wavyn - Moderation"
+          description: "Está en Ajustes."
+      validations:
+          required: true
+    - type: dropdown
+      id: windows
+      attributes:
+          label: "Versión de Windows"
+          options:
+              - "Windows 11"
+              - "Windows 10"
+      validations:
+          required: true
+    - type: textarea
+      id: screenshots
+      attributes:
+          label: "Capturas o vídeo"
+          description: "Arrástralos aquí."
+    - type: textarea
+      id: logs
+      attributes:
+          label: "Registros"
+          description: "Están en `%APPDATA%\\Wavyn - Moderation\\logs`. Copia solo las últimas líneas."
+          render: text
