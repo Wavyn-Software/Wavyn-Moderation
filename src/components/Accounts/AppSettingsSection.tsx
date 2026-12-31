@@ -10,9 +10,8 @@ import { t } from "@wavyn/core/i18n";
 
 /** Los ajustes de la aplicación, guardados en el equipo (/api/settings, desktop/src/server/api.rs). */
 const AUTO_START = "application.auto_start";
-const AUTO_OPEN_WINDOW = "application.auto_open_browser";
 
-type SettingKey = typeof AUTO_START | typeof AUTO_OPEN_WINDOW;
+type SettingKey = typeof AUTO_START;
 type AppSettings = Record<SettingKey, boolean>;
 
 const OPTIONS: { key: SettingKey; title: string; description: string }[] = [
@@ -24,19 +23,10 @@ const OPTIONS: { key: SettingKey; title: string; description: string }[] = [
         get description() {
             return t("moderation.appSettingsSection.startsTheAppAutomaticallyWhenWindows");
         }
-    },
-    {
-        key: AUTO_OPEN_WINDOW,
-        get title() {
-            return t("moderation.appSettingsSection.openTheWindowOnStartup");
-        },
-        get description() {
-            return t("moderation.appSettingsSection.opensTheAppWindowAutomaticallyOn");
-        }
     }
 ];
 
-/** Iniciar con Windows, abrir la ventana al iniciar y el idioma. */
+/** Iniciar con Windows y el idioma. */
 export default function AppSettingsSection() {
     const toast = useToast();
 
@@ -48,7 +38,7 @@ export default function AppSettingsSection() {
             .then(list => {
                 const isOn = (key: SettingKey) => list.some(setting => setting.key === key && setting.value === "true");
 
-                setSettings({ [AUTO_START]: isOn(AUTO_START), [AUTO_OPEN_WINDOW]: isOn(AUTO_OPEN_WINDOW) });
+                setSettings({ [AUTO_START]: isOn(AUTO_START) });
             })
             .catch((error: unknown) => {
                 toast.error({
