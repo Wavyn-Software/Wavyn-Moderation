@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.13",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.13\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(ventana): la aplicación siempre se abre con su ventana, también al iniciar con Windows; fuera el ajuste que lo elegía",
+    "date": "2026-12-31",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.13\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- Window: the app always opens with its window, also when it starts with Windows; the setting to choose it is gone"
+    }
+  },
+  {
     "version": "0.4.12",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.12\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(directo): Twitch ya no se para un momento al pasar a la ventana flotante ni al volver a su página",
