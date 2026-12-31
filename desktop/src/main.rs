@@ -30,6 +30,13 @@ fn main() {
         i18n::load_for_setup();
         setup::install(installer.into());
     }
+    // And the one that shows the window of the uninstaller
+    if let [flag, uninstaller, folder, ..] = argv.as_slice()
+        && flag == "--uninstall"
+    {
+        i18n::load_for_setup();
+        setup::uninstall(uninstaller.into(), folder.into());
+    }
     i18n::load();
     let dev = argv.iter().any(|arg| arg == "--dev");
     // The copy of the exe that installs an update (updater.rs)
@@ -81,7 +88,11 @@ fn main() {
             tracing::error!("Falta el instalador de la actualización.");
             return;
         };
-        setup::update(installer.into());
+        let app = argv
+            .iter()
+            .position(|arg| arg == "--pid")
+            .and_then(|index| argv.get(index + 1)?.parse().ok());
+        setup::update(installer.into(), app);
     }
 
     if !instance::acquire(dev) {

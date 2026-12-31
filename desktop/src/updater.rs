@@ -122,8 +122,8 @@ pub fn wait_until_shown(timeout: Duration) -> bool {
     false
 }
 
-/// Starts the installation from the app: the copy of the exe that shows the window of the installer, waits for the port,
-/// runs the installer and opens the installed app. The caller closes the app once that window is shown.
+/// Starts the installation from the app: the copy of the exe that shows the window of the installer, waits for this
+/// process to end, runs the installer and opens the installed app. The caller closes the app once that window is shown.
 pub fn start(installer: &Path, from_version: &str, version: Option<&str>) -> anyhow::Result<()> {
     let directory = directory();
     let updater = directory.join(UPDATER_NAME);
@@ -142,7 +142,8 @@ pub fn start(installer: &Path, from_version: &str, version: Option<&str>) -> any
         },
     );
     let installer = installer.display().to_string();
-    winsys::spawn_detached(&updater, &["--update", &installer])?;
+    let pid = std::process::id().to_string();
+    winsys::spawn_detached(&updater, &["--update", &installer, "--pid", &pid])?;
     Ok(())
 }
 
