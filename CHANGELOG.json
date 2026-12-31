@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.15",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.15\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(actualización): dos ajustes nuevos, descargar las versiones nuevas automáticamente y actualizar al iniciar la aplicación",
+    "date": "2026-12-31",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.15\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- Updates: two new settings, download new versions automatically and update when the application starts"
+    }
+  },
+  {
     "version": "0.4.14",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.14\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(instalador): el desinstalador tiene la misma ventana que el instalador, y las actualizaciones empiezan cuando la app se ha cerrado del todo; si fallan, se vuelve a abrir la versión que había",

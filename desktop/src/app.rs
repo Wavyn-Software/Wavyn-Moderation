@@ -254,8 +254,7 @@ impl App {
         }
 
         // The registry as the setting says, before anything that can fail or take long
-        let enabled = |key: &str| server::settings::get(key).as_deref() == Some("true");
-        self.apply_auto_start(enabled(server::settings::AUTO_START));
+        self.apply_auto_start(is_enabled(server::settings::AUTO_START));
 
         let router = crate::web::router(self.clone());
         for listener in listeners {
@@ -280,8 +279,10 @@ impl App {
         self.send_ui(UiEvent::ShowTray);
 
         // Opened from a notification left in the Action Center while the app wasn't running: that page is opened instead
+        let mut updated = false;
         if !self.handle_protocol_args(&argv) {
-            if self.consume_update_marker() {
+            updated = self.consume_update_marker();
+            if updated {
                 // The window of the updater stays until this one is on screen: on the page of the updates, which says
                 // the version installed, or on the one of the installation if it failed
                 tracing::info!("Arranque tras una actualización: se abre la ventana.");
@@ -302,7 +303,9 @@ impl App {
 
         self.start_sentry();
         let app = self.clone();
-        self.spawn_task(async move { app.check_for_updates(false).await });
+        self.spawn_task(async move {
+            app.updates_on_start(updated).await;
+        });
         self.spawn_task(update::subscribe(self.clone()));
         tracing::info!("Wavyn - Moderation ejecutándose en segundo plano.");
     }
@@ -516,8 +519,52 @@ impl App {
 
     // ── Updates ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// Marks the new version in the tray and notifies it (once per version).
-    pub fn notify_update(&self, version: String) {
+    /// On start: updates the app if the user chose so, or only looks for a new version. Returns whether it is being
+    /// updated. Right after an update it isn't tried again: failing, the app would never stay open.
+    async fn updates_on_start(self: &Arc<Self>, updated: bool) -> bool {
+        if self.dev || updated || !is_enabled(server::settings::UPDATE_ON_START) {
+            // Without waiting: the server it asks may take long to answer
+            let app = self.clone();
+            self.spawn_task(async move { app.check_for_updates(false).await });
+            return false;
+        }
+        let answer =
+            tokio::time::timeout(Duration::from_secs(10), update::available_version(self)).await;
+        let version = match answer {
+            Ok(Ok(Some(version))) => version,
+            Ok(Ok(None)) => return false,
+            Ok(Err(e)) => {
+                tracing::warn!("No se pudo comprobar si existe una actualización: {e}");
+                return false;
+            }
+            Err(_) => {
+                tracing::warn!("La comprobación de la versión no ha respondido a tiempo.");
+                return false;
+            }
+        };
+        tracing::info!("Actualización al iniciar: v{version}");
+        *self.available_version.lock().unwrap() = Some(version.clone());
+        self.send_ui(UiEvent::UpdateTray);
+        winsys::notify_text(
+            &self.icon_path(),
+            &tr!("desktop.update.updating", name = APP_NAME),
+            &tr!("desktop.update.updatingText", version = version),
+        );
+        let result = match server::update::download_version(&version).await {
+            Ok(()) => server::install_update(Some(&version)).map(|_| ()),
+            Err(e) => Err(e),
+        };
+        if let Err(e) = result {
+            tracing::error!("No se pudo actualizar al iniciar: {e}");
+            self.show_update_notification(&version);
+            return false;
+        }
+        true
+    }
+
+    /// Marks the new version in the tray and notifies it (once per version). If the user chose so, it is downloaded
+    /// first, and the notification says that it can be installed.
+    pub fn notify_update(self: &Arc<Self>, version: String) {
         {
             let mut available = self.available_version.lock().unwrap();
             if available.as_deref() == Some(version.as_str()) {
@@ -527,16 +574,31 @@ impl App {
         }
         tracing::info!("Nueva versión disponible: v{version}");
         self.send_ui(UiEvent::UpdateTray);
-        self.show_update_notification(&version);
+        if !is_enabled(server::settings::AUTO_DOWNLOAD_UPDATES) {
+            self.show_update_notification(&version);
+            return;
+        }
+        let app = self.clone();
+        self.spawn_task(async move {
+            if let Err(e) = server::update::download_version(&version).await {
+                tracing::warn!("No se pudo descargar la v{version}: {e}");
+            }
+            app.show_update_notification(&version);
+        });
     }
 
     fn show_update_notification(&self, version: &str) {
+        let message = if server::update::is_ready(version) {
+            tr!("desktop.update.downloaded", version = version)
+        } else {
+            tr!("desktop.update.message", version = version)
+        };
         let update_uri = format!("{NOTIFICATION_PROTOCOL}://notification/update");
         winsys::notify(&format!(
             r#"<toast duration="short" launch="{update_uri}" activationType="protocol"><visual><binding template="ToastGeneric"><image placement="appLogoOverride" src="{}" /><text>{}</text><text>{}</text></binding></visual><actions><action content="{}" arguments="{update_uri}" activationType="protocol" /><action content="{}" arguments="{NOTIFICATION_PROTOCOL}://notification/postpone" activationType="protocol" /></actions></toast>"#,
             icon_uri(&self.icon_path()),
             escape_xml(&tr!("desktop.update.title", name = APP_NAME)),
-            escape_xml(&tr!("desktop.update.message", version = version)),
+            escape_xml(&message),
             escape_xml(tr!("desktop.update.view")),
             escape_xml(tr!("desktop.update.later")),
         ));
@@ -544,7 +606,7 @@ impl App {
 
     /// Asks bcknd for the latest version. Asked by hand ("Buscar actualizaciones" of the tray), it also says when it is
     /// up to date, when that version was already notified or when it couldn't be checked.
-    pub async fn check_for_updates(&self, manual: bool) {
+    pub async fn check_for_updates(self: &Arc<Self>, manual: bool) {
         match update::available_version(self).await {
             Ok(Some(latest)) => {
                 if manual && self.available_version().as_deref() == Some(latest.as_str()) {
@@ -670,6 +732,11 @@ impl App {
         }
         self.send_ui(UiEvent::Quit);
     }
+}
+
+/// Whether a setting is on.
+fn is_enabled(key: &str) -> bool {
+    server::settings::get(key).as_deref() == Some("true")
 }
 
 /// What the server asks of the app: the auto-start setting, running the downloaded installer, the folder of the logs.

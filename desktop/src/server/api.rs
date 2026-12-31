@@ -184,8 +184,10 @@ async fn update_version() -> Response {
 
 // ── Updates ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-async fn update_start() -> Response {
-    json_ok(update::start())
+async fn update_start(body: Bytes) -> Response {
+    let body = body_json(&body).unwrap_or_default();
+    let version = body.get("version").and_then(Value::as_str);
+    json_ok(update::start(version))
 }
 
 async fn update_status() -> Response {

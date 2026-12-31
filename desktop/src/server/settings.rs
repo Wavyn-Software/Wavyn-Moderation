@@ -6,8 +6,16 @@ use serde::Serialize;
 use super::db;
 
 /// The default values, inserted when missing.
-const DEFAULTS: &[(&str, &str)] = &[(AUTO_START, "false")];
+const DEFAULTS: &[(&str, &str)] = &[
+    (AUTO_START, "false"),
+    (AUTO_DOWNLOAD_UPDATES, "false"),
+    (UPDATE_ON_START, "false"),
+];
 
+/// Downloads the new versions as soon as they are announced; installing them is still up to the user.
+pub const AUTO_DOWNLOAD_UPDATES: &str = "application.auto_download_updates";
+/// Downloads and installs the new version, if there is one, when the app starts.
+pub const UPDATE_ON_START: &str = "application.update_on_start";
 pub const AUTO_START: &str = "application.auto_start";
 /// The language, for the page: the one that counts is the one of the registry (i18n.rs).
 pub const LANGUAGE: &str = "application.language";
