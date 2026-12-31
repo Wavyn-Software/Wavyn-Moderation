@@ -294,7 +294,8 @@ impl App {
                     url: Some(url),
                     mark: Some(crate::updater::shown_mark()),
                 });
-            } else if self.dev || enabled(server::settings::AUTO_OPEN_BROWSER) {
+            } else {
+                // Always with its window, also when Windows starts it
                 self.open_window(None);
             }
         }
