@@ -86,7 +86,7 @@ pub async fn subscribe(app: Arc<App>) {
     }
 }
 
-fn handle_announcement(app: &App, text: &str) {
+fn handle_announcement(app: &Arc<App>, text: &str) {
     let Ok(payload) = serde_json::from_str::<Value>(text) else {
         return;
     };
