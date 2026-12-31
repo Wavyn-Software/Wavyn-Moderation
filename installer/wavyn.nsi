@@ -13,7 +13,7 @@
 ;
 ; Opened by the user, it doesn't show its own pages but the window of the app (desktop/setup.rs of Wavyn-Core): a copy
 ; of the exe with --setup asks and runs this same installer with /S --log --language=es|en --shortcut=1|0 /D=<folder>.
-; Without WebView2 that window can't be shown, and the pages here are used.
+; Without WebView2 that window can't be shown, and the pages here are used. The uninstaller does the same with --uninstall.
 ;
 ; Keep this file in UTF-8 with BOM: without it NSIS reads it as ANSI and the accents come out wrong.
 
@@ -456,6 +456,33 @@ FunctionEnd
 Function un.onInit
   Call un.ReadLanguage
   Pop $R1
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "--log" $R1
+  ${If} ${Errors}
+    StrCpy $LogFile ""
+  ${Else}
+    StrCpy $LogFile "$TEMP\Wavyn-Moderation-update\install.log"
+    CreateDirectory "$TEMP\Wavyn-Moderation-update"
+    FileOpen $R6 "$LogFile" w
+    FileWriteUTF16LE /BOM $R6 ""
+    FileClose $R6
+  ${EndIf}
+
+  ; Opened by the user: the window of the app asks and uninstalls (desktop/setup.rs of Wavyn-Core), with this same
+  ; uninstaller, which is already a copy in the temporary folder. Without that window, the pages here
+  ${IfNot} ${Silent}
+  ${AndIf} ${FileExists} "$INSTDIR\${APP_EXE}"
+    InitPluginsDir
+    CopyFiles /SILENT "$INSTDIR\${APP_EXE}" "$PLUGINSDIR\uninstall.exe"
+    ClearErrors
+    ExecWait '"$PLUGINSDIR\uninstall.exe" --uninstall "$EXEPATH" "$INSTDIR"' $R2
+    ${IfNot} ${Errors}
+    ${AndIf} $R2 == 0
+      SetErrorLevel 0
+      Quit
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
 ; Creates a shortcut to the app with its AppUserModelID. With it in the Start menu, Windows takes the icon next to the
