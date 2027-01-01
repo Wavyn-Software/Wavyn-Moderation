@@ -32,10 +32,7 @@ const KICK_SCOPES: [&str; 8] = [
 /// Goes to the page of the platform (through the backend) to connect the account.
 pub async fn start(Path(provider): Path<String>) -> Redirect {
     match platform_of(&provider) {
-        Some(platform) => Redirect::to(&format!(
-            "{}/{platform}-oauth/authorize?origin={ORIGIN}",
-            *BACKEND
-        )),
+        Some(platform) => Redirect::to(&crate::login::start(&BACKEND, platform, ORIGIN)),
         None => Redirect::to("/"),
     }
 }
@@ -223,7 +220,7 @@ fn back(platform: &str, linking: bool, error: Option<&str>) -> Response {
     finish_page(&return_target(platform, linking, error))
 }
 
-/// The return of the OAuth of the backend: `?client_id&access_token&refresh_token&expiry_date`, or `?error=`.
+/// The return of the OAuth of the backend: `?ticket=&login=`, to ask for the tokens (login.rs), or `?error=`.
 async fn callback(platform: &'static str, params: HashMap<String, String>) -> Response {
     let linking = !accounts::connected().is_empty();
     let get = |key: &str| {
@@ -243,6 +240,22 @@ async fn callback(platform: &'static str, params: HashMap<String, String>) -> Re
         };
         return back(platform, linking, Some(code));
     }
+    let tokens = match crate::login::tokens(http(), &BACKEND, platform, &params).await {
+        Ok(tokens) => tokens,
+        Err(e) => {
+            tracing::error!(
+                "[OAuth] No se han podido recoger los tokens de {}: {e:#}",
+                label(platform)
+            );
+            return back(platform, linking, Some("provider"));
+        }
+    };
+    let get = |key: &str| {
+        tokens
+            .get(key)
+            .map(String::as_str)
+            .filter(|v| !v.is_empty())
+    };
     let client_id = get("client_id").unwrap_or_default();
     let (Some(access_token), Some(refresh_token), Some(expires_at)) = (
         get("access_token"),
@@ -319,7 +332,7 @@ pub async fn youtube_callback(Query(params): Query<HashMap<String, String>>) -> 
 /// again.
 pub async fn sign_out() -> Response {
     for account in accounts::connected() {
-        accounts::remove(account.platform);
+        accounts::disconnect(account.platform);
     }
     tracing::info!("[OAuth] Sesión cerrada: cuentas desconectadas.");
     super::api::json_ok(serde_json::json!({ "success": true }))

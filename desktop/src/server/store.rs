@@ -240,7 +240,7 @@ pub async fn unlink(platform: &'static str) -> anyhow::Result<Value> {
             tr!("moderation.desktop.store.itIsYourOnlyLinkedAccountAdd"),
         ));
     }
-    accounts::remove(platform);
+    accounts::disconnect(platform);
     db::with(|db| {
         db.execute("DELETE FROM chosen_channels WHERE platform = ?", [platform])?;
         db.execute("DELETE FROM saved_channels WHERE platform = ?", [platform])
