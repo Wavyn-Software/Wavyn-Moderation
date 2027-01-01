@@ -7,7 +7,7 @@ import { useNavigate } from "react-router";
 const OUTSIDE = /^\/(api|install)(\/|$)/;
 
 /**
- * La barra de la ventana (inicio, y la dirección escrita) pide ir a otra página con este evento
+ * La barra de la ventana, la bandeja y el aviso de una versión nueva piden ir a otra página con este evento
  * (desktop/src/window.rs). Sin atenderlo la cargaría entera, y se cortaría el directo que se está viendo.
  */
 export default function useAppNavigation() {
