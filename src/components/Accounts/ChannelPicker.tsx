@@ -10,6 +10,7 @@ import { useToast } from "@wavyn/core/toast/ToastContext";
 import useModeratedChannels from "@/hooks/useModeratedChannels";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import type { Channel, ModeratedPlatform, Profile } from "@/shared/Profile";
 
 interface Props {
@@ -146,8 +147,11 @@ function AddChannel({ added, disabled, onAdd }: Readonly<AddProps>) {
                     className="panel-button"
                     disabled={disabled || !value.trim()}
                 >
-                    <Plus size={14} />
-                    {adding ? t("moderation.channelPicker.checking") : t("moderation.channelPicker.add")}
+                    <StableLabel
+                        icon={<Plus size={14} />}
+                        options={[t("moderation.channelPicker.add"), t("moderation.channelPicker.checking")]}
+                        current={adding ? 1 : 0}
+                    />
                 </button>
             </form>
 

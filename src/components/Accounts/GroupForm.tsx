@@ -1,5 +1,6 @@
 // src/components/Accounts/GroupForm.tsx
 
+import { Plus, Save, X } from "lucide-react";
 import { useId, useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
@@ -8,6 +9,7 @@ import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponen
 import useModeratedChannels from "@/hooks/useModeratedChannels";
 import { PROVIDER_ICONS, providerStyle } from "@/lib/providers";
 import { PLATFORM_LABELS, Platform } from "@wavyn/core/shared/Platform";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import { type ChannelGroup, MAX_GROUP_NAME, MODERATED_PLATFORMS, type ModeratedPlatform, type Profile } from "@/shared/Profile";
 
 type Selection = Partial<Record<ModeratedPlatform, string>>;
@@ -73,6 +75,7 @@ export default function GroupForm({ profile, group, saving, onSave, onCancel }: 
                     disabled={saving}
                     onClick={onCancel}
                 >
+                    <X size={14} />
                     {t("common.cancel")}
                 </button>
 
@@ -81,11 +84,14 @@ export default function GroupForm({ profile, group, saving, onSave, onCancel }: 
                     className="panel-button panel-button--primary"
                     disabled={saving || !name.trim() || !chosen}
                 >
-                    {saving
-                        ? t("streamInfoSection.saving")
-                        : group
-                          ? t("kickRewardsSection.save")
-                          : t("moderation.groupForm.createGroup")}
+                    <StableLabel
+                        icon={group ? <Save size={14} /> : <Plus size={14} />}
+                        options={[
+                            group ? t("kickRewardsSection.save") : t("moderation.groupForm.createGroup"),
+                            t("streamInfoSection.saving")
+                        ]}
+                        current={saving ? 1 : 0}
+                    />
                 </button>
             </div>
         </form>

@@ -610,7 +610,7 @@
 
 // Plataformas en la cabecera del Multi Chat: mostrar u ocultar cada chat y ver si está conectado.
 .chat-platform {
-  @include button;
+  @include button(32px);
 
   position: relative;
   width: 34px;

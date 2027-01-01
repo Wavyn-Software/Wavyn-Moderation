@@ -1,7 +1,9 @@
 // src/components/Moderation/LogEntries.tsx
 
+import { History } from "lucide-react";
 import ModerationLogList from "@wavyn/core/components/Moderation/ModerationLogList";
 import { t } from "@wavyn/core/i18n";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import type useModerationLog from "@/hooks/useModerationLog";
 
 interface Props {
@@ -38,7 +40,11 @@ export default function LogEntries({ log, empty }: Readonly<Props>) {
                     disabled={loading}
                     onClick={loadMore}
                 >
-                    {loading ? t("userCard.loading") : t("moderation.logEntries.seeOlderOnes")}
+                    <StableLabel
+                        icon={<History size={14} />}
+                        options={[t("moderation.logEntries.seeOlderOnes"), t("userCard.loading")]}
+                        current={loading ? 1 : 0}
+                    />
                 </button>
             )}
         </>
