@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.19",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.19\n2 cambios: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(escritorio): «Reiniciar aplicación» cierra y vuelve a abrir la aplicación con la ventana como estaba, y (DEV) en desarrollo\n\n💄 Estilo:\n- style(panel): tiempos escritos («10m30s»), botones que no cambian de ancho y controles con la misma altura",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.19\n2 changes: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(desktop): \"Restart application\" closes the app and opens it again with the window as it was, and (DEV) in development\n\n💄 Style:\n- style(panel): typed times (\"10m30s\"), buttons that keep their width and controls with the same height"
+    }
+  },
+  {
     "version": "0.4.18",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.18\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(tooltips): rellenos más oscuros",
