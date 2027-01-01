@@ -95,7 +95,11 @@ export default function ChatView({ channels, chat, isConnected, accounts, ...pro
                         command.kind === "say" ? platforms.filter(platform => ttsPlatforms.includes(platform)) : platforms,
                         command
                     ),
-                hiddenCommands: platforms => (platforms.some(platform => ttsPlatforms.includes(platform)) ? [] : ["say"]),
+                disabledCommands: platforms => ({
+                    say: platforms.some(platform => ttsPlatforms.includes(platform))
+                        ? undefined
+                        : t("moderation.chat.sayUnavailable")
+                }),
                 isOwnTarget: platforms => platforms.some(platform => channels[platform]?.own),
                 openLink: url => window.open(url, "_blank", "noopener"),
                 loadEmotes: platforms =>
