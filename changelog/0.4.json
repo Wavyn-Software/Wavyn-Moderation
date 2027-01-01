@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.4.17",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.4.17\n1 cambio\n\nCambios de esta versión:\n\n💄 Estilo:\n- style(tooltips): relleno azul oscuro sin la franja ancha de la izquierda, y rojo oscuro en los de confirmar",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.4.17\n1 change\n\nChanges in this version:\n\n💄 Style:\n- style(tooltips): dark blue fill without the wide stripe on the left, and dark red in the confirmation ones"
+    }
+  },
+  {
     "version": "0.4.16",
     "type": "patch",
     "description": "# 🔧 PATCH: versión 0.4.16\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(changelog): la página carga cada serie al abrirla, en vez de todo el historial",
