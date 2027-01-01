@@ -19,14 +19,14 @@ Moderate the Twitch, Kick and YouTube channels of other streamers from a single 
 
 ## What it does
 
-- **Your channels at a glance**: the home page shows the ones you moderate and which of them are live.
-- **The whole stream in one window**: the video, chat, activity, history, AutoMod, chat modes and rewards, in modules you can
+-   **Your channels at a glance**: the home page shows the ones you moderate and which of them are live.
+-   **The whole stream in one window**: the video, chat, activity, history, AutoMod, chat modes and rewards, in modules you can
   move, resize and remove.
-- **The stream follows you**: when you go to another page of the app, the video stays in a small window you can move, until you
+-   **The stream follows you**: when you go to another page of the app, the video stays in a small window you can move, until you
   close it or open another one.
-- **Several platforms at once**: the Multi Chat brings the chats together, and a group joins the channels of the same person.
-- **Shared history**: every moderator of the channel sees who did what, for 90 days.
-- **User card**: click a name in the chat to see their bans and timeouts, what they have written and since when they follow the
+-   **Several platforms at once**: the Multi Chat brings the chats together, and a group joins the channels of the same person.
+-   **Shared history**: every moderator of the channel sees who did what, for 90 days.
+-   **User card**: click a name in the chat to see their bans and timeouts, what they have written and since when they follow the
   channel.
 
 Are you the streamer? Your app is [Wavyn - APP](https://github.com/Wavyn-Software/Wavyn-APP).
@@ -56,14 +56,14 @@ To rearrange the modules of a channel, open the padlock in the top bar and drag 
 
 These are limits of the API of each platform. Some more details:
 
-- **Activity**: it starts when you open the page; earlier events are not shown.
-- **History**: on Twitch it records every action. On Kick, the bans, the timeouts and the messages deleted from here. It is for
+-   **Activity**: it starts when you open the page; earlier events are not shown.
+-   **History**: on Twitch it records every action. On Kick, the bans, the timeouts and the messages deleted from here. It is for
   reference, not proof.
-- **Rewards**: they can't be accepted or rejected from here, because only the owner of the channel can do it. The Twitch or Kick
+-   **Rewards**: they can't be accepted or rejected from here, because only the owner of the channel can do it. The Twitch or Kick
   queue opens in a window. On other people's Twitch channels you only see the ones with a message, without the name of the reward.
-- **Kick**: searching for channels, checking whether you are a moderator and the user card use the API of its website, which is
+-   **Kick**: searching for channels, checking whether you are a moderator and the user card use the API of its website, which is
   not documented. If it doesn't answer, you may not be able to add a channel.
-- **YouTube**: the chat is checked every 10 seconds, and the daily quota is shared by all users: about five and a half hours of
+-   **YouTube**: the chat is checked every 10 seconds, and the daily quota is shared by all users: about five and a half hours of
   chat a day. It isn't checked while the tab is hidden or the chat is off.
 
 ## Your data
