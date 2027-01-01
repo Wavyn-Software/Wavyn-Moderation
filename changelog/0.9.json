@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.9.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.9.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): quien emite ve en Wavyn - APP los comandos que usas, y la respuesta a cada uno dice qué ha cambiado\n- feat(chat): quienes moderan ahora el canal salen en la lista de espectadores y cuentan",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.9.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(chat): the streamer sees in Wavyn - APP the commands you use, and the reply to each one says what changed\n- feat(chat): those moderating the channel now are in the list of viewers and count"
+    }
+  }
+]

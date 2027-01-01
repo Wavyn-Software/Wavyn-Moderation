@@ -216,13 +216,13 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand, run: &str) -> any
                 },
             )
             .await?;
-            done(
+            let name = category["name"].as_str().unwrap_or_default();
+            let mut value = done(
                 platform,
-                tr!(
-                    "moderation.desktop.commands.category",
-                    name = category["name"].as_str().unwrap_or_default()
-                ),
-            )
+                tr!("moderation.desktop.commands.category", name = name),
+            );
+            value["category"] = json!(name);
+            value
         }
         ChatCommand::Modes { modes } => {
             if is_kick {
@@ -463,8 +463,46 @@ async fn run_own_twitch(target: &CommandTarget, command: &ChatCommand) -> anyhow
     })
 }
 
-/// Runs the command in each chat: the result of each one.
-pub async fn run_command(targets: &[CommandTarget], command: &ChatCommand) -> Vec<Value> {
+/// Tells the owner of each channel what has been done in it, to see it in the Multi Chat of Wavyn - APP. `text`, the
+/// command as it was written. Only what went well: the rest hasn't changed anything in the channel.
+fn share(targets: &[CommandTarget], results: &[Value], run: &str, text: &str) {
+    for body in shared(targets, results, run, text) {
+        tokio::spawn(async move {
+            if let Err(e) = backend::call(Method::POST, "/commands", Some(body)).await {
+                tracing::warn!("[Comandos] No se pudo avisar al dueño del canal: {e:#}");
+            }
+        });
+    }
+}
+
+fn shared(targets: &[CommandTarget], results: &[Value], run: &str, text: &str) -> Vec<Value> {
+    targets
+        .iter()
+        .zip(results)
+        .filter(|(_, result)| result["success"] == true)
+        .map(|(target, result)| {
+            let mut body = json!({
+                "platform": target.platform,
+                "channelId": target.channel_id,
+                "id": run,
+                "text": text,
+            });
+            for key in ["category", "link"] {
+                if let Some(value) = result.get(key) {
+                    body[key] = value.clone();
+                }
+            }
+            body
+        })
+        .collect()
+}
+
+/// Runs the command in each chat: the result of each one. `text`, as it was written.
+pub async fn run_command(
+    targets: &[CommandTarget],
+    command: &ChatCommand,
+    text: Option<&str>,
+) -> Vec<Value> {
     let run = uuid::Uuid::new_v4().to_string();
     let run = run.as_str();
     let runs = targets.iter().map(|target| async move {
@@ -487,7 +525,11 @@ pub async fn run_command(targets: &[CommandTarget], command: &ChatCommand) -> Ve
             }
         }
     });
-    futures_util::future::join_all(runs).await
+    let results = futures_util::future::join_all(runs).await;
+    if let Some(text) = text.filter(|text| text.starts_with('/')) {
+        share(targets, &results, run, text);
+    }
+    results
 }
 
 #[cfg(test)]
@@ -516,6 +558,28 @@ mod tests {
             serde_json::from_value(json!({ "kind": "modes", "modes": { "slow": 30 } })).unwrap();
         assert!(matches!(command, ChatCommand::Modes { .. }));
         assert!(serde_json::from_value::<ChatCommand>(json!({ "kind": "nada" })).is_err());
+    }
+
+    #[test]
+    fn the_owner_knows_what_went_well() {
+        let target = |platform| CommandTarget {
+            platform,
+            channel_id: "1".into(),
+            login: "canal".into(),
+        };
+        let mut category = done(TWITCH, "x");
+        category["category"] = json!("Just Chatting");
+        assert_eq!(
+            shared(
+                &[target(TWITCH), target(KICK)],
+                &[category, failed(KICK, "no", None)],
+                "run",
+                "/category just"
+            ),
+            [
+                json!({ "platform": "twitch", "channelId": "1", "id": "run", "text": "/category just", "category": "Just Chatting" })
+            ]
+        );
     }
 
     #[test]
