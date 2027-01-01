@@ -89,11 +89,12 @@ export default function ChatView({ channels, chat, isConnected, accounts, ...pro
                 stateId: MODERATED_PLATFORMS.filter(platform => channels[platform]).join("-"),
                 sendMessage: (platforms, text) => sendChatMessage(channels, platforms, text),
                 // /say, solo a los canales donde se puede usar
-                runCommand: (platforms, command) =>
+                runCommand: (platforms, command, text) =>
                     runChatCommand(
                         channels,
                         command.kind === "say" ? platforms.filter(platform => ttsPlatforms.includes(platform)) : platforms,
-                        command
+                        command,
+                        text
                     ),
                 disabledCommands: platforms => ({
                     say: platforms.some(platform => ttsPlatforms.includes(platform))
