@@ -33,6 +33,8 @@ import StreamPlayer from "@/components/Moderation/StreamPlayer";
 import UnbanRequestsSection from "@wavyn/core/components/Moderation/UnbanRequestsSection";
 import ChatView from "@/components/MultiChat/ChatView";
 import PollsSection from "@wavyn/core/components/MultiChat/PollsSection";
+import { ChannelViewersSection, useChannelViewers } from "@/components/MultiChat/ChannelViewers";
+import ViewersButton from "@wavyn/core/components/MultiChat/ViewersButton";
 import PlatformToggles from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -127,6 +129,9 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
     const canPinTwitch = isConnected(Platform.Twitch);
     const pin = usePinnedMessage(canPinTwitch ? (channels.twitch?.id ?? null) : null);
     const scroll = useChatScrollPause(chat.messages, chat.heldMessages, null);
+
+    const viewers = useChannelViewers(channels);
+    const [showViewers, setShowViewers] = useState(false);
 
     const { targets, errors } = useLiveTargets();
 
@@ -252,6 +257,15 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
             icon: MessageSquareText,
             actions: (
                 <>
+                    <ViewersButton
+                        viewers={viewers}
+                        active={showViewers}
+                        onToggle={() => {
+                            scroll.rememberBottom();
+                            setShowViewers(current => !current);
+                        }}
+                    />
+
                     <PlatformToggles
                         platforms={platforms}
                         enabled={enabled}
@@ -261,15 +275,27 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                 </>
             ),
             content: (
-                <ChatView
-                    channels={channels}
-                    chat={chat}
-                    pin={pin}
-                    scroll={scroll}
-                    isConnected={isConnected}
-                    accounts={profile.accounts}
-                    onDeleted={onDeleted}
-                />
+                <>
+                    {showViewers && (
+                        <div className="panel__body panel__body--collapsible">
+                            <ChannelViewersSection
+                                channels={channels}
+                                viewers={viewers}
+                                messages={chat.messages}
+                            />
+                        </div>
+                    )}
+
+                    <ChatView
+                        channels={channels}
+                        chat={chat}
+                        pin={pin}
+                        scroll={scroll}
+                        isConnected={isConnected}
+                        accounts={profile.accounts}
+                        onDeleted={onDeleted}
+                    />
+                </>
             )
         },
         activity: {

@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.7.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.7.0\n6 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): comando /say, que lee un mensaje en el directo si quien emite deja usarlo a sus moderadores\n- feat(moderation): iconos en el filtro del historial, y campos a todo el ancho\n- feat(chat): el enlace de un clip se envía al chat, y los enlaces largos empiezan en la misma línea\n- feat(chat): espectadores del canal, con la lista de cada plataforma\n- feat(cuentas): las páginas de inicio de sesión de Twitch y YouTube salen en el idioma de la aplicación\n\n🐛 Correcciones:\n- fix(cuentas): una cuenta por reconectar o la falta de internet ya no se envían como errores de la aplicación",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.7.0\n6 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(chat): /say command, which reads a message on the stream if the streamer lets their moderators use it\n- feat(moderation): icons in the history filter, and full-width fields\n- feat(chat): the link of a clip is sent to the chat, and long links start on the same line\n- feat(chat): viewers of the channel, with the list of each platform\n- feat(accounts): the Twitch and YouTube sign-in pages use the language of the app\n\n🐛 Fixes:\n- fix(accounts): an account to reconnect or having no internet are no longer sent as errors of the app"
+    }
+  }
+]

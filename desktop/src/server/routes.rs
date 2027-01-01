@@ -19,7 +19,7 @@ use super::commands::{self, ChatCommand, CommandTarget};
 use super::twitch::StreamChanges;
 use super::{
     KICK, TWITCH, YOUTUBE, accounts, auth, backend, kick, label, live, store, twitch, user_error,
-    youtube,
+    viewers as viewer_counts, youtube,
 };
 
 type Params = Query<HashMap<String, String>>;
@@ -67,6 +67,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         )
         .route("/api/chat/send", post(chat_send))
         .route("/api/chat/command", post(chat_command))
+        .route("/api/chat/tts", get(chat_tts))
         .route("/api/stream-info", get(stream_info).put(stream_info_update))
         .route("/api/stream-info/categories", get(categories))
         .route("/api/kick/chat", post(kick_chat))
@@ -108,6 +109,8 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
                 .delete(twitch_blocked_term_remove),
         )
         .route("/api/twitch/users", get(twitch_user))
+        .route("/api/twitch/chatters", get(twitch_chatters))
+        .route("/api/viewers", get(viewers))
         .route("/api/youtube/chat", get(youtube_chat))
         .route("/api/youtube/live", get(youtube_live))
 }
@@ -609,6 +612,24 @@ async fn chat_send(bytes: Bytes) -> Response {
     .await
 }
 
+/// `?twitch=1&kick=2`: in which ones the account can use the text to speech of the stream (/say), `{ platforms }`.
+async fn chat_tts(Query(channels): Query<HashMap<String, String>>) -> Response {
+    respond(async move {
+        let mut list = Vec::new();
+        for platform in [TWITCH, KICK] {
+            if let Some(id) = channels.get(platform) {
+                let id = numeric_id(Some(&json!(id)), channel_required())?;
+                list.push(format!("channel={platform}:{id}"));
+            }
+        }
+        if list.is_empty() {
+            return Err(user_error(400, channel_required()));
+        }
+        backend::call(Method::GET, &format!("/tts?{}", list.join("&")), None).await
+    })
+    .await
+}
+
 /// A command of the chat field (`command`, already read by the page) in the chats given: `{ results }`.
 async fn chat_command(bytes: Bytes) -> Response {
     respond(async move {
@@ -1056,6 +1077,32 @@ async fn twitch_poll_update(bytes: Bytes) -> Response {
             }
         }
         Ok(success())
+    })
+    .await
+}
+
+/// The viewers of the channels (`?twitch=<id>&kick=<id>&youtube=<id>`).
+async fn viewers(Query(query): Params) -> Response {
+    respond(async move {
+        let id = |platform: &str| {
+            query
+                .get(platform)
+                .map(String::as_str)
+                .filter(|id| !id.is_empty() && id.len() <= 50)
+        };
+        let (twitch, kick, youtube) = tokio::join!(
+            viewer_counts::count(TWITCH, id("twitch")),
+            viewer_counts::count(KICK, id("kick")),
+            viewer_counts::count(YOUTUBE, id("youtube")),
+        );
+        Ok(json!({ "twitch": twitch, "kick": kick, "youtube": youtube }))
+    })
+    .await
+}
+
+async fn twitch_chatters(Query(query): Params) -> Response {
+    respond(async move {
+        twitch::get_chatters(&query_id(&query, "channelId", channel_required())?).await
     })
     .await
 }

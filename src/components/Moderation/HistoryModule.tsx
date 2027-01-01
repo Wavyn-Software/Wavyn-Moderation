@@ -1,5 +1,7 @@
 // src/components/Moderation/HistoryModule.tsx
 
+import { Gavel, List, type LucideIcon, MessageSquare, Settings } from "lucide-react";
+
 import { t } from "@wavyn/core/i18n";
 import LogEntries from "@/components/Moderation/LogEntries";
 import Select from "@wavyn/core/components/ui/Select";
@@ -10,27 +12,31 @@ import { Platform } from "@wavyn/core/shared/Platform";
 
 type ModerationLog = ReturnType<typeof useModerationLog>;
 
-const FILTERS: { value: ModerationCategory | ""; label: string }[] = [
+const FILTERS: { value: ModerationCategory | ""; label: string; icon: LucideIcon }[] = [
     {
         value: "",
+        icon: List,
         get label() {
             return t("moderation.historyModule.all");
         }
     },
     {
         value: "sanctions",
+        icon: Gavel,
         get label() {
             return t("userCard.sanctions");
         }
     },
     {
         value: "messages",
+        icon: MessageSquare,
         get label() {
             return t("userCard.messages");
         }
     },
     {
         value: "channel",
+        icon: Settings,
         get label() {
             return t("moderation.historyModule.settings");
         }

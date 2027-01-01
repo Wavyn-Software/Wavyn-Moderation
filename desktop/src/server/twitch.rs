@@ -1162,6 +1162,41 @@ pub async fn get_unban_requests(channel_id: &str) -> anyhow::Result<Vec<Value>> 
         .collect())
 }
 
+/// Who is in the chat of the channel, also without writing, or `needsReconnect` without the permission.
+pub async fn get_chatters(channel_id: &str) -> anyhow::Result<Value> {
+    if !get_scopes()
+        .await?
+        .iter()
+        .any(|scope| scope == "moderator:read:chatters")
+    {
+        return Ok(json!({ "needsReconnect": true }));
+    }
+    let base = moderator(channel_id).await?;
+    let mut users = Vec::new();
+    let mut after: Option<String> = None;
+    // At most 5000: nobody reads a longer list
+    for _ in 0..5 {
+        let mut query = base.clone();
+        query.push(("first", "1000".into()));
+        if let Some(cursor) = &after {
+            query.push(("after", cursor.clone()));
+        }
+        let page = get("/chat/chatters", &query).await?;
+        users.extend(page.data.iter().map(|user| {
+            json!({
+                "id": text(&user["user_id"]),
+                "username": text(&user["user_login"]),
+                "displayName": text(&user["user_name"]),
+            })
+        }));
+        after = page.cursor;
+        if after.is_none() {
+            break;
+        }
+    }
+    Ok(json!({ "users": users }))
+}
+
 /// Accepts (unbans the user) or rejects an unban request, with an optional answer.
 pub async fn resolve_unban_request(
     channel_id: &str,

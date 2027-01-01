@@ -72,16 +72,20 @@ jobs:
               if: steps.check_org.outputs.proceed == 'true'
               id: version_type
               run: |
-                  before="${{ github.event.before }}"
-                  range="$before..${{ github.sha }}"
-                  git cat-file -e "$before^{commit}" 2>/dev/null || range="-1 ${{ github.sha }}"
+                  # Desde la versión anterior, no desde el push anterior: los [skip ci] subidos entre medias también cuentan
+                  from="v${{ steps.current_version.outputs.version }}"
+                  git cat-file -e "$from^{commit}" 2>/dev/null || from="${{ github.event.before }}"
+                  echo "from=$from" >> "$GITHUB_OUTPUT"
+
+                  range="$from..${{ github.sha }}"
+                  git cat-file -e "$from^{commit}" 2>/dev/null || range="-1 ${{ github.sha }}"
 
                   commits=$(git log --pretty=format:"%s" $range)
 
                   echo "Commits:"
                   echo "$commits"
 
-                  if echo "$commits" | grep -qE "^Merge pull request"; then
+                  if git log -1 --pretty=format:"%s" ${{ github.sha }} | grep -qE "^Merge pull request"; then
                       echo "bump_type=skip" >> "$GITHUB_OUTPUT"
                       echo "Commit de merge: no se sube la versión"
                       exit 0
@@ -157,13 +161,13 @@ jobs:
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               id: changelog
               env:
-                  BEFORE: ${{ github.event.before }}
+                  FROM: ${{ steps.version_type.outputs.from }}
                   AFTER: ${{ github.sha }}
                   NEW_VERSION: ${{ steps.bump_version.outputs.new_version }}
                   BUMP_TYPE: ${{ steps.bump_version.outputs.bump_type }}
               run: |
                   node node_modules/@wavyn/core/scripts/changelog.mjs \
-                    --from "$BEFORE" \
+                    --from "$FROM" \
                     --to "$AFTER" \
                     --version "$NEW_VERSION" \
                     --type "$BUMP_TYPE"

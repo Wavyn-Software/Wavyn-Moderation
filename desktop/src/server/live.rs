@@ -97,16 +97,20 @@ pub async fn get_live_targets(profile: &Value) -> Value {
         let found = match result {
             Ok(found) => found,
             Err(e) => {
-                tracing::error!(
-                    "[Directos] No se pudieron consultar los de {}: {e:#}",
-                    label(platform)
-                );
+                let name = label(platform);
                 errors.push(match e.downcast_ref::<super::UserError>() {
-                    Some(_) => error_parts(&e).1,
-                    None => tr!(
-                        "moderation.desktop.live.couldntGetTheStreams",
-                        platform = label(platform)
-                    ),
+                    // What the user has to solve (an account to connect again) isn't a failure of the app
+                    Some(_) => {
+                        tracing::warn!("[Directos] No se pudieron consultar los de {name}: {e:#}");
+                        error_parts(&e).1
+                    }
+                    None => {
+                        tracing::error!("[Directos] No se pudieron consultar los de {name}: {e:#}");
+                        tr!(
+                            "moderation.desktop.live.couldntGetTheStreams",
+                            platform = name
+                        )
+                    }
                 });
                 continue;
             }
