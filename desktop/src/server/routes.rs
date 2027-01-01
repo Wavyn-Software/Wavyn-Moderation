@@ -19,7 +19,7 @@ use super::commands::{self, ChatCommand, CommandTarget};
 use super::twitch::StreamChanges;
 use super::{
     KICK, TWITCH, YOUTUBE, accounts, auth, backend, kick, label, live, store, twitch, user_error,
-    youtube,
+    viewers as viewer_counts, youtube,
 };
 
 type Params = Query<HashMap<String, String>>;
@@ -108,6 +108,8 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
                 .delete(twitch_blocked_term_remove),
         )
         .route("/api/twitch/users", get(twitch_user))
+        .route("/api/twitch/chatters", get(twitch_chatters))
+        .route("/api/viewers", get(viewers))
         .route("/api/youtube/chat", get(youtube_chat))
         .route("/api/youtube/live", get(youtube_live))
 }
@@ -1056,6 +1058,32 @@ async fn twitch_poll_update(bytes: Bytes) -> Response {
             }
         }
         Ok(success())
+    })
+    .await
+}
+
+/// The viewers of the channels (`?twitch=<id>&kick=<id>&youtube=<id>`).
+async fn viewers(Query(query): Params) -> Response {
+    respond(async move {
+        let id = |platform: &str| {
+            query
+                .get(platform)
+                .map(String::as_str)
+                .filter(|id| !id.is_empty() && id.len() <= 50)
+        };
+        let (twitch, kick, youtube) = tokio::join!(
+            viewer_counts::count(TWITCH, id("twitch")),
+            viewer_counts::count(KICK, id("kick")),
+            viewer_counts::count(YOUTUBE, id("youtube")),
+        );
+        Ok(json!({ "twitch": twitch, "kick": kick, "youtube": youtube }))
+    })
+    .await
+}
+
+async fn twitch_chatters(Query(query): Params) -> Response {
+    respond(async move {
+        twitch::get_chatters(&query_id(&query, "channelId", channel_required())?).await
     })
     .await
 }

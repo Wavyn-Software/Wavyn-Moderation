@@ -8,6 +8,8 @@ import ChannelList from "@/components/Accounts/ChannelList";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import ChatView from "@/components/MultiChat/ChatView";
 import KickRewardsSection from "@wavyn/core/components/MultiChat/KickRewardsSection";
+import { ChannelViewersSection, useChannelViewers } from "@/components/MultiChat/ChannelViewers";
+import ViewersButton from "@wavyn/core/components/MultiChat/ViewersButton";
 import PlatformToggles, { STATE_LABELS } from "@/components/MultiChat/PlatformToggles";
 import StreamInfoSection from "@/components/MultiChat/StreamInfoSection";
 import { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
@@ -43,9 +45,12 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
     const { statuses, clear } = chat;
 
     /** Lo que está abierto sobre el chat: la configuración o el directo, de uno en uno. */
-    const [openSection, setOpenSection] = useState<"configuration" | "stream" | null>(null);
+    const [openSection, setOpenSection] = useState<"configuration" | "stream" | "viewers" | null>(null);
     const showConfiguration = openSection === "configuration";
     const showStream = openSection === "stream";
+    const showViewers = openSection === "viewers";
+
+    const viewers = useChannelViewers(channels);
 
     /** Con la cuenta vinculada y su conexión en vigor. */
     const isConnected = (platform: Platform) =>
@@ -66,6 +71,16 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                 <PageHeader
                     title="Multi Chat"
                     tutorial={TUTORIALS.chat}
+                    titleExtra={
+                        <ViewersButton
+                            viewers={viewers}
+                            active={showViewers}
+                            onToggle={() => {
+                                scroll.rememberBottom();
+                                setOpenSection(current => (current === "viewers" ? null : "viewers"));
+                            }}
+                        />
+                    }
                     actions={
                         <>
                             <PlatformToggles
@@ -112,6 +127,16 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                     }
                 />
             </div>
+
+            {showViewers && (
+                <div className="panel__body panel__body--collapsible">
+                    <ChannelViewersSection
+                        channels={channels}
+                        viewers={viewers}
+                        messages={chat.messages}
+                    />
+                </div>
+            )}
 
             {showStream && (
                 <div className="panel__body panel__body--collapsible">

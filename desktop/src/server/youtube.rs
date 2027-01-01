@@ -146,6 +146,46 @@ pub async fn send_message(live_chat_id: &str, text: &str) -> anyhow::Result<()> 
     Ok(())
 }
 
+/// The viewers of a video on air (null if they are hidden), or None if it has ended. YouTube gives the number as a text.
+fn read_viewers(videos: &Value) -> Option<Option<i64>> {
+    let details = videos.pointer("/items/0/liveStreamingDetails")?;
+    if details.get("actualEndTime").is_some() {
+        return None;
+    }
+    Some(
+        details["concurrentViewers"]
+            .as_str()
+            .and_then(|count| count.parse().ok()),
+    )
+}
+
+/// How many are watching the live of the account, or None if it isn't live. Each request spends a unit of the quota.
+pub async fn get_viewers() -> anyhow::Result<Option<Option<i64>>> {
+    let broadcasts = request(
+        Method::GET,
+        "/liveBroadcasts",
+        &[
+            ("part", "id".into()),
+            ("broadcastStatus", "active".into()),
+            ("broadcastType", "all".into()),
+            ("maxResults", "1".into()),
+        ],
+        None,
+    )
+    .await?;
+    let Some(id) = broadcasts["items"][0]["id"].as_str() else {
+        return Ok(None);
+    };
+    let videos = request(
+        Method::GET,
+        "/videos",
+        &[("part", "liveStreamingDetails".into()), ("id", id.into())],
+        None,
+    )
+    .await?;
+    Ok(read_viewers(&videos))
+}
+
 /// The live on air or, if there is none, the next scheduled one.
 async fn current_broadcast() -> anyhow::Result<Option<Value>> {
     for status in ["active", "upcoming"] {

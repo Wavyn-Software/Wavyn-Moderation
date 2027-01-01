@@ -17,6 +17,7 @@ pub mod settings;
 pub mod store;
 pub mod twitch;
 pub mod update;
+pub mod viewers;
 pub mod youtube;
 
 use std::path::{Path, PathBuf};
