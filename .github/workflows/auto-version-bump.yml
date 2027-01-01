@@ -87,11 +87,11 @@ jobs:
                       exit 0
                   fi
 
-                  if echo "$commits" | grep -qE "(BREAKING:|breaking:|major:|feat!|fix!|BREAKING CHANGE)"; then
+                  if echo "$commits" | grep -qE "(BREAKING:|breaking:|major:|BREAKING CHANGE)|^(feat|fix)(\([^)]*\))?!:"; then
                       echo "bump_type=major" >> "$GITHUB_OUTPUT"
                       echo "Subida MAJOR (cambios incompatibles)"
 
-                  elif echo "$commits" | grep -qE "^(feat:|feature:|add:|new:)"; then
+                  elif echo "$commits" | grep -qE "^(feat|feature|add|new)(\([^)]*\))?:"; then
                       echo "bump_type=minor" >> "$GITHUB_OUTPUT"
                       echo "Subida MINOR (novedades)"
 
