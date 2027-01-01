@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.9.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(inicio): al pulsar la versión de la cabecera se abre la actualización",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.9.1\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(inicio): clicking the version in the header opens the update page"
+    }
+  },
+  {
     "version": "0.9.0",
     "type": "minor",
     "description": "# ✨ MINOR: versión 0.9.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): quien emite ve en Wavyn - APP los comandos que usas, y la respuesta a cada uno dice qué ha cambiado\n- feat(chat): quienes moderan ahora el canal salen en la lista de espectadores y cuentan",
