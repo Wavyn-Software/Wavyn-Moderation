@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.6.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.6.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(cuentas): inicio de sesión más seguro, y al desconectar YouTube se retira el permiso en Google",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.6.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(accounts): safer sign-in, and disconnecting YouTube also removes the permission in Google"
+    }
+  }
+]

@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use super::{BACKEND, PLATFORMS, db, http, label, settings, user_error};
+use super::{BACKEND, PLATFORMS, YOUTUBE, db, http, label, settings, user_error};
 
 /// Renewed when it expires in less than this.
 const REFRESH_BEFORE_MS: i64 = 60_000;
@@ -92,8 +92,18 @@ fn save_tokens(platform: &str, tokens: &Tokens) {
     settings::set_logged(&key(platform, "expires_at"), &tokens.expires_at.to_string());
 }
 
-/// Disconnects the account of the app.
-pub fn remove(platform: &str) {
+/// Disconnects the account because the user asks for it: on YouTube, the permission is also given back to Google.
+pub fn disconnect(platform: &str) {
+    if platform == YOUTUBE
+        && let Some(token) = get(platform, "refresh_token")
+    {
+        tokio::spawn(async move { crate::login::revoke_google(http(), &token).await });
+    }
+    remove(platform);
+}
+
+/// Removes the account of the app.
+fn remove(platform: &str) {
     for field in [
         "id",
         "username",

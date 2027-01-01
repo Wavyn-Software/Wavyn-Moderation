@@ -1175,6 +1175,12 @@ async fn youtube_live() -> Response {
 mod tests {
     use super::*;
 
+    /// Two routes that clash only fail when the router is made: the app wouldn't start.
+    #[test]
+    fn the_routes_dont_clash() {
+        let _ = router::<()>();
+    }
+
     #[test]
     fn fields() {
         assert_eq!(text(Some(&json!("  hola ")), "x", 10).unwrap(), "hola");

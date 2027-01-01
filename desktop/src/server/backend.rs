@@ -13,15 +13,18 @@ use super::{BACKEND, accounts, http, label, platform_of, user_error};
 fn header(platform: &str) -> &'static str {
     match platform {
         super::TWITCH => "X-Twitch-Token",
-        super::KICK => "X-Kick-Token",
-        _ => "X-YouTube-Token",
+        _ => "X-Kick-Token",
     }
 }
 
-/// The token of each account connected that is still valid. The ones that have to be connected again are left out.
+/// The token of each account connected that is still valid. The ones that have to be connected again are left out, and so
+/// is YouTube: the history is only of Twitch and Kick, and Google asks for its data to go nowhere it isn't needed.
 async fn tokens() -> Vec<(&'static str, String)> {
     let mut list = Vec::new();
     for account in accounts::connected() {
+        if account.platform == super::YOUTUBE {
+            continue;
+        }
         match accounts::credentials(account.platform, None).await {
             Ok(credentials) => list.push((account.platform, credentials.access_token)),
             Err(e) => tracing::warn!(

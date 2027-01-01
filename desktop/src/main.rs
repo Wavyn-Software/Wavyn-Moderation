@@ -8,6 +8,8 @@ mod app;
 mod errors;
 mod i18n;
 mod instance;
+#[path = "../../node_modules/@wavyn/core/desktop/login.rs"]
+mod login;
 #[path = "../../node_modules/@wavyn/core/desktop/restart.rs"]
 mod restart;
 mod server;
