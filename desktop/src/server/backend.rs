@@ -55,7 +55,12 @@ async fn send_once(
         request = request.json(body);
     }
     let response = request.send().await.map_err(|e| {
-        tracing::error!("[Backend] {method} {path}: {e}");
+        // Without the internet, or the server restarting: the user is told, and it isn't a failure of the app
+        if e.is_connect() || e.is_timeout() {
+            tracing::warn!("[Backend] {method} {path}: {e}");
+        } else {
+            tracing::error!("[Backend] {method} {path}: {e}");
+        }
         user_error(
             502,
             tr!("moderation.desktop.backend.couldntConnectToTheWavynServerTry"),
