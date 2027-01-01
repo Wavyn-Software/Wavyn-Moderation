@@ -71,7 +71,7 @@ These are limits of the API of each platform. Some more details:
 Your profile, channels, groups, settings and the tokens of your accounts are stored on your PC, in
 `%APPDATA%\Wavyn-Moderation`. They are not synced between computers.
 
-The app also uses the Wavyn server (`bcknd.xtomanuel.dev`), whose code is not public, to sign in, renew the tokens, receive the
+The app also uses the Wavyn server, whose code is not public, to sign in, renew the tokens, receive the
 Kick chat, share the history and look for updates. The streamer's Wavyn - APP sends the history too, unless they turn it off, so
 nothing is lost when no moderators are connected.
 

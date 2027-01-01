@@ -70,7 +70,7 @@ Son límites de las API de cada plataforma. Algunos detalles más:
 El perfil, los canales, los grupos, los ajustes y los tokens de tus cuentas se guardan en tu equipo, en
 `%APPDATA%\Wavyn-Moderation`. No se sincronizan entre equipos.
 
-La aplicación usa además el servidor de Wavyn (`bcknd.xtomanuel.dev`), cuyo código no es público, para iniciar sesión, renovar
+La aplicación usa además el servidor de Wavyn, cuyo código no es público, para iniciar sesión, renovar
 los tokens, recibir el chat de Kick, compartir el historial y buscar actualizaciones. El historial también lo envía la
 Wavyn - APP de quien emite, salvo que lo desactive, así que no se pierde aunque no haya moderadores conectados.
 
