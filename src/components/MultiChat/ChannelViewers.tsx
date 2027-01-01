@@ -8,17 +8,23 @@ import { Platform } from "@wavyn/core/shared/Platform";
 import type { Viewers } from "@wavyn/core/shared/PlatformViewers";
 
 import { signInUrl } from "@/lib/providers";
+import { usePlayingStream } from "@/lib/streamPlayer";
 import type { Channels } from "@/shared/Profile";
 
-/** Los espectadores de los canales del chat. */
+/** Los espectadores de los canales del chat. Al pedirlos, la cuenta sale entre quienes los moderan ahora. */
 export function useChannelViewers(channels: Channels) {
     const params = new URLSearchParams();
+    const { stream } = usePlayingStream();
 
     for (const platform of Object.values(Platform)) {
         const channel = channels[platform];
         // El de YouTube no lleva id: siempre es el de la propia cuenta
         if (channel) params.set(platform, channel.id || "own");
     }
+
+    if (channels.kick) params.set("kickLogin", channels.kick.login);
+    // A quien ve el directo aquí ya lo cuenta la plataforma
+    if (stream && channels[stream.platform]?.login === stream.channel.login) params.set("watching", stream.platform);
 
     return useViewers(`/api/viewers?${params}`);
 }

@@ -5,9 +5,10 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
+use reqwest::Method;
 use serde_json::{Value, json};
 
-use super::{KICK, TWITCH, kick, twitch, youtube};
+use super::{KICK, TWITCH, backend, kick, twitch, youtube};
 
 const KEPT: Duration = Duration::from_secs(25);
 const KEPT_YOUTUBE: Duration = Duration::from_secs(115);
@@ -69,6 +70,83 @@ pub async fn count(platform: &'static str, id: Option<&str>) -> Value {
     value
 }
 
+/// Tells the server of Wavyn that the account has the channels open, and adds to `counts` who else has them. `watching`, the
+/// platform whose stream is being watched here; `kick_login`, the name of the channel of Kick in its address.
+pub async fn add_moderators(
+    counts: &mut Value,
+    channels: &[(&'static str, &str)],
+    watching: Option<&str>,
+    kick_login: Option<&str>,
+) {
+    if channels.is_empty() {
+        return;
+    }
+    let list: Vec<Value> = channels
+        .iter()
+        .map(|(platform, id)| {
+            json!({ "platform": platform, "channelId": id, "watching": watching == Some(platform) })
+        })
+        .collect();
+    let body = json!({ "channels": list });
+    let found = match backend::call(Method::POST, "/presence", Some(body)).await {
+        Ok(found) => found,
+        Err(e) => {
+            tracing::debug!("[Viewers] Sin los moderadores: {e:#}");
+            return;
+        }
+    };
+    for (platform, id) in channels {
+        let mut users = Vec::new();
+        for user in found[platform].as_array().into_iter().flatten() {
+            // The server can't know who moderates on Kick
+            let trusted = *platform != KICK
+                || user["id"] == *id
+                || match kick_login {
+                    Some(login) => kick::user_moderates(login, user).await,
+                    None => false,
+                };
+            if trusted {
+                users.push(user.clone());
+            }
+        }
+        add_present(&mut counts[*platform], &users, id);
+    }
+}
+
+/// The ones who have the channel open in Wavyn - Moderation: they are in the list, and they count, unless they also watch
+/// the stream there (the platform already counts them).
+fn add_present(value: &mut Value, present: &[Value], channel_id: &str) {
+    if present.is_empty() {
+        return;
+    }
+    let extra = present
+        .iter()
+        .filter(|user| user["watching"] != true)
+        .count() as i64;
+    if value["live"] == true
+        && let Some(viewers) = value["viewers"].as_i64()
+    {
+        value["viewers"] = json!(viewers + extra);
+    }
+    let mods: Vec<Value> = present
+        .iter()
+        .map(|user| {
+            let role = if user["id"] == channel_id {
+                "broadcaster"
+            } else {
+                "moderator"
+            };
+            json!({
+                "id": user["id"],
+                "username": user["username"],
+                "displayName": user["displayName"],
+                "role": role,
+            })
+        })
+        .collect();
+    value["mods"] = json!(mods);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -79,5 +157,22 @@ mod tests {
         assert!(kept(YOUTUBE, false) > kept(YOUTUBE, true));
         assert!(kept(YOUTUBE, true) > kept(TWITCH, true));
         assert_eq!(kept(KICK, false), KEPT);
+    }
+
+    #[test]
+    fn who_moderates_counts() {
+        let present = [
+            json!({ "id": "1", "username": "canal", "displayName": "Canal", "watching": true }),
+            json!({ "id": "2", "username": "ana", "displayName": "Ana", "watching": false }),
+        ];
+        let mut live = json!({ "connected": true, "live": true, "viewers": 10 });
+        add_present(&mut live, &present, "1");
+        assert_eq!(live["viewers"], 11);
+        assert_eq!(live["mods"][0]["role"], "broadcaster");
+        assert_eq!(live["mods"][1]["role"], "moderator");
+        let mut offline = json!({ "connected": true, "live": false, "viewers": null });
+        add_present(&mut offline, &present, "1");
+        assert!(offline["viewers"].is_null());
+        assert_eq!(offline["mods"].as_array().unwrap().len(), 2);
     }
 }

@@ -3,7 +3,8 @@
 //! moderator, the API of the web answers better than from a server.
 
 use crate::i18n::tr;
-use std::time::Duration;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use reqwest::Method;
@@ -336,6 +337,30 @@ async fn member(channel: &str, username: &str) -> anyhow::Result<Value> {
         encode(username)
     ))
     .await
+}
+
+/// Who moderates each channel, by its name and the id of the user: it is asked every few minutes, not every time.
+static MODERATES: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
+
+/// If that user (`{ id, username }`) moderates the channel; not if it can't be known.
+pub async fn user_moderates(login: &str, user: &Value) -> bool {
+    let key = format!("{login}:{}", text(&user["id"]));
+    {
+        let mut known = MODERATES.lock().unwrap();
+        known.retain(|(_, at)| at.elapsed() < Duration::from_secs(5 * 60));
+        if known.iter().any(|(id, _)| *id == key) {
+            return true;
+        }
+    }
+    let moderates = member(login, &text(&user["username"]))
+        .await
+        .is_ok_and(|found| {
+            found["is_moderator"] == true && text(&found["id"]) == text(&user["id"])
+        });
+    if moderates {
+        MODERATES.lock().unwrap().push((key, Instant::now()));
+    }
+    moderates
 }
 
 /// If the account moderates the channel. The official API doesn't say it, so the one of the web of Kick is asked (public,

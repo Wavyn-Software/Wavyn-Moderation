@@ -655,7 +655,7 @@ async fn chat_command(bytes: Bytes) -> Response {
                 tr!("desktop.api.selectAtLeastOneChatTwitchOr"),
             ));
         }
-        Ok(json!({ "results": commands::run_command(&targets, &command).await }))
+        Ok(json!({ "results": commands::run_command(&targets, &command, body["text"].as_str()).await }))
     })
     .await
 }
@@ -1081,7 +1081,8 @@ async fn twitch_poll_update(bytes: Bytes) -> Response {
     .await
 }
 
-/// The viewers of the channels (`?twitch=<id>&kick=<id>&youtube=<id>`).
+/// The viewers of the channels (`?twitch=<id>&kick=<id>&youtube=<id>`), with who else moderates them now. `watching`, the
+/// platform whose stream is being watched in the app; `kickLogin`, the name of the channel of Kick.
 async fn viewers(Query(query): Params) -> Response {
     respond(async move {
         let id = |platform: &str| {
@@ -1095,7 +1096,18 @@ async fn viewers(Query(query): Params) -> Response {
             viewer_counts::count(KICK, id("kick")),
             viewer_counts::count(YOUTUBE, id("youtube")),
         );
-        Ok(json!({ "twitch": twitch, "kick": kick, "youtube": youtube }))
+        let mut counts = json!({ "twitch": twitch, "kick": kick, "youtube": youtube });
+        let channels: Vec<(&'static str, &str)> = [TWITCH, KICK]
+            .into_iter()
+            .filter_map(|platform| {
+                id(platform)
+                    .filter(|id| id.bytes().all(|b| b.is_ascii_digit()))
+                    .map(|id| (platform, id))
+            })
+            .collect();
+        viewer_counts::add_moderators(&mut counts, &channels, id("watching"), id("kickLogin"))
+            .await;
+        Ok(counts)
     })
     .await
 }
