@@ -148,11 +148,12 @@ jobs:
                   echo "✅ README.md actualizado con la versión $new_version"
 
             # ============================================================
-            # CHANGELOG.JSON
+            # CHANGELOG
             # ============================================================
 
             # En todos los idiomas: en español, el asunto de cada commit; en inglés, su línea `Changelog-en: ...`
-            - name: Actualizar CHANGELOG.json
+            # Un archivo por serie: changelog/1.9.json, y la lista en changelog/index.json
+            - name: Actualizar el changelog
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
               id: changelog
               env:
@@ -190,10 +191,11 @@ jobs:
                       echo "✅ package.json añadido al commit"
                   fi
 
-                  if [ -f CHANGELOG.json ] && ! git diff --quiet CHANGELOG.json; then
-                      git add CHANGELOG.json
-                      changed_files="$changed_files CHANGELOG.json"
-                      echo "✅ CHANGELOG.json añadido al commit"
+                  # También los archivos nuevos: la primera versión de una serie crea el suyo
+                  if [ -n "$(git status --porcelain -- changelog)" ]; then
+                      git add changelog
+                      changed_files="$changed_files changelog"
+                      echo "✅ changelog añadido al commit"
                   fi
 
                   if [ -f README.md ] && ! git diff --quiet README.md docs/readme; then
@@ -251,44 +253,24 @@ jobs:
             # RELEASE
             # ============================================================
 
+            # Con los cambios de la versión, en inglés y en español
             - name: Crear la release de GitHub
               if: steps.check_org.outputs.proceed == 'true' && steps.version_type.outputs.bump_type != 'skip'
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  NEW_VERSION: ${{ steps.bump_version.outputs.new_version }}
+                  RELEASE_NOTES: ${{ steps.changelog.outputs.release_notes }}
               run: |
-                  new_version="${{ steps.bump_version.outputs.new_version }}"
-                  bump_type="${{ steps.version_type.outputs.bump_type }}"
+                  new_version="$NEW_VERSION"
 
-                  case "$bump_type" in
-                    major)
-                      release_type="🚨 MAJOR"
-                      change_type="Cambios incompatibles"
-                      ;;
-
-                    minor)
-                      release_type="✨ MINOR"
-                      change_type="Novedades"
-                      ;;
-
-                    *)
-                      release_type="🔧 PATCH"
-                      change_type="Correcciones y mejoras"
-                      ;;
-                  esac
-
-                  release_body="🎉 Versión automática - $release_type"$'\n\n'"Esta versión se ha generado sola al subir a la rama dev."$'\n\n'"**Tipo de cambio:** $change_type"$'\n'"**Commit:** ${{ github.sha }}"$'\n'"**Autor:** @${{ github.actor }}"
-
-                  curl -L \
+                  jq -n --arg version "$new_version" --arg body "$RELEASE_NOTES" \
+                    '{tag_name: "v\($version)", name: "v\($version)", body: $body, draft: false, prerelease: false}' |
+                  curl -fsSL \
                     -X POST \
                     -H "Accept: application/vnd.github+json" \
-                    -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                    -H "Authorization: Bearer $GITHUB_TOKEN" \
                     -H "X-GitHub-Api-Version: 2022-11-28" \
-                    "https://api.github.com/repos/${{ github.repository }}/releases" \
-                    -d "{
-                      \"tag_name\": \"v$new_version\",
-                      \"name\": \"Versión $new_version\",
-                      \"body\": $(echo "$release_body" | jq -Rs .),
-                      \"draft\": false,
-                      \"prerelease\": false,
-                      \"generate_release_notes\": true
-                    }"
+                    "https://api.github.com/repos/$GITHUB_REPOSITORY/releases" \
+                    -d @- > /dev/null
 
                   echo "✅ Release de GitHub creada para la versión $new_version"

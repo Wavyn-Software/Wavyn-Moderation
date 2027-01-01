@@ -1,0 +1,38 @@
+[
+  {
+    "version": "0.3.3",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.3.3\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(sentry): si la aplicación falla, el error se envía a Sentry para poder corregirlo",
+    "date": "2026-12-29",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.3.3\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(sentry): if the app fails, the error is sent to Sentry so it can be fixed"
+    }
+  },
+  {
+    "version": "0.3.2",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.3.2\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(multi-chat): selector de emotes al escribir, con los de 7TV y los de Twitch, del canal y de todos; el chat es el mismo que el de Wavyn - APP, desde Wavyn-Core",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.3.2\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(multi-chat): emote picker when writing, with the 7TV and Twitch emotes, from the channel and for everyone; the chat is the same as the one in Wavyn - APP, from Wavyn-Core"
+    }
+  },
+  {
+    "version": "0.3.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.3.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(actualización): el último cambio de la página de actualización sale en el idioma elegido",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.3.1\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(update): the latest change on the update page is shown in the chosen language"
+    }
+  },
+  {
+    "version": "0.3.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.3.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat: la aplicación, el instalador y el changelog, en español e inglés; el idioma se elige al instalar y en los ajustes",
+    "date": "2026-12-28",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.3.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat: the app, the installer and the changelog in Spanish and English; the language is chosen when installing and in the settings"
+    }
+  }
+]
