@@ -161,6 +161,10 @@ variables from `.env`: `WAVYN_APP_GITHUB_TOKEN`, `WAVYN_APP_SFTP_*`, `WAVYN_MODE
 
 </details>
 
+## Use of AI
+
+The initial code of Wavyn was written by hand. Since then, it has been refactored, improved and optimized using AI.
+
 ## License
 
 [GPL-3.0](LICENSE). The Wavyn name and logo, and the images and trademarks of other platforms (Twitch bits and Kick badges, for
