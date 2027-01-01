@@ -2,6 +2,7 @@
 //! modes, the polls... (src/.server/twitch.ts of the web).
 
 use crate::i18n::tr;
+use std::collections::HashSet;
 use std::time::Duration;
 
 use reqwest::Method;
@@ -1162,7 +1163,39 @@ pub async fn get_unban_requests(channel_id: &str) -> anyhow::Result<Vec<Value>> 
         .collect())
 }
 
-/// Who is in the chat of the channel, also without writing, or `needsReconnect` without the permission.
+/// The ids of a list of users of the own channel (its moderators or its VIPs). Empty if it can't be known: the list of who
+/// is in the chat is still worth it.
+async fn members(path: &str, channel_id: &str) -> HashSet<String> {
+    let mut ids = HashSet::new();
+    let mut after: Option<String> = None;
+    for _ in 0..10 {
+        let mut query = vec![
+            ("broadcaster_id", channel_id.to_string()),
+            ("first", "100".to_string()),
+        ];
+        if let Some(cursor) = &after {
+            query.push(("after", cursor.clone()));
+        }
+        match get(path, &query).await {
+            Ok(page) => {
+                ids.extend(page.data.iter().map(|user| text(&user["user_id"])));
+                after = page.cursor;
+            }
+            Err(e) => {
+                tracing::warn!("[Viewers] {path}: {e:#}");
+                break;
+            }
+        }
+        if after.is_none() {
+            break;
+        }
+    }
+    ids
+}
+
+/// Who is in the chat of the channel, also without writing, and what they are in it, or `needsReconnect` without the
+/// permission. Twitch only says who moderates and who is VIP to the owner of the channel: in the others, only the account
+/// is known to moderate.
 pub async fn get_chatters(channel_id: &str) -> anyhow::Result<Value> {
     if !get_scopes()
         .await?
@@ -1171,6 +1204,35 @@ pub async fn get_chatters(channel_id: &str) -> anyhow::Result<Value> {
     {
         return Ok(json!({ "needsReconnect": true }));
     }
+    let account = accounts::account_id(TWITCH).await?;
+    let (users, (moderators, vips)) = tokio::join!(load_chatters(channel_id), async {
+        if account == channel_id {
+            tokio::join!(
+                members("/moderation/moderators", channel_id),
+                members("/channels/vips", channel_id)
+            )
+        } else {
+            (HashSet::from([account.clone()]), HashSet::new())
+        }
+    });
+    let mut users = users?;
+    for user in &mut users {
+        let id = user["id"].as_str().unwrap_or_default();
+        let role = if id == channel_id {
+            "broadcaster"
+        } else if moderators.contains(id) {
+            "moderator"
+        } else if vips.contains(id) {
+            "vip"
+        } else {
+            continue;
+        };
+        user["role"] = json!(role);
+    }
+    Ok(json!({ "users": users }))
+}
+
+async fn load_chatters(channel_id: &str) -> anyhow::Result<Vec<Value>> {
     let base = moderator(channel_id).await?;
     let mut users = Vec::new();
     let mut after: Option<String> = None;
@@ -1194,7 +1256,7 @@ pub async fn get_chatters(channel_id: &str) -> anyhow::Result<Value> {
             break;
         }
     }
-    Ok(json!({ "users": users }))
+    Ok(users)
 }
 
 /// Accepts (unbans the user) or rejects an unban request, with an optional answer.

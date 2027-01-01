@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.8.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.8.0\n2 cambios: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): /say sale deshabilitado, con su motivo, cuando no se puede usar\n- feat(chat): la lista de espectadores, por secciones: streamer, bots, moderadores, VIP y espectadores",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.8.0\n2 changes: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(chat): /say is shown disabled, with the reason, when it can't be used\n- feat(chat): the list of viewers, by sections: streamer, bots, moderators, VIPs and viewers"
+    }
+  }
+]
