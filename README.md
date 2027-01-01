@@ -12,7 +12,7 @@ Moderate the Twitch, Kick and YouTube channels of other streamers from a single 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-green?style=for-the-badge)](LICENSE)
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-3978f6?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nI2ZmZic%2BPHBhdGggZD0nTTAgMGgxMXYxMUgwek0xMyAwaDExdjExSDEzek0wIDEzaDExdjExSDB6TTEzIDEzaDExdjExSDEzeicvPjwvc3ZnPg%3D%3D&logoColor=white)](https://bcknd.xtomanuel.dev/wavyn-moderation/download)
-[![Changes in each version](https://img.shields.io/badge/Changes_in_each_version-30363d?style=for-the-badge&logo=keepachangelog&logoColor=white)](CHANGELOG.json)
+[![Changes in each version](https://img.shields.io/badge/Changes_in_each_version-30363d?style=for-the-badge&logo=keepachangelog&logoColor=white)](https://github.com/Wavyn-Software/Wavyn-Moderation/releases)
 [![Report a problem](https://img.shields.io/badge/Report_a_problem-c93c37?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Wavyn-Software/Wavyn-Moderation/issues)
 
 </div>
