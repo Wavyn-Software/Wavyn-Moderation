@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.5.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.5.1\n3 cambios: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(multi-chat): los avisos sin mensaje, como una raid, son solo su línea, con un diseño mejor\n- fix(multi-chat): el selector de emotes se cierra al pulsar fuera y al enviar, sin volver a abrirse\n\n💄 Estilo:\n- style(desktop): formato de rustfmt",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.5.1\n3 changes: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(multi-chat): the notices without a message, such as a raid, are only their line, with a better design\n- fix(multi-chat): the emote picker closes when clicking outside and when sending, without opening again\n\n💄 Style:\n- style(desktop): rustfmt formatting"
+    }
+  },
+  {
     "version": "0.5.0",
     "type": "minor",
     "description": "# ✨ MINOR: versión 0.5.0\n3 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(privacidad): elegir si se envían los errores, en el instalador y en los ajustes\n\n🐛 Correcciones:\n- fix(páginas): la barra de desplazamiento no estrecha el contenido si hay sitio a los lados\n\n🔧 Mantenimiento:\n- build(instalador): firma de los instaladores con GitHub Actions y SignPath, preparada",
