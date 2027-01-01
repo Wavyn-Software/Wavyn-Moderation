@@ -14,13 +14,14 @@ use serde::{Deserialize, Serialize};
 use tao::dpi::{LogicalPosition, LogicalSize, PhysicalPosition, PhysicalSize};
 use tao::event::WindowEvent;
 use tao::event_loop::EventLoopWindowTarget;
-use tao::platform::windows::IconExtWindows;
+use tao::platform::windows::{IconExtWindows, WindowExtWindows};
 use tao::window::{Icon, Window, WindowBuilder, WindowId};
 use wry::{
     NewWindowResponse, PageLoadEvent, RGBA, Rect, WebContext, WebView, WebViewBuilder,
     WebViewExtWindows,
 };
 
+use crate::restart::WindowState;
 use crate::winsys;
 
 /// The icon of the exe (build.rs, winresource): resource 1.
@@ -97,6 +98,19 @@ pub fn placement_file(user_data: &Path) -> PathBuf {
     user_data.join("window.json")
 }
 
+/// Where the window is and how big, as a normal one.
+fn current_placement(window: &Window) -> Option<Placement> {
+    let position = window.outer_position().ok()?;
+    let size = window.inner_size();
+    Some(Placement {
+        x: position.x,
+        y: position.y,
+        width: size.width,
+        height: size.height,
+        maximized: false,
+    })
+}
+
 /// The place saved, if a screen still shows its top left corner (not one disconnected since).
 pub fn saved_placement<T>(file: &Path, target: &EventLoopWindowTarget<T>) -> Option<Placement> {
     let text = std::fs::read_to_string(file).ok()?;
@@ -140,6 +154,8 @@ pub fn build_window<T>(
 
 struct Open {
     window: Rc<Window>,
+    /// Opened minimized (show_minimized) and not restored yet: tao doesn't know that it is on screen.
+    opened_minimized: Cell<bool>,
     /// The page and the bar: each one reaches the other through these (Weak in their handlers, so they are freed).
     page: Rc<OnceCell<WebView>>,
     toolbar: Rc<OnceCell<WebView>>,
@@ -278,6 +294,8 @@ pub struct AppWindow {
     placement_file: PathBuf,
     context: WebContext,
     open: Option<Open>,
+    /// The last place of the window when it was neither minimized nor maximized.
+    restored: Option<Placement>,
 }
 
 pub fn icon() -> Option<Icon> {
@@ -370,6 +388,57 @@ pub fn web_context(user_data: &Path) -> WebContext {
     WebContext::new(Some(user_data.join("WebView2")))
 }
 
+/// Puts a hidden window in the taskbar, without showing it before nor taking the focus. Restoring it, it is maximized if
+/// it was before.
+fn show_minimized(window: &Window) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetWindowPlacement, SW_SHOWMINIMIZED, SetWindowPlacement, WINDOWPLACEMENT,
+        WPF_RESTORETOMAXIMIZED,
+    };
+    let hwnd = HWND(window.hwnd() as *mut _);
+    let mut placement = WINDOWPLACEMENT {
+        length: size_of::<WINDOWPLACEMENT>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: the window is alive, on its thread, and the structure has its length
+    let result = unsafe {
+        GetWindowPlacement(hwnd, &mut placement).and_then(|()| {
+            placement.showCmd = SW_SHOWMINIMIZED.0 as u32;
+            if window.is_maximized() {
+                placement.flags |= WPF_RESTORETOMAXIMIZED;
+            }
+            SetWindowPlacement(hwnd, &placement)
+        })
+    };
+    if let Err(e) = result {
+        tracing::warn!("No se pudo abrir la ventana minimizada: {e}");
+        bring_to_front(window);
+    }
+}
+
+/// Whether Windows has the window maximized, or will when it is restored. tao forgets it when minimizing it, and when
+/// maximizing it, it only knows after the window has moved.
+fn is_maximized(window: &Window) -> bool {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetWindowPlacement, IsIconic, IsZoomed, WINDOWPLACEMENT, WPF_RESTORETOMAXIMIZED,
+    };
+    let hwnd = HWND(window.hwnd() as *mut _);
+    let mut placement = WINDOWPLACEMENT {
+        length: size_of::<WINDOWPLACEMENT>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: the window is alive, and the structure has its length
+    unsafe {
+        if !IsIconic(hwnd).as_bool() {
+            return IsZoomed(hwnd).as_bool();
+        }
+        GetWindowPlacement(hwnd, &mut placement).is_ok()
+            && placement.flags.contains(WPF_RESTORETOMAXIMIZED)
+    }
+}
+
 fn bring_to_front(window: &Window) {
     if window.is_minimized() {
         window.set_minimized(false);
@@ -387,6 +456,7 @@ impl AppWindow {
             placement_file: placement_file(user_data),
             context: web_context(user_data),
             open: None,
+            restored: None,
         }
     }
 
@@ -415,7 +485,7 @@ impl AppWindow {
             return;
         }
         let url = url.unwrap_or(&self.home).to_string();
-        match self.create(target, &url, mark.clone()) {
+        match self.create(target, &url, mark.clone(), false) {
             Ok(open) => self.open = Some(open),
             Err(e) => {
                 tracing::error!("No se pudo abrir la ventana: {e}");
@@ -428,11 +498,49 @@ impl AppWindow {
         }
     }
 
+    /// The window as it was before restarting the app.
+    pub fn reopen<T>(
+        &mut self,
+        target: &EventLoopWindowTarget<T>,
+        url: Option<&str>,
+        minimized: bool,
+    ) {
+        if !minimized || self.open.is_some() {
+            self.show(target, url, None);
+            return;
+        }
+        let url = url.unwrap_or(&self.home).to_string();
+        match self.create(target, &url, None, true) {
+            Ok(open) => self.open = Some(open),
+            Err(e) => tracing::error!("No se pudo abrir la ventana: {e}"),
+        }
+    }
+
+    /// How the window is now, and its page (only the ones of the app), to open it the same way after restarting.
+    pub fn state(&self) -> WindowState {
+        let Some(open) = &self.open else {
+            return WindowState::Closed;
+        };
+        let url = open.page().and_then(|page| page.url().ok()).filter(|url| {
+            reqwest::Url::parse(url).is_ok_and(|url| {
+                self.toolbar
+                    .own_origins
+                    .contains(&url.origin().ascii_serialization())
+            })
+        });
+        if open.window.is_minimized() {
+            WindowState::Minimized(url)
+        } else {
+            WindowState::Open(url)
+        }
+    }
+
     fn create<T>(
         &mut self,
         target: &EventLoopWindowTarget<T>,
         url: &str,
         mark: Option<PathBuf>,
+        minimized: bool,
     ) -> anyhow::Result<Open> {
         let placement = saved_placement(&self.placement_file, target);
         let window = Rc::new(build_window(target, &self.title, placement, DEFAULT_SIZE)?);
@@ -497,11 +605,14 @@ impl AppWindow {
 
         let open = Open {
             window,
+            opened_minimized: Cell::new(minimized),
             page: page_cell,
             toolbar: toolbar_cell,
         };
         open.layout();
-        if !handing_over {
+        if minimized {
+            show_minimized(&open.window);
+        } else if !handing_over {
             bring_to_front(&open.window);
             if let Some(page) = open.page() {
                 let _ = page.focus();
@@ -519,8 +630,30 @@ impl AppWindow {
         };
         match event {
             WindowEvent::CloseRequested => self.close(),
-            WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => open.layout(),
+            WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
+                open.layout();
+                if open.opened_minimized.get() && !open.window.is_minimized() {
+                    open.opened_minimized.set(false);
+                    open.window.set_visible(true);
+                }
+                self.remember_restored();
+            }
+            WindowEvent::Moved(_) => self.remember_restored(),
             _ => {}
+        }
+    }
+
+    /// Keeps the place of the window while it is a normal one: minimized or maximized, it isn't known.
+    fn remember_restored(&mut self) {
+        let Some(window) = self.open.as_ref().map(|open| open.window.clone()) else {
+            return;
+        };
+        if window.is_visible()
+            && !window.is_minimized()
+            && !is_maximized(&window)
+            && let Some(placement) = current_placement(&window)
+        {
+            self.restored = Some(placement);
         }
     }
 
@@ -540,12 +673,13 @@ impl AppWindow {
     }
 
     fn save_placement(&self, window: &Window) {
-        let maximized = window.is_maximized();
-        // Minimized or maximized, the size and position are the ones it had before: the restored ones aren't known, so
-        // the last ones saved are kept
-        let previous = std::fs::read_to_string(&self.placement_file)
-            .ok()
-            .and_then(|text| serde_json::from_str::<Placement>(&text).ok());
+        let maximized = is_maximized(window);
+        // Minimized or maximized, the size and position are the ones it had before (or the last ones saved)
+        let previous = self.restored.or_else(|| {
+            std::fs::read_to_string(&self.placement_file)
+                .ok()
+                .and_then(|text| serde_json::from_str::<Placement>(&text).ok())
+        });
         let placement = match (window.is_minimized() || maximized, previous) {
             (true, Some(previous)) => Placement {
                 maximized,
@@ -553,16 +687,12 @@ impl AppWindow {
             },
             (true, None) if !maximized => return,
             _ => {
-                let Ok(position) = window.outer_position() else {
+                let Some(placement) = current_placement(window) else {
                     return;
                 };
-                let size = window.inner_size();
                 Placement {
-                    x: position.x,
-                    y: position.y,
-                    width: size.width,
-                    height: size.height,
                     maximized,
+                    ..placement
                 }
             }
         };

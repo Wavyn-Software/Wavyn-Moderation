@@ -6,6 +6,8 @@
 mod app;
 mod i18n;
 mod instance;
+#[path = "../../node_modules/@wavyn/core/desktop/restart.rs"]
+mod restart;
 mod server;
 #[path = "../../node_modules/@wavyn/core/desktop/setup.rs"]
 mod setup;
@@ -95,6 +97,12 @@ fn main() {
         setup::update(installer.into(), app);
     }
 
+    // Restarted from the tray: the previous process has to end first (it still has the mutex and the ports)
+    let reopened = restart::Reopen::from_args(&argv);
+    if let Some(reopened) = &reopened {
+        reopened.wait_for_previous();
+    }
+
     if !instance::acquire(dev) {
         tracing::info!(
             "Wavyn ya está ejecutándose: se pasan los argumentos a la instancia abierta."
@@ -133,7 +141,7 @@ fn main() {
 
     let mut tray = None;
     let mut window = window::AppWindow::new(
-        winsys::APP_NAME,
+        &winsys::shown_name(dev),
         app::LOCAL_URL,
         &app.paths.user_data,
         window::Toolbar {
@@ -179,12 +187,17 @@ fn main() {
                     window.save_now();
                     let _ = saved.send(());
                 }
+                UiEvent::ReopenWindow { url, minimized } => {
+                    window.reopen(target, url.as_deref(), minimized)
+                }
                 UiEvent::CloseWindow => window.close(),
                 UiEvent::Menu(id) => tray::on_menu(&app, &id),
                 UiEvent::Tray(event) => tray::on_tray(&app, &event),
                 UiEvent::Quit => {
+                    let state = window.state();
                     window.close();
                     tray.take();
+                    app.open_restarted(state);
                     // The server is closed by App::shutdown
                     std::process::exit(0);
                 }
