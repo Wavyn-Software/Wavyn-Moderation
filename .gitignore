@@ -4,7 +4,6 @@ build
 *.tsbuildinfo
 *.log
 .DS_Store
-.vercel
 
 # variables de entorno
 .env*

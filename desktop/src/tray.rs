@@ -8,7 +8,7 @@ use tray_icon::menu::{IconMenuItem, Menu, MenuId, PredefinedMenuItem};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 use crate::app::{App, UPDATE_PAGE_URL};
-use crate::winsys::APP_NAME;
+use crate::winsys::shown_name;
 
 const OPEN: &str = "open";
 /// The name of the app at the top: enabled, because Windows draws the icon of a disabled item in grey. It opens the app.
@@ -164,7 +164,7 @@ fn build_menu(app: &App) -> Menu {
     let _ = menu.append(&menu_item(
         app,
         TITLE,
-        APP_NAME,
+        &shown_name(app.dev),
         "Wavyn-Moderation.png",
         true,
     ));
@@ -221,9 +221,9 @@ fn build_menu(app: &App) -> Menu {
 
 fn tooltip(app: &App) -> String {
     if app.available_version().is_some() {
-        tr!("desktop.app.updateAvailable", name = APP_NAME)
+        tr!("desktop.app.updateAvailable", name = shown_name(app.dev))
     } else {
-        APP_NAME.to_string()
+        shown_name(app.dev)
     }
 }
 

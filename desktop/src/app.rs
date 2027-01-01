@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as StdMutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use crate::restart::{Reopen, WindowState};
 use crate::server;
 use crate::update;
 use crate::winsys::{self, APP_NAME, NOTIFICATION_PROTOCOL, escape_xml, icon_uri};
@@ -38,6 +39,11 @@ pub enum UiEvent {
     },
     /// Keep where the window is (the window of the updater takes its place), and say so.
     SaveWindowPlacement(std::sync::mpsc::Sender<()>),
+    /// Show the window as it was before restarting: on its page, and minimized if it was.
+    ReopenWindow {
+        url: Option<String>,
+        minimized: bool,
+    },
     /// Close the window at once (the one of the updater is on screen in its place).
     CloseWindow,
     Quit,
@@ -109,6 +115,8 @@ pub struct App {
     port_action_selected: AtomicBool,
     port_toast: StdMutex<Option<windows::UI::Notifications::ToastNotification>>,
     sentry: StdMutex<Option<sentry::ClientInitGuard>>,
+    /// The app opens again when it closes (restart.rs).
+    restarting: AtomicBool,
 }
 
 fn now_ms() -> u128 {
@@ -162,6 +170,7 @@ impl App {
             port_action_selected: AtomicBool::new(false),
             port_toast: StdMutex::new(None),
             sentry: StdMutex::new(None),
+            restarting: AtomicBool::new(false),
         })
     }
 
@@ -280,7 +289,19 @@ impl App {
 
         // Opened from a notification left in the Action Center while the app wasn't running: that page is opened instead
         let mut updated = false;
-        if !self.handle_protocol_args(&argv) {
+        let reopened = Reopen::from_args(&argv);
+        if let Some(reopened) = &reopened {
+            // Restarted from the tray: the window as it was (none, if the app was only in the tray)
+            match &reopened.window {
+                WindowState::Closed => {}
+                WindowState::Minimized(url) | WindowState::Open(url) => {
+                    self.send_ui(UiEvent::ReopenWindow {
+                        url: url.clone(),
+                        minimized: matches!(reopened.window, WindowState::Minimized(_)),
+                    });
+                }
+            }
+        } else if !self.handle_protocol_args(&argv) {
             updated = self.consume_update_marker();
             if updated {
                 // The window of the updater stays until this one is on screen: on the page of the updates, which says
@@ -303,6 +324,8 @@ impl App {
 
         self.start_sentry();
         let app = self.clone();
+        // Restarting is not opening Wavyn: an update isn't installed
+        let updated = updated || reopened.is_some();
         self.spawn_task(async move {
             app.updates_on_start(updated).await;
         });
@@ -690,14 +713,26 @@ impl App {
 
     // ── Tray actions ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// The server restarts its services (the connections to Twitch, Kick, StreamElements...).
+    /// Closes the app and opens it again with its window as it is. In a thread of its own: closing the server takes a
+    /// while, and the window goes on until then.
     pub fn menu_restart(self: &Arc<Self>) {
-        self.runtime.spawn(async move {
-            tracing::info!("Reiniciando la aplicación...");
-            if let Err(e) = server::restart().await {
-                tracing::error!("Error reiniciando la aplicación: {e}");
-            }
-        });
+        if self.shutting_down.load(Ordering::SeqCst) || self.restarting.swap(true, Ordering::SeqCst)
+        {
+            return;
+        }
+        tracing::info!("Reiniciando la aplicación...");
+        let app = self.clone();
+        std::thread::spawn(move || app.shutdown());
+    }
+
+    /// Restarting, with everything closed: the new process, which waits for this one to end.
+    pub fn open_restarted(&self, window: WindowState) {
+        if !self.restarting.load(Ordering::SeqCst) {
+            return;
+        }
+        if let Err(e) = Reopen::new(window).open(self.dev, self.vite) {
+            tracing::error!("No se pudo volver a abrir la aplicación: {e}");
+        }
     }
 
     pub fn menu_check_updates(self: &Arc<Self>) {

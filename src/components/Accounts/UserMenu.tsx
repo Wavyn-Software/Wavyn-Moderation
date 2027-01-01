@@ -9,6 +9,7 @@ import { useToast } from "@wavyn/core/toast/ToastContext";
 import useDropdownPosition from "@wavyn/core/hooks/useDropdownPosition";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { t } from "@wavyn/core/i18n";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import type { Profile } from "@/shared/Profile";
 
 /** Tu perfil en la cabecera del inicio: un menú con «Perfil», «Ajustes» y «Cerrar sesión». */
@@ -156,7 +157,10 @@ export default function UserMenu({ profile }: Readonly<{ profile: Profile }>) {
                             onClick={() => void signOut()}
                         >
                             <LogOut size={14} />
-                            {signingOut ? t("moderation.userMenu.signingOut") : t("moderation.userMenu.signOut")}
+                            <StableLabel
+                                options={[t("moderation.userMenu.signOut"), t("moderation.userMenu.signingOut")]}
+                                current={signingOut ? 1 : 0}
+                            />
                         </button>
                     </div>,
                     document.body

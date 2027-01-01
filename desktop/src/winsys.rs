@@ -16,6 +16,16 @@ use winreg::RegKey;
 use winreg::enums::HKEY_CURRENT_USER;
 
 pub const APP_NAME: &str = "Wavyn - Moderation";
+
+/// The name in the tray and in the title of the window: in development it says so, not to mistake it for the installed
+/// app when both are open.
+pub fn shown_name(dev: bool) -> String {
+    if dev {
+        format!("{APP_NAME} (DEV)")
+    } else {
+        APP_NAME.to_string()
+    }
+}
 pub const APP_USER_MODEL_ID: &str = "com.xtomanuel.wavyn-moderation";
 /// The buttons of the notifications (and clicking them) open wavyn-moderation://notification/<action>.
 pub const NOTIFICATION_PROTOCOL: &str = "wavyn-moderation";

@@ -164,13 +164,6 @@ pub async fn shutdown() {
     tracing::info!("Aplicación detenida.");
 }
 
-/// Closes and starts again what runs in the background (the menu of the tray).
-pub async fn restart() -> anyhow::Result<()> {
-    tracing::info!("Reiniciando aplicación...");
-    STARTED.store(false, Ordering::SeqCst);
-    initialize().await
-}
-
 /// Installs the downloaded update (`version`, the one the page shows): the desktop app closes everything and its
 /// updater runs the installer.
 pub fn install_update(version: Option<&str>) -> anyhow::Result<PathBuf> {

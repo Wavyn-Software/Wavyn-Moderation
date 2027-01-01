@@ -6,6 +6,7 @@ import { useState } from "react";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { useToast } from "@wavyn/core/toast/ToastContext";
 import ConfirmModal from "@wavyn/core/components/ui/ConfirmModal";
+import StableLabel from "@wavyn/core/components/ui/StableLabel";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { t } from "@wavyn/core/i18n";
 import { PROVIDER_DESCRIPTIONS, PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
@@ -135,10 +136,14 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                                         title={t("moderation.accountsSection.showThisAccountsNameAndImage")}
                                         onClick={() => void showInProfile(provider)}
                                     >
-                                        <UserRound size={14} />
-                                        {choosing === provider
-                                            ? t("moderation.accountsSection.changing")
-                                            : t("moderation.accountsSection.useOnProfile")}
+                                        <StableLabel
+                                            icon={<UserRound size={14} />}
+                                            options={[
+                                                t("moderation.accountsSection.useOnProfile"),
+                                                t("moderation.accountsSection.changing")
+                                            ]}
+                                            current={choosing === provider ? 1 : 0}
+                                        />
                                     </button>
                                 )}
 
@@ -173,6 +178,7 @@ export default function AccountsSection({ profile, onChange }: Readonly<Props>) 
                 title={t("moderation.accountsSection.unlink2", { value: unlinking ? PROVIDER_LABELS[unlinking.provider] : "" })}
                 message={t("moderation.accountsSection.youWillNoLongerBeAble", { value: unlinking?.displayName ?? "" })}
                 confirmText={t("moderation.accountsSection.unlink")}
+                confirmIcon={Unlink}
                 loadingText={t("moderation.accountsSection.unlinking")}
                 loading={loading}
                 onConfirm={() => void unlink()}
