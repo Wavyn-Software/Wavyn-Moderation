@@ -257,6 +257,7 @@ impl App {
 
     /// The server, the page, the tray and the updates, with the ports free.
     async fn launch(self: Arc<Self>, listeners: Vec<tokio::net::TcpListener>, argv: Vec<String>) {
+        crate::errors::start(self.dev);
         if let Err(e) = server::bootstrap(Box::new(DesktopHost(self.clone()))) {
             self.fail_to_start(&tr!("desktop.app.couldntOpenTheDatabase", error = e));
             return;
@@ -345,6 +346,8 @@ impl App {
         options.release = Some(format!("wavyn-moderation@{}", self.version).into());
         options.environment = Some("production".into());
         options.server_name = Some("desktop".into());
+        // Turned off in the settings, from that moment
+        options.before_send = Some(Arc::new(crate::errors::filter));
         let guard = sentry::init(options);
         *self.sentry.lock().unwrap() = Some(guard);
     }

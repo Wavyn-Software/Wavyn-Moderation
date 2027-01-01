@@ -12,8 +12,9 @@ import { t } from "@wavyn/core/i18n";
 const AUTO_START = "application.auto_start";
 const AUTO_DOWNLOAD = "application.auto_download_updates";
 const UPDATE_ON_START = "application.update_on_start";
+const SEND_ERRORS = "application.send_errors";
 
-type SettingKey = typeof AUTO_START | typeof AUTO_DOWNLOAD | typeof UPDATE_ON_START;
+type SettingKey = typeof AUTO_START | typeof AUTO_DOWNLOAD | typeof UPDATE_ON_START | typeof SEND_ERRORS;
 type AppSettings = Record<SettingKey, boolean>;
 
 const OPTIONS: { key: SettingKey; title: string; description: string }[] = [
@@ -43,6 +44,15 @@ const OPTIONS: { key: SettingKey; title: string; description: string }[] = [
         get description() {
             return t("update.updateOnStartDescription");
         }
+    },
+    {
+        key: SEND_ERRORS,
+        get title() {
+            return t("settings.sendErrors");
+        },
+        get description() {
+            return t("settings.sendErrorsDescription");
+        }
     }
 ];
 
@@ -61,7 +71,8 @@ export default function AppSettingsSection() {
                 setSettings({
                     [AUTO_START]: isOn(AUTO_START),
                     [AUTO_DOWNLOAD]: isOn(AUTO_DOWNLOAD),
-                    [UPDATE_ON_START]: isOn(UPDATE_ON_START)
+                    [UPDATE_ON_START]: isOn(UPDATE_ON_START),
+                    [SEND_ERRORS]: isOn(SEND_ERRORS)
                 });
             })
             .catch((error: unknown) => {
