@@ -75,6 +75,18 @@ los tokens, recibir el chat de Kick, compartir el historial y buscar actualizaci
 Wavyn - APP de quien emite, salvo que lo desactive, así que no se pierde aunque no haya moderadores conectados.
 
 Si la aplicación falla, envía el error a [Sentry](https://sentry.io/), con su versión y la de Windows, para poder corregirlo.
+Se puede desactivar al instalarla o en los ajustes.
+
+## Política de firma de código
+
+Los instaladores todavía no van firmados, así que Windows puede mostrar un aviso al abrirlos. Lo estamos preparando: firma de
+código gratuita de [SignPath.io](https://about.signpath.io), con certificado de [SignPath Foundation](https://signpath.org).
+
+- Solo se firma lo que [GitHub Actions](../../.github/workflows/installer.yml) compila con el código de este repositorio.
+- Autores y revisores: [los miembros de Wavyn Software](https://github.com/orgs/Wavyn-Software/people).
+- Quién aprueba las firmas: [los propietarios de Wavyn Software](https://github.com/orgs/Wavyn-Software/people?query=role%3Aowner).
+  Aprueban cada versión a mano.
+- Privacidad: lo que la aplicación guarda y envía está en [Tus datos](#tus-datos).
 
 ## Desarrollo
 

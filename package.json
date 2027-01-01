@@ -15,7 +15,8 @@
         "typecheck": "react-router typegen && tsc --noEmit",
         "desktop:dev": "node scripts/desktop-dev.mjs",
         "desktop:package": "node scripts/package-desktop.mjs",
-        "desktop:dist": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && node scripts/package-desktop.mjs && node scripts/dist-new-version.mjs"
+        "desktop:dist": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && node scripts/package-desktop.mjs && node scripts/dist-new-version.mjs",
+        "desktop:dist:signed": "node scripts/dist-new-version.mjs --check && node scripts/remove-exe-files.mjs && node scripts/download-signed-installer.mjs && node scripts/dist-new-version.mjs"
     },
     "dependencies": {
         "@sentry/react": "^11.29.0",

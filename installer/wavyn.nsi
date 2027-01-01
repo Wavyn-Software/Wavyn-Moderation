@@ -46,6 +46,10 @@ SetCompressor /SOLID lzma
 
 Name "${APP_NAME}"
 OutFile "${OUTFILE}"
+; To sign the uninstaller (scripts/package-desktop.mjs): first it is exported, then the installer carries the signed one.
+!ifdef EXPORT_UNINSTALLER
+  !uninstfinalize 'copy /Y "%1" "${EXPORT_UNINSTALLER}"'
+!endif
 InstallDir "$LOCALAPPDATA\Programs\${APP_FILENAME}"
 InstallDirRegKey HKCU "${INSTALL_REGISTRY_KEY}" "InstallLocation"
 RequestExecutionLevel user
@@ -70,6 +74,9 @@ VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
 
 ; "1" or "0": the choice of the previous installation (checked by default).
 Var DesktopShortcut
+; Whether the errors are sent (desktop/errors.rs of Wavyn-Core): "0", no; empty, as by default
+Var SendErrors
+Var SendErrorsControl
 Var Updated
 Var ForceRun
 Var LogFile
@@ -105,6 +112,8 @@ Page custom InstallDirectoryPageShow InstallDirectoryPageLeave
 
 LangString DesktopShortcutText ${LANG_SPANISH} "Crear un acceso directo en el escritorio"
 LangString DesktopShortcutText ${LANG_ENGLISH} "Create a desktop shortcut"
+LangString SendErrorsText ${LANG_SPANISH} "Enviar los errores de la aplicación a Wavyn a través de Sentry, con los datos que los han causado, para corregirlos. Se puede cambiar en los ajustes."
+LangString SendErrorsText ${LANG_ENGLISH} "Send the errors of the application to Wavyn through Sentry, with the data that caused them, to fix them. You can change it in the settings."
 LangString Closing ${LANG_SPANISH} "Cerrando Wavyn..."
 LangString Closing ${LANG_ENGLISH} "Closing Wavyn..."
 LangString NotRunning ${LANG_SPANISH} "Wavyn no está en ejecución."
@@ -420,6 +429,12 @@ Function .onInit
   ${IfNot} ${Errors}
     StrCpy $DesktopShortcut $R1
   ${EndIf}
+  ReadRegStr $SendErrors HKCU "${INSTALL_REGISTRY_KEY}" "WavynSendErrors"
+  ClearErrors
+  ${GetOptions} $R0 "--errors=" $R1
+  ${IfNot} ${Errors}
+    StrCpy $SendErrors $R1
+  ${EndIf}
 
   Call ReadLanguage
   Pop $R1
@@ -570,7 +585,11 @@ Section "Install"
   SetOutPath "$INSTDIR\icons"
   File /r "${SOURCE}\icons\*.*"
   SetOutPath "$INSTDIR"
-  WriteUninstaller "$INSTDIR\${UNINSTALLER}"
+  !ifdef SIGNED_UNINSTALLER
+    File "/oname=${UNINSTALLER}" "${SIGNED_UNINSTALLER}"
+  !else
+    WriteUninstaller "$INSTDIR\${UNINSTALLER}"
+  !endif
   !insertmacro Log "$(Copied)"
 
   !insertmacro SetStatus "$(Step5)"
@@ -580,6 +599,9 @@ Section "Install"
   DeleteRegValue HKCU "Software\Classes\AppUserModelId\${APP_ID}" "CustomActivator"
   Call RemoveOldRegistryData
   WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "InstallLocation" "$INSTDIR"
+  ${If} $SendErrors != ""
+    WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "WavynSendErrors" "$SendErrors"
+  ${EndIf}
   ${If} $LANGUAGE == ${LANG_ENGLISH}
     WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" "Language" "en"
   ${Else}
@@ -756,6 +778,12 @@ Function InstallDirectoryPageShow
   ${NSD_OnClick} $InstallDirectoryBrowseButton InstallDirectoryBrowse
   ${NSD_CreateLabel} 0 48u 100% 18u "$(PathCompleted)"
   Pop $0
+  ${NSD_CreateCheckbox} 0 76u 100% 24u "$(SendErrorsText)"
+  Pop $SendErrorsControl
+  ${NSD_AddStyle} $SendErrorsControl ${BS_MULTILINE}
+  ${If} $SendErrors != "0"
+    ${NSD_Check} $SendErrorsControl
+  ${EndIf}
 
   StrCpy $InstallDirectoryWasFocused "true"
   ${NSD_SetFocus} $InstallDirectoryControl
@@ -775,6 +803,12 @@ Function InstallDirectoryPageLeave
   Call NormalizeInstallDirectory
   Pop $0
   StrCpy $INSTDIR "$0"
+  ${NSD_GetState} $SendErrorsControl $0
+  ${If} $0 == ${BST_CHECKED}
+    StrCpy $SendErrors "1"
+  ${Else}
+    StrCpy $SendErrors "0"
+  ${EndIf}
 FunctionEnd
 
 ; ── Uninstaller ─────────────────────────────────────────────────────────────────────────────────────────────────────

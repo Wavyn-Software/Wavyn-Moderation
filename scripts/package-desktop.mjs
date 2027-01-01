@@ -5,6 +5,10 @@
  *
  * --installer-only: only the installer, from the page and the exe already built.
  *
+ * To sign it (.github/workflows/installer.yml), in two steps, as what the installer carries has to be signed before:
+ *   --unsigned: builds everything and leaves the exe and the uninstaller in dist/unsigned, without the installer.
+ *   --signed=<folder>: only the installer, with the exe and the uninstaller of that folder, already signed.
+ *
  * makensis is looked up in MAKENSIS, the PATH and the NSIS installation (winget install NSIS.NSIS).
  */
 import { execFileSync, spawnSync } from "node:child_process";
@@ -20,7 +24,12 @@ const APP_EXE = "Wavyn - Moderation.exe";
 const stage = path.join(root, "dist", "desktop");
 const releaseDirectory = path.join(root, "release");
 const installer = path.join(releaseDirectory, `Wavyn - Moderation Setup ${version}.exe`);
-const installerOnly = process.argv.includes("--installer-only");
+const UNINSTALLER = `Uninstall ${path.parse(APP_EXE).name}.exe`;
+const unsigned = process.argv.includes("--unsigned");
+const unsignedDirectory = path.join(root, "dist", "unsigned");
+const signedArgument = process.argv.find(arg => arg.startsWith("--signed="))?.slice("--signed=".length);
+const signedDirectory = signedArgument && path.resolve(signedArgument);
+const installerOnly = Boolean(signedDirectory) || process.argv.includes("--installer-only");
 
 function run(command, args, options = {}) {
     const result = spawnSync(command, args, { cwd: root, stdio: "inherit", ...options });
@@ -62,12 +71,30 @@ console.log("📁 Preparando los archivos...");
 fs.rmSync(stage, { recursive: true, force: true });
 fs.mkdirSync(stage, { recursive: true });
 fs.copyFileSync(path.join(root, "desktop", "target", "release", "wavyn-moderation.exe"), path.join(stage, APP_EXE));
+if (signedDirectory) fs.copyFileSync(path.join(signedDirectory, APP_EXE), path.join(stage, APP_EXE));
 fs.cpSync(path.join(root, "build", "client"), path.join(stage, "web"), { recursive: true });
 fs.cpSync(path.join(root, "icons"), path.join(stage, "icons"), { recursive: true });
 
 console.log("🛠️ Creando el instalador...");
 fs.mkdirSync(releaseDirectory, { recursive: true });
-run(findMakensis(), ["/V2", `/DVERSION=${version}`, `/DSOURCE=${stage}`, `/DOUTFILE=${installer}`, path.join(root, "installer", "wavyn.nsi")]);
+const makensisArguments = ["/V2", `/DVERSION=${version}`, `/DSOURCE=${stage}`];
+const script = path.join(root, "installer", "wavyn.nsi");
+
+if (unsigned) {
+    // NSIS only writes the uninstaller while making an installer: this one is thrown away
+    fs.rmSync(unsignedDirectory, { recursive: true, force: true });
+    fs.mkdirSync(unsignedDirectory, { recursive: true });
+    const discarded = path.join(root, "dist", "discarded.exe");
+    const uninstaller = path.join(unsignedDirectory, UNINSTALLER);
+    run(findMakensis(), [...makensisArguments, `/DOUTFILE=${discarded}`, `/DEXPORT_UNINSTALLER=${uninstaller}`, script]);
+    fs.rmSync(discarded);
+    fs.copyFileSync(path.join(stage, APP_EXE), path.join(unsignedDirectory, APP_EXE));
+    console.log(`✅ Listo para firmar: ${unsignedDirectory}`);
+    process.exit(0);
+}
+
+if (signedDirectory) makensisArguments.push(`/DSIGNED_UNINSTALLER=${path.join(signedDirectory, UNINSTALLER)}`);
+run(findMakensis(), [...makensisArguments, `/DOUTFILE=${installer}`, script]);
 
 // The version packaged: dist-new-version.mjs stops if package.json changed meanwhile
 fs.writeFileSync(path.join(releaseDirectory, "latest.yml"), `version: ${version}\n`);

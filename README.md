@@ -77,6 +77,18 @@ nothing is lost when no moderators are connected.
 
 If the app fails, it sends the error to [Sentry](https://sentry.io/), with its version and the Windows version, so it can be
 fixed.
+You can turn this off when installing it or in the settings.
+
+## Code signing policy
+
+The installers are not signed yet, so Windows may show a warning when you open them. We are preparing it: free code signing
+provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Only what [GitHub Actions](.github/workflows/installer.yml) builds from the code of this repository is signed.
+- Committers and reviewers: [members of Wavyn Software](https://github.com/orgs/Wavyn-Software/people).
+- Approvers: [owners of Wavyn Software](https://github.com/orgs/Wavyn-Software/people?query=role%3Aowner). They approve each
+  version by hand.
+- Privacy: what the app stores and sends is in [Your data](#your-data).
 
 ## Development
 
