@@ -301,8 +301,14 @@ async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result
                     tr!("moderation.desktop.commands.createClips"),
                 ));
             }
-            let mut value = done(platform, tr!("desktop.commands.clipCreated"));
-            value["link"] = json!(twitch::create_clip(channel_id).await?);
+            let link = twitch::create_clip(channel_id).await?;
+            // The clip exists, even if its address can't be sent
+            let message = match twitch::send_message(channel_id, &link, None).await {
+                Ok(_) => tr!("desktop.commands.clipCreated"),
+                Err(_) => tr!("desktop.commands.clipNotSent"),
+            };
+            let mut value = done(platform, message);
+            value["link"] = json!(link);
             value
         }
         ChatCommand::Commercial { length } if is_kick => {
