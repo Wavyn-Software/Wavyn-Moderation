@@ -4,6 +4,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
+#[path = "../../node_modules/@wavyn/core/desktop/errors.rs"]
+mod errors;
 mod i18n;
 mod instance;
 #[path = "../../node_modules/@wavyn/core/desktop/restart.rs"]

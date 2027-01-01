@@ -1,0 +1,167 @@
+name: Instalador
+
+# Crea el instalador de una versión ya etiquetada (vX.Y.Z) y, si SignPath está configurado, lo firma y lo añade a su release.
+# Se ejecuta a mano: Actions > Instalador > Run workflow. Después, `pnpm desktop:dist:signed` lo publica.
+#
+# Se firma en dos veces, porque lo que va dentro del instalador tiene que estar firmado antes de empaquetarlo:
+#   1. La aplicación y el desinstalador (installer/signpath/app.xml).
+#   2. El instalador (installer/signpath/installer.xml).
+# Cada firma espera a que alguien la apruebe en SignPath.
+#
+# Variables del repositorio: SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG y SIGNPATH_POLICY_SLUG. Secreto:
+# SIGNPATH_API_TOKEN. Sin ellas, el instalador sale sin firmar y solo como artefacto, para comprobar que se compila.
+
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: "Versión, sin la v (1.2.3)"
+                required: true
+                type: string
+
+permissions: {}
+
+concurrency:
+    group: instalador-${{ inputs.version }}
+
+jobs:
+    build:
+        runs-on: windows-latest
+        timeout-minutes: 340
+
+        permissions:
+            actions: read
+            contents: read
+
+        outputs:
+            signed: ${{ steps.sign_installer.outcome == 'success' }}
+
+        defaults:
+            run:
+                shell: bash
+
+        steps:
+            - name: Comprobar la versión
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::La versión tiene que ser como 1.2.3"; exit 1; }
+
+            - name: Descargar el código de la versión
+              uses: actions/checkout@v7
+              with:
+                  ref: refs/tags/v${{ inputs.version }}
+                  persist-credentials: false
+
+            - name: Preparar Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "lts/*"
+
+            - name: Instalar las dependencias
+              run: |
+                  corepack enable
+                  pnpm install --frozen-lockfile
+
+            - name: Preparar NSIS
+              run: |
+                  [ -f "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis -y --no-progress
+
+            - name: Compilar la aplicación
+              env:
+                  SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+              run: node scripts/package-desktop.mjs --unsigned
+
+            - name: Subir la aplicación sin firmar
+              id: unsigned_app
+              uses: actions/upload-artifact@v7
+              with:
+                  name: aplicacion-sin-firmar
+                  path: dist/unsigned/*.exe
+                  if-no-files-found: error
+
+            - name: Firmar la aplicación y el desinstalador
+              id: sign_app
+              if: vars.SIGNPATH_ORGANIZATION_ID != ''
+              uses: signpath/github-action-submit-signing-request@v3
+              with:
+                  api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+                  organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+                  project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+                  signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+                  artifact-configuration-slug: app
+                  github-artifact-id: ${{ steps.unsigned_app.outputs.artifact-id }}
+                  wait-for-completion: true
+                  wait-for-completion-timeout-in-seconds: 7200
+                  output-artifact-directory: dist/signed
+                  parameters: |
+                      version: ${{ toJSON(inputs.version) }}
+
+            - name: Crear el instalador
+              env:
+                  FOLDER: ${{ steps.sign_app.outcome == 'success' && 'dist/signed' || 'dist/unsigned' }}
+              run: node scripts/package-desktop.mjs "--signed=$FOLDER"
+
+            - name: Subir el instalador sin firmar
+              id: unsigned_installer
+              uses: actions/upload-artifact@v7
+              with:
+                  name: instalador-sin-firmar
+                  path: release/*.exe
+                  if-no-files-found: error
+
+            - name: Firmar el instalador
+              id: sign_installer
+              if: steps.sign_app.outcome == 'success'
+              uses: signpath/github-action-submit-signing-request@v3
+              with:
+                  api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+                  organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+                  project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+                  signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+                  artifact-configuration-slug: installer
+                  github-artifact-id: ${{ steps.unsigned_installer.outputs.artifact-id }}
+                  wait-for-completion: true
+                  wait-for-completion-timeout-in-seconds: 7200
+                  output-artifact-directory: dist/signed-installer
+                  parameters: |
+                      version: ${{ toJSON(inputs.version) }}
+
+            - name: Comprobar las firmas
+              if: steps.sign_installer.outcome == 'success'
+              shell: pwsh
+              run: |
+                  Get-ChildItem dist/signed/*.exe, dist/signed-installer/*.exe | ForEach-Object {
+                      $signature = Get-AuthenticodeSignature $_.FullName
+                      Write-Host "$($_.Name): $($signature.Status), $($signature.SignerCertificate.Subject)"
+                      if ($signature.Status -ne "Valid") { throw "La firma de $($_.Name) no es válida." }
+                  }
+
+            - name: Subir el instalador firmado
+              if: steps.sign_installer.outcome == 'success'
+              uses: actions/upload-artifact@v7
+              with:
+                  name: instalador-firmado
+                  path: dist/signed-installer/*.exe
+                  if-no-files-found: error
+
+    release:
+        needs: build
+        if: needs.build.outputs.signed == 'true'
+        runs-on: ubuntu-latest
+
+        permissions:
+            contents: write
+
+        steps:
+            - name: Descargar el instalador firmado
+              uses: actions/download-artifact@v8
+              with:
+                  name: instalador-firmado
+                  path: firmado
+
+            - name: Añadirlo a la release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ inputs.version }}
+              run: gh release upload "v$VERSION" firmado/*.exe --clobber --repo "$GITHUB_REPOSITORY"
