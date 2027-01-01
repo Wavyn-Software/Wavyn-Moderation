@@ -2,11 +2,12 @@
 //! The page parses the text (src/shared/ChatCommands.ts) and sends the command already read.
 
 use crate::i18n::tr;
+use reqwest::Method;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::twitch::{ChatModes, StreamChanges};
-use super::{KICK, TWITCH, accounts, error_parts, kick, twitch, user_error};
+use super::{KICK, TWITCH, accounts, backend, error_parts, kick, twitch, user_error};
 
 /// The colors of the announcements of Twitch.
 const ANNOUNCEMENT_COLORS: [&str; 5] = ["primary", "blue", "green", "orange", "purple"];
@@ -73,6 +74,10 @@ pub enum ChatCommand {
         on: bool,
     },
     Clip,
+    /// Read on the stream by the text to speech of Wavyn - APP, if the streamer lets the moderators.
+    Say {
+        text: String,
+    },
 }
 
 /// A chat where the command runs: the platform and its channel.
@@ -169,13 +174,21 @@ async fn update_stream(target: &CommandTarget, changes: StreamChanges) -> anyhow
     }
 }
 
-async fn run_on(target: &CommandTarget, command: &ChatCommand) -> anyhow::Result<Value> {
+/// `run`: the same in every chat of the command.
+async fn run_on(target: &CommandTarget, command: &ChatCommand, run: &str) -> anyhow::Result<Value> {
     let platform = target.platform;
     let channel_id = target.channel_id.as_str();
     let login = target.login.as_str();
     let is_kick = platform == KICK;
 
     Ok(match command {
+        ChatCommand::Say { text } => {
+            // With the same id, two channels of the same streamer read it once
+            let body =
+                json!({ "platform": platform, "channelId": channel_id, "text": text, "id": run });
+            backend::call(Method::POST, "/tts", Some(body)).await?;
+            done(platform, tr!("desktop.commands.said"))
+        }
         ChatCommand::Title { text } => {
             if !is_own(target).await? {
                 return Ok(stream_page(target));
@@ -452,8 +465,10 @@ async fn run_own_twitch(target: &CommandTarget, command: &ChatCommand) -> anyhow
 
 /// Runs the command in each chat: the result of each one.
 pub async fn run_command(targets: &[CommandTarget], command: &ChatCommand) -> Vec<Value> {
+    let run = uuid::Uuid::new_v4().to_string();
+    let run = run.as_str();
     let runs = targets.iter().map(|target| async move {
-        match run_on(target, command).await {
+        match run_on(target, command, run).await {
             Ok(value) => value,
             Err(e) => {
                 let (status, message) = error_parts(&e);
@@ -492,6 +507,9 @@ mod tests {
                 ..
             }
         ));
+        let command: ChatCommand =
+            serde_json::from_value(json!({ "kind": "say", "text": "hola" })).unwrap();
+        assert!(matches!(command, ChatCommand::Say { .. }));
         let command: ChatCommand = serde_json::from_value(json!({ "kind": "clear" })).unwrap();
         assert!(matches!(command, ChatCommand::Clear));
         let command: ChatCommand =

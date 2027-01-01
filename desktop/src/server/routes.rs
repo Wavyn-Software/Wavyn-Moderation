@@ -67,6 +67,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         )
         .route("/api/chat/send", post(chat_send))
         .route("/api/chat/command", post(chat_command))
+        .route("/api/chat/tts", get(chat_tts))
         .route("/api/stream-info", get(stream_info).put(stream_info_update))
         .route("/api/stream-info/categories", get(categories))
         .route("/api/kick/chat", post(kick_chat))
@@ -607,6 +608,24 @@ async fn chat_send(bytes: Bytes) -> Response {
             twitch::send_message(&channel_id, &message, reply_to.as_deref()).await?;
         }
         Ok(success())
+    })
+    .await
+}
+
+/// `?twitch=1&kick=2`: in which ones the account can use the text to speech of the stream (/say), `{ platforms }`.
+async fn chat_tts(Query(channels): Query<HashMap<String, String>>) -> Response {
+    respond(async move {
+        let mut list = Vec::new();
+        for platform in [TWITCH, KICK] {
+            if let Some(id) = channels.get(platform) {
+                let id = numeric_id(Some(&json!(id)), channel_required())?;
+                list.push(format!("channel={platform}:{id}"));
+            }
+        }
+        if list.is_empty() {
+            return Err(user_error(400, channel_required()));
+        }
+        backend::call(Method::GET, &format!("/tts?{}", list.join("&")), None).await
     })
     .await
 }

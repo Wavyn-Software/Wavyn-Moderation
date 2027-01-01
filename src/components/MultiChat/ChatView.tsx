@@ -12,6 +12,7 @@ import { Platform } from "@wavyn/core/shared/Platform";
 import type { usePinnedMessage } from "@/components/MultiChat/useMultiChatActions";
 import type useLiveChat from "@/hooks/useLiveChat";
 import { fetchModerationLog } from "@/hooks/useModerationLog";
+import useTtsPlatforms from "@/hooks/useTtsPlatforms";
 import { signInUrl } from "@/lib/providers";
 import { runChatCommand } from "@/services/ChatCommandService";
 import { moderate } from "@/services/ChatModerationService";
@@ -36,6 +37,7 @@ interface Props {
 /** El chat (de Wavyn-Core) con las acciones en el canal de cada plataforma. */
 export default function ChatView({ channels, chat, isConnected, accounts, ...props }: Readonly<Props>) {
     const channelId = (platform: Platform) => channels[platform]?.id ?? "";
+    const ttsPlatforms = useTtsPlatforms(channels);
 
     /** Los datos del usuario en el canal. */
     async function loadUserInfo({ platform, user }: ChatMessage): Promise<ViewerInfo> {
@@ -86,7 +88,14 @@ export default function ChatView({ channels, chat, isConnected, accounts, ...pro
             composer={{
                 stateId: MODERATED_PLATFORMS.filter(platform => channels[platform]).join("-"),
                 sendMessage: (platforms, text) => sendChatMessage(channels, platforms, text),
-                runCommand: (platforms, command) => runChatCommand(channels, platforms, command),
+                // /say, solo a los canales donde se puede usar
+                runCommand: (platforms, command) =>
+                    runChatCommand(
+                        channels,
+                        command.kind === "say" ? platforms.filter(platform => ttsPlatforms.includes(platform)) : platforms,
+                        command
+                    ),
+                hiddenCommands: platforms => (platforms.some(platform => ttsPlatforms.includes(platform)) ? [] : ["say"]),
                 isOwnTarget: platforms => platforms.some(platform => channels[platform]?.own),
                 openLink: url => window.open(url, "_blank", "noopener"),
                 loadEmotes: platforms =>
