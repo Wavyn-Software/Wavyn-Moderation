@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.5.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.5.0\n3 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(privacidad): elegir si se envían los errores, en el instalador y en los ajustes\n\n🐛 Correcciones:\n- fix(páginas): la barra de desplazamiento no estrecha el contenido si hay sitio a los lados\n\n🔧 Mantenimiento:\n- build(instalador): firma de los instaladores con GitHub Actions y SignPath, preparada",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.5.0\n3 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(privacy): choose whether the errors are sent, in the installer and in the settings\n\n🐛 Fixes:\n- fix(pages): the scrollbar doesn't narrow the content when there is room at the sides\n\n🔧 Maintenance:\n- build(installer): signing the installers with GitHub Actions and SignPath, prepared"
+    }
+  }
+]
