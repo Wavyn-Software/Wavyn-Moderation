@@ -131,8 +131,8 @@ With `[skip ci]` in the message it doesn't.
 | Commit message | Version |
 | --- | --- |
 | `feat!`, `fix!`, `BREAKING CHANGE`, `major:` | MAJOR |
-| `feat:`, `feature:`, `add:`, `new:` | MINOR |
-| Any other (also `feat(scope):`) | PATCH |
+| `feat:`, `feature:`, `add:`, `new:` (also with a scope: `feat(chat):`) | MINOR |
+| Any other | PATCH |
 
 The changelog comes out in every language: Spanish from the subject of the commit, and English from a line at the end of the
 message:

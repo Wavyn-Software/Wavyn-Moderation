@@ -129,8 +129,8 @@ Cada push a `dev` sube la versión con GitHub Actions según los mensajes de los
 | Mensaje del commit | Versión |
 | --- | --- |
 | `feat!`, `fix!`, `BREAKING CHANGE`, `major:` | MAJOR |
-| `feat:`, `feature:`, `add:`, `new:` | MINOR |
-| Los demás (también `feat(ámbito):`) | PATCH |
+| `feat:`, `feature:`, `add:`, `new:` (también con ámbito: `feat(chat):`) | MINOR |
+| Los demás | PATCH |
 
 El changelog sale en todos los idiomas: en español, el asunto del commit; en inglés, una línea al final del mensaje:
 
