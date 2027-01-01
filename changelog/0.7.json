@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.7.1",
+    "type": "patch",
+    "description": "# 🔧 PATCH: versión 0.7.1\n1 cambio: correcciones\n\nCambios de esta versión:\n\n🐛 Correcciones:\n- fix(directo): sigue en la ventana flotante al abrir la actualización desde el aviso de Windows o la bandeja",
+    "date": "2027-01-01",
+    "translations": {
+      "en": "# 🔧 PATCH: version 0.7.1\n1 change: fixes\n\nChanges in this version:\n\n🐛 Fixes:\n- fix(stream): it goes on in the floating window when opening the update from the Windows notification or the tray"
+    }
+  },
+  {
     "version": "0.7.0",
     "type": "minor",
     "description": "# ✨ MINOR: versión 0.7.0\n6 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): comando /say, que lee un mensaje en el directo si quien emite deja usarlo a sus moderadores\n- feat(moderation): iconos en el filtro del historial, y campos a todo el ancho\n- feat(chat): el enlace de un clip se envía al chat, y los enlaces largos empiezan en la misma línea\n- feat(chat): espectadores del canal, con la lista de cada plataforma\n- feat(cuentas): las páginas de inicio de sesión de Twitch y YouTube salen en el idioma de la aplicación\n\n🐛 Correcciones:\n- fix(cuentas): una cuenta por reconectar o la falta de internet ya no se envían como errores de la aplicación",

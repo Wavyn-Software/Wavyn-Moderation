@@ -240,7 +240,9 @@ fn navigate(page: &WebView, url: &str, own_origins: &[String]) {
         .and_then(|current| reqwest::Url::parse(&current).ok())
         .is_some_and(|current| own_origins.contains(&current.origin().ascii_serialization()));
     if !inside {
-        let _ = page.load_url(url);
+        if let Err(e) = page.load_url(url) {
+            tracing::warn!("No se pudo abrir {url} en la ventana: {e}");
+        }
         return;
     }
     let url = serde_json::Value::from(url);
@@ -470,10 +472,9 @@ impl AppWindow {
         mark: Option<PathBuf>,
     ) {
         if let Some(open) = &self.open {
-            if let (Some(url), Some(page)) = (url, open.page())
-                && let Err(e) = page.load_url(url)
-            {
-                tracing::warn!("No se pudo abrir {url} en la ventana: {e}");
+            // The notification of a new version and the tray: without a reload, so the stream goes on in its floating window
+            if let (Some(url), Some(page)) = (url, open.page()) {
+                navigate(page, url, &self.toolbar.own_origins);
             }
             bring_to_front(&open.window);
             if let Some(page) = open.page() {
