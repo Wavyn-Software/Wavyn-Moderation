@@ -4,6 +4,7 @@ import { Broom, Radio, Wrench, WrenchOff } from "lucide-react";
 import { useState } from "react";
 
 import { t } from "@wavyn/core/i18n";
+import { openPage } from "@wavyn/core/lib/platformPages";
 import ChannelList from "@/components/Accounts/ChannelList";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import ChatView from "@/components/MultiChat/ChatView";
@@ -149,7 +150,7 @@ export default function MultiChatPanel({ initialProfile }: Readonly<{ initialPro
                                     ? `https://dashboard.twitch.tv/u/${encodeURIComponent(channels.twitch.login)}/viewer-rewards/channel-points/rewards`
                                     : null
                             }
-                            openLink={url => window.open(url, "_blank", "noopener")}
+                            openLink={openPage}
                             updateMethod="PUT"
                             reconnect={() => (
                                 <a

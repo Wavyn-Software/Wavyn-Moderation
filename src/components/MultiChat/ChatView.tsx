@@ -5,8 +5,8 @@ import { t } from "@wavyn/core/i18n";
 import type useChatScrollPause from "@wavyn/core/hooks/useChatScrollPause";
 import { apiRequest } from "@wavyn/core/lib/api";
 import { loadChatEmotes, type PlatformEmotes } from "@wavyn/core/lib/chat/emotes";
-import { openPoints } from "@wavyn/core/lib/chat/twitchPoints";
 import type { ViewerInfo } from "@wavyn/core/lib/chat/userCard";
+import { openPage, pointsUrl } from "@wavyn/core/lib/platformPages";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
 
@@ -104,8 +104,8 @@ export default function ChatView({ channels, chat, isConnected, accounts, ...pro
                         : t("moderation.chat.sayUnavailable")
                 }),
                 isOwnTarget: platforms => platforms.some(platform => channels[platform]?.own),
-                onPoints: twitchLogin ? () => openPoints(twitchLogin) : undefined,
-                openLink: url => window.open(url, "_blank", "noopener"),
+                onPoints: twitchLogin ? () => openPage(pointsUrl(twitchLogin)) : undefined,
+                openLink: openPage,
                 loadEmotes: platforms =>
                     loadChatEmotes({
                         channels: Object.fromEntries(platforms.map(platform => [platform, channels[platform]?.id])),
@@ -115,8 +115,7 @@ export default function ChatView({ channels, chat, isConnected, accounts, ...pro
                             apiRequest<PlatformEmotes>(
                                 `/api/kick/emotes?${new URLSearchParams({ channel: channels[Platform.Kick]?.login ?? "" })}`
                             )
-                    }),
-                openPage: url => window.open(url, "wavyn-platform", "popup,width=460,height=760")
+                    })
             }}
         />
     );

@@ -6,6 +6,7 @@ import CoreStreamInfoSection from "@wavyn/core/components/MultiChat/StreamInfoSe
 import type { StreamInfoChanges, StreamInfoPlatform } from "@wavyn/core/shared/StreamInfo";
 
 import { t } from "@wavyn/core/i18n";
+import { openPage } from "@wavyn/core/lib/platformPages";
 import { loadStreamInfo, saveStreamInfo } from "@/services/StreamInfoService";
 import type { Channels } from "@/shared/Profile";
 
@@ -21,7 +22,7 @@ export default function StreamInfoSection({ channels }: Readonly<{ channels: Cha
             load={load}
             save={(platform: StreamInfoPlatform, changes: StreamInfoChanges) => saveStreamInfo(channels, platform, changes)}
             emptyText={t("moderation.streamInfoSection.linkTwitchKickOrYouTubeTo")}
-            openLink={url => window.open(url, "_blank", "noopener")}
+            openLink={openPage}
         />
     );
 }

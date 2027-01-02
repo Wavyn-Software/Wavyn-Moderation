@@ -8,6 +8,7 @@ import type { ChatModes } from "@wavyn/core/shared/ChatModes";
 import { Platform } from "@wavyn/core/shared/Platform";
 
 import { t } from "@wavyn/core/i18n";
+import { openPage } from "@wavyn/core/lib/platformPages";
 import { signInUrl } from "@/lib/providers";
 import type { Channel } from "@/shared/Profile";
 
@@ -84,7 +85,7 @@ export default function ChatModesModule({ channelId, modes, onChange, shield: an
                     )
                 }
                 kickLink={kick ? `https://kick.com/popout/${encodeURIComponent(kick.login)}/chat` : null}
-                openLink={url => window.open(url, "wavyn-kick-chat", "popup,width=460,height=760")}
+                openLink={openPage}
             />
         </div>
     );

@@ -2,6 +2,7 @@
 
 import CoreViewersSection from "@wavyn/core/components/MultiChat/ViewersSection";
 import { t } from "@wavyn/core/i18n";
+import { openPage } from "@wavyn/core/lib/platformPages";
 import useViewers from "@wavyn/core/hooks/useViewers";
 import type { ChatMessage } from "@wavyn/core/shared/ChatMessage";
 import { Platform } from "@wavyn/core/shared/Platform";
@@ -51,7 +52,7 @@ export function ChannelViewersSection({ channels, viewers, messages }: Readonly<
                     {t("moderation.chatModesModule.reconnectYourAccount")}
                 </a>
             )}
-            openLink={url => window.open(url, "_blank", "noopener")}
+            openLink={openPage}
         />
     );
 }
