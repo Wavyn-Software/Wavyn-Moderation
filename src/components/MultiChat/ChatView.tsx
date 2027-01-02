@@ -34,6 +34,12 @@ interface Props {
     onDeleted?: (message: ChatMessage) => void;
 }
 
+/**
+ * El chat de Twitch, donde están los puntos del usuario en el canal. Con esta marca, la aplicación lo abre en una ventana
+ * suya y no en el navegador (desktop/src/window.rs).
+ */
+const pointsUrl = (login: string) => `https://www.twitch.tv/popout/${encodeURIComponent(login)}/chat?popout=#wavyn-points`;
+
 /** El chat (de Wavyn-Core) con las acciones en el canal de cada plataforma. */
 export default function ChatView({ channels, chat, isConnected, accounts, ...props }: Readonly<Props>) {
     const channelId = (platform: Platform) => channels[platform]?.id ?? "";
@@ -102,6 +108,11 @@ export default function ChatView({ channels, chat, isConnected, accounts, ...pro
                         : t("moderation.chat.sayUnavailable")
                 }),
                 isOwnTarget: platforms => platforms.some(platform => channels[platform]?.own),
+                // En el canal propio no hay puntos que canjear
+                onPoints:
+                    channels.twitch && !channels.twitch.own
+                        ? () => window.open(pointsUrl(channels.twitch?.login ?? ""), "wavyn-points", "popup,width=420,height=760")
+                        : undefined,
                 openLink: url => window.open(url, "_blank", "noopener"),
                 loadEmotes: platforms =>
                     loadChatEmotes({

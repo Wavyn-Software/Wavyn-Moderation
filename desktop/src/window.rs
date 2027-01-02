@@ -337,6 +337,18 @@ fn is_login(url: &str) -> bool {
             && url.path().ends_with("-oauth/authorize"))
 }
 
+/// Whether a new window is the chat of Twitch with the points of the user (ChatView.tsx): in a window of the app, which
+/// shares the session with its player.
+fn is_points(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|url| {
+        url.scheme() == "https"
+            && url.host_str() == Some("www.twitch.tv")
+            && url.path().starts_with("/popout/")
+            && url.path().ends_with("/chat")
+            && url.fragment() == Some("wavyn-points")
+    })
+}
+
 /// What the page opens out of the window goes to the browser (or the app of its protocol).
 fn open_outside(url: &str) {
     if url.is_empty() || url == "about:blank" {
@@ -347,13 +359,13 @@ fn open_outside(url: &str) {
     }
 }
 
-/// A webview with the links out of the window sent to the browser (but the logins, in a window of the app).
+/// A webview with the links out of the window sent to the browser (but the logins and the points, in a window of the app).
 pub fn webview_builder<'a>(context: &'a mut WebContext, url: &str) -> WebViewBuilder<'a> {
     WebViewBuilder::new_with_web_context(context)
         .with_url(url)
         .with_background_color(PAGE_COLOR)
         .with_new_window_req_handler(|url, _| {
-            if is_login(&url) {
+            if is_login(&url) || is_points(&url) {
                 return NewWindowResponse::Allow;
             }
             open_outside(&url);
@@ -751,6 +763,11 @@ mod tests {
         assert!(!is_login("https://kick.com/popout/x/chat"));
         assert!(is_login("https://www.twitch.tv/login?popup=true"));
         assert!(!is_login("https://www.twitch.tv/subs/x"));
+        assert!(is_points(
+            "https://www.twitch.tv/popout/x/chat?popout=#wavyn-points"
+        ));
+        assert!(!is_points("https://www.twitch.tv/popout/x/chat"));
+        assert!(!is_points("https://evil.tv/popout/x/chat#wavyn-points"));
         assert!(!is_login("https://evil.example/login?popup=true"));
         assert!(!is_login("https://evil.example/twitch-oauth/authorize"));
         assert!(is_login("http://localhost:5190/api/auth/kick/start"));
