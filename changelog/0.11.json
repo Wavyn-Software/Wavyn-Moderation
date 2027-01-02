@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.11.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.11.0\n1 cambio: novedades\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(ventanas): el chat de Kick, los paneles y las colas de recompensas de Twitch y Kick se abren en una ventana de la aplicación y no en el navegador",
+    "date": "2027-01-02",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.11.0\n1 change: new features\n\nChanges in this version:\n\n✨ New features:\n- feat(ventanas): the Kick chat and the Twitch and Kick dashboards and reward queues open in a window of the app instead of the browser"
+    }
+  }
+]
