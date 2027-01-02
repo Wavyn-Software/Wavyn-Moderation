@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.10.0",
+    "type": "minor",
+    "description": "# ✨ MINOR: versión 0.10.0\n2 cambios: novedades, correcciones\n\nCambios de esta versión:\n\n✨ Novedades:\n- feat(chat): botón «Puntos» para ver tus puntos de Twitch en el canal y canjear recompensas en una ventana de la aplicación\n\n🐛 Correcciones:\n- fix(chat): el campo para escribir vuelve a ser ancho, con los botones debajo si no caben en la fila",
+    "date": "2027-01-02",
+    "translations": {
+      "en": "# ✨ MINOR: version 0.10.0\n2 changes: new features, fixes\n\nChanges in this version:\n\n✨ New features:\n- feat(chat): a “Points” button to see your Twitch points in the channel and redeem rewards in a window of the app\n\n🐛 Fixes:\n- fix(chat): the message field is wide again, with the buttons below it when they don't fit in the row"
+    }
+  }
+]
