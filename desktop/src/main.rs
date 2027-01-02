@@ -10,6 +10,8 @@ mod i18n;
 mod instance;
 #[path = "../../node_modules/@wavyn/core/desktop/login.rs"]
 mod login;
+#[path = "../../node_modules/@wavyn/core/desktop/platform.rs"]
+mod platform;
 #[path = "../../node_modules/@wavyn/core/desktop/restart.rs"]
 mod restart;
 mod server;
@@ -144,6 +146,7 @@ fn main() {
     runtime.spawn(app.clone().start(argv));
 
     let mut tray = None;
+    let proxy = event_loop.create_proxy();
     let mut window = window::AppWindow::new(
         &winsys::shown_name(dev),
         app::LOCAL_URL,
@@ -157,6 +160,9 @@ fn main() {
             // The tooltips of the app (src/styles/Components/_AppTooltip.scss), with the arrow up to the bar
             tooltip_class: "app-tooltip app-tooltip--below app-tooltip--visible".to_string(),
             tooltip_style: String::new(),
+        },
+        move |url| {
+            let _ = proxy.send_event(UiEvent::ShowPlatformPage(url));
         },
     );
     event_loop.run(move |event, target, control_flow| {
@@ -187,6 +193,7 @@ fn main() {
                     }
                 }
                 UiEvent::ShowWindow { url, mark } => window.show(target, url.as_deref(), mark),
+                UiEvent::ShowPlatformPage(url) => window.show_platform_page(target, &url),
                 UiEvent::SaveWindowPlacement(saved) => {
                     window.save_now();
                     let _ = saved.send(());

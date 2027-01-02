@@ -37,6 +37,8 @@ pub enum UiEvent {
         url: Option<String>,
         mark: Option<PathBuf>,
     },
+    /// Show a page of Twitch or Kick in its window (platform.rs).
+    ShowPlatformPage(String),
     /// Keep where the window is (the window of the updater takes its place), and say so.
     SaveWindowPlacement(std::sync::mpsc::Sender<()>),
     /// Show the window as it was before restarting: on its page, and minimized if it was.
