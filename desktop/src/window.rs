@@ -21,6 +21,7 @@ use wry::{
     WebViewExtWindows,
 };
 
+use crate::platform::{PlatformWindows, is_platform_page};
 use crate::restart::WindowState;
 use crate::winsys;
 
@@ -295,6 +296,10 @@ pub struct AppWindow {
     toolbar: Rc<Toolbar>,
     placement_file: PathBuf,
     context: WebContext,
+    /// The pages of the platforms, each one in its window.
+    platforms: PlatformWindows,
+    /// Asks the event loop to open one of them: a window can't be created inside the handlers of another.
+    open_page: Rc<dyn Fn(String)>,
     open: Option<Open>,
     /// The last place of the window when it was neither minimized nor maximized.
     restored: Option<Placement>,
@@ -337,21 +342,8 @@ fn is_login(url: &str) -> bool {
             && url.path().ends_with("-oauth/authorize"))
 }
 
-/// Whether a new window is a page of Twitch or Kick to do what they don't allow from other apps (the points, the chat of
-/// Kick, the rewards, the dashboards): in a window of the app. The same ones as in lib/platformPages.ts of @wavyn/core.
-fn is_platform_page(url: &str) -> bool {
-    reqwest::Url::parse(url).is_ok_and(|url| {
-        url.scheme() == "https"
-            && match url.host_str() {
-                Some("dashboard.twitch.tv" | "dashboard.kick.com") => true,
-                Some("www.twitch.tv" | "kick.com") => url.path().starts_with("/popout/"),
-                _ => false,
-            }
-    })
-}
-
 /// What the page opens out of the window goes to the browser (or the app of its protocol).
-fn open_outside(url: &str) {
+pub fn open_outside(url: &str) {
     if url.is_empty() || url == "about:blank" {
         return;
     }
@@ -360,18 +352,20 @@ fn open_outside(url: &str) {
     }
 }
 
-/// A webview with the links out of the window sent to the browser (but the logins and the pages of the platforms, in a window of the app).
+fn on_new_window(url: &str) -> NewWindowResponse {
+    if is_login(url) {
+        return NewWindowResponse::Allow;
+    }
+    open_outside(url);
+    NewWindowResponse::Deny
+}
+
+/// A webview with the links out of the window sent to the browser (but the logins, in a window of the app).
 pub fn webview_builder<'a>(context: &'a mut WebContext, url: &str) -> WebViewBuilder<'a> {
     WebViewBuilder::new_with_web_context(context)
         .with_url(url)
         .with_background_color(PAGE_COLOR)
-        .with_new_window_req_handler(|url, _| {
-            if is_login(&url) || is_platform_page(&url) {
-                return NewWindowResponse::Allow;
-            }
-            open_outside(&url);
-            NewWindowResponse::Deny
-        })
+        .with_new_window_req_handler(|url, _| on_new_window(&url))
         .with_navigation_handler(|url| {
             if stays_in_window(&url) {
                 return true;
@@ -454,7 +448,7 @@ fn is_maximized(window: &Window) -> bool {
     }
 }
 
-fn bring_to_front(window: &Window) {
+pub fn bring_to_front(window: &Window) {
     if window.is_minimized() {
         window.set_minimized(false);
     }
@@ -463,13 +457,21 @@ fn bring_to_front(window: &Window) {
 }
 
 impl AppWindow {
-    pub fn new(title: &str, home: &str, user_data: &Path, toolbar: Toolbar) -> Self {
+    pub fn new(
+        title: &str,
+        home: &str,
+        user_data: &Path,
+        toolbar: Toolbar,
+        open_page: impl Fn(String) + 'static,
+    ) -> Self {
         Self {
             title: title.to_string(),
             home: home.to_string(),
             toolbar: Rc::new(toolbar),
             placement_file: placement_file(user_data),
             context: web_context(user_data),
+            platforms: PlatformWindows::default(),
+            open_page: Rc::new(open_page),
             open: None,
             restored: None,
         }
@@ -509,6 +511,18 @@ impl AppWindow {
                 // Without WebView2 (or if it fails) the page is still there, in the browser
                 winsys::open_in_browser(&url);
             }
+        }
+    }
+
+    /// A page of a platform, in a window of its own.
+    pub fn show_platform_page<T>(&mut self, target: &EventLoopWindowTarget<T>, url: &str) {
+        let open_page = self.open_page.clone();
+        if let Err(e) = self
+            .platforms
+            .show(target, &mut self.context, &self.title, url, open_page)
+        {
+            tracing::error!("No se pudo abrir la ventana de {url}: {e}");
+            open_outside(url);
         }
     }
 
@@ -565,7 +579,15 @@ impl AppWindow {
         // The page tells the bar where it is
         let to_toolbar = toolbar_ref.clone();
         let from_page = page_ref.clone();
+        let open_page = self.open_page.clone();
         let mut builder = webview_builder(&mut self.context, url)
+            .with_new_window_req_handler(move |url, _| {
+                if is_platform_page(&url) {
+                    open_page(url);
+                    return NewWindowResponse::Deny;
+                }
+                on_new_window(&url)
+            })
             .with_initialization_script(NAVIGATION_SCRIPT)
             .with_initialization_script(PLAYER_SCRIPT)
             .with_ipc_handler(move |request| {
@@ -639,6 +661,7 @@ impl AppWindow {
     /// Closing the window: its place is kept and the webviews are freed (the app goes on in the tray). Resizing it: the
     /// bar and the page take its new size.
     pub fn on_event(&mut self, id: WindowId, event: &WindowEvent) {
+        self.platforms.on_event(id, event);
         let Some(open) = self.open.as_ref().filter(|o| o.window.id() == id) else {
             return;
         };
@@ -764,22 +787,6 @@ mod tests {
         assert!(!is_login("https://kick.com/popout/x/chat"));
         assert!(is_login("https://www.twitch.tv/login?popup=true"));
         assert!(!is_login("https://www.twitch.tv/subs/x"));
-        for page in [
-            "https://www.twitch.tv/popout/x/chat?popout=",
-            "https://kick.com/popout/x/chat",
-            "https://dashboard.kick.com/popout/x/reward-request-queue",
-            "https://dashboard.twitch.tv/stream-manager",
-        ] {
-            assert!(is_platform_page(page), "{page}");
-        }
-        for page in [
-            "https://www.twitch.tv/x",
-            "https://kick.com/x",
-            "https://evil.tv/popout/x/chat",
-            "http://kick.com/popout/x/chat",
-        ] {
-            assert!(!is_platform_page(page), "{page}");
-        }
         assert!(!is_login("https://evil.example/login?popup=true"));
         assert!(!is_login("https://evil.example/twitch-oauth/authorize"));
         assert!(is_login("http://localhost:5190/api/auth/kick/start"));
