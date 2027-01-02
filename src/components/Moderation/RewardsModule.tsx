@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import { t } from "@wavyn/core/i18n";
+import { openPage } from "@wavyn/core/lib/platformPages";
 import LogEntries from "@/components/Moderation/LogEntries";
 import type useModerationLog from "@/hooks/useModerationLog";
 import { PROVIDER_ICONS, providerStyle, signInUrl } from "@/lib/providers";
@@ -43,13 +44,7 @@ export default function RewardsModule({ channels, log, twitchRewards }: Readonly
                             className="panel-button moderation-rewards__queue"
                             style={providerStyle(platform)}
                             title={t("moderation.rewardsModule.acceptOrRejectTheRewardsIn", { value: PLATFORM_LABELS[platform] })}
-                            onClick={() =>
-                                window.open(
-                                    QUEUES[platform](channel.login),
-                                    `wavyn-rewards-${platform}`,
-                                    "popup,width=460,height=760"
-                                )
-                            }
+                            onClick={() => openPage(QUEUES[platform](channel.login))}
                         >
                             <SimpleIconComponent
                                 icon={PROVIDER_ICONS[platform]}

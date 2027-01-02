@@ -20,6 +20,7 @@ import { useLocation } from "react-router";
 import SimpleIconComponent from "@wavyn/core/components/Icons/SimpleIconComponent";
 import PageHeader from "@wavyn/core/components/Layout/PageHeader";
 import { t } from "@wavyn/core/i18n";
+import { openPage } from "@wavyn/core/lib/platformPages";
 import ActivityList from "@/components/Moderation/ActivityList";
 import AutoModModule from "@/components/Moderation/AutoModModule";
 import BlockedTermsSection from "@wavyn/core/components/Moderation/BlockedTermsSection";
@@ -179,7 +180,6 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
     }, [chatRef, onChatResize]);
 
     const kickLink = channels.kick ? `https://kick.com/popout/${encodeURIComponent(channels.kick.login)}/chat` : null;
-    const openLink = (url: string) => window.open(url, "wavyn-platform", "popup,width=460,height=760");
 
     /** Twitch solo deja hacerlas desde otras aplicaciones al dueño del canal. */
     const pollsProps = (twitch: NonNullable<Channels["twitch"]>) => ({
@@ -191,7 +191,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                   link: `https://www.twitch.tv/popout/${encodeURIComponent(twitch.login)}/chat`
               },
         kickLink,
-        openLink,
+        openLink: openPage,
         updateMethod: "PUT" as const,
         reconnect: () => (
             <a
@@ -377,7 +377,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                         <UnbanRequestsSection
                             extra={{ channelId: channels.twitch.id }}
                             kickLink={kickLink}
-                            openLink={openLink}
+                            openLink={openPage}
                             layout="columns"
                             reconnect={() => (
                                 <a
@@ -399,7 +399,7 @@ export default function ModerationPage({ name, channels, initialProfile }: Reado
                         <BlockedTermsSection
                             extra={{ channelId: channels.twitch.id }}
                             kickLink={kickLink}
-                            openLink={openLink}
+                            openLink={openPage}
                             layout="columns"
                             reconnect={() => (
                                 <a
